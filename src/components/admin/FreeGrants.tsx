@@ -51,7 +51,7 @@ function Counts({ typed, onChange }: { typed: Record<string, string>; onChange: 
                         type="checkbox"
                         checked={typed[k] === '1'}
                         onChange={(e) => onChange({ ...typed, [k]: e.target.checked ? '1' : '' })}
-                        className="h-4 w-4 accent-ink"
+                        className="hit h-4 w-4 accent-ink"
                     />
                     {t(`quota.${k}`)}
                 </label>
