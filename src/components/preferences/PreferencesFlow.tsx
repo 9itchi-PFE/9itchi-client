@@ -1,9 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { PageSpinner } from '@/components/ui/Spinner'
 import { useResume, useResumes } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
@@ -27,6 +30,8 @@ export default function PreferencesFlow() {
     const format = useFormatter()
     const router = useRouter()
     const qc = useQueryClient()
+    // Without alerts in the plan the answers are seen but not previewed or saved (the subscription offer opens).
+    const lock = useLock('app_alerts')
     const saved = useQuery({ queryKey: ['preferences'], queryFn: async () => (await JobService.getPreferences()).data })
     const list = useResumes()
     const latest = [...(list.data?.items ?? [])].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]
@@ -58,7 +63,7 @@ export default function PreferencesFlow() {
 
     const [count, setCount] = useState<number | null>(null)
     useEffect(() => {
-        if (!prefs) return
+        if (!prefs || lock.locked) return
         const timer = setTimeout(async () => {
             try {
                 setCount((await JobService.previewPreferences(prefs)).data.count)
@@ -67,7 +72,7 @@ export default function PreferencesFlow() {
             }
         }, 300)
         return () => clearTimeout(timer)
-    }, [prefs])
+    }, [prefs, lock.locked])
 
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
@@ -171,15 +176,17 @@ export default function PreferencesFlow() {
     ]
 
     const save = async () => {
+        if (lock.locked) return lock.paywall()
         setSaving(true)
         setError('')
         try {
             const { data } = await JobService.savePreferences(prefs)
             qc.setQueryData(['preferences'], data)
             router.push('/jobs')
-        } catch {
-            setError(t('saveError'))
+        } catch (e) {
             setSaving(false)
+            if (isAxiosError(e) && e.response?.status === 402) lock.paywall()
+            else setError(t('saveError'))
         }
     }
 
@@ -275,16 +282,23 @@ export default function PreferencesFlow() {
                     ) : null}
                     <button
                         type="button"
-                        disabled={left > 0 || saving}
+                        disabled={!lock.locked && (left > 0 || saving)}
                         onClick={save}
                         className={cn(
-                            'flex h-[54px] items-center justify-center rounded-[14px] border-0 text-base font-semibold',
-                            left > 0 ? 'cursor-not-allowed bg-fill text-ink-3' : 'cursor-pointer bg-ink text-white',
+                            'flex h-[54px] items-center justify-center gap-2 rounded-[14px] border-0 text-base font-semibold',
+                            left > 0 && !lock.locked ? 'cursor-not-allowed bg-fill text-ink-3' : 'cursor-pointer bg-ink text-white',
                         )}
                     >
-                        {left > 0 ? t('ctaWait') : fromCv ? t('ctaCv') : t('ctaBlank')}
+                        {lock.locked ? <LockMark size={16} className="text-lime" /> : null}
+                        {left > 0 && !lock.locked ? t('ctaWait') : fromCv ? t('ctaCv') : t('ctaBlank')}
                     </button>
                     <span className="text-center text-[12.5px] leading-normal text-ink-3">{t('note')}</span>
+                    {lock.locked ? (
+                        // Saving is locked: the student still leaves the sign-up for the offers.
+                        <Link href="/jobs" className="hit self-center text-sm font-semibold text-ink underline">
+                            {t('skip')}
+                        </Link>
+                    ) : null}
                 </aside>
             </div>
         </main>

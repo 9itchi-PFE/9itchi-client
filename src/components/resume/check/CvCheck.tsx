@@ -5,7 +5,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button, ButtonLink } from '@/components/ui/Button'
+import Paywall from '@/components/outreach/Paywall'
 import { PageSpinner } from '@/components/ui/Spinner'
 import { useToast } from '@/components/ui/Toast'
 import { resumeKeys, useAtsCheck, useResume } from '@/hooks/useResumes'
@@ -45,7 +47,9 @@ export default function CvCheck({ id }: { id: string }) {
     const tc = useTranslations('common')
     const th = useTranslations('header')
     const resume = useResume(id)
-    const check = useAtsCheck(id)
+    // Without the CV section in the plan the check is not run: the subscription offer shows instead.
+    const sectionLock = useLock('app_resumes')
+    const check = useAtsCheck(id, !sectionLock.loading && !sectionLock.locked)
     const [group, setGroup] = useState<RuleGroup | 'all'>('all')
     const [onlyFix, setOnlyFix] = useState(true)
 
@@ -55,6 +59,13 @@ export default function CvCheck({ id }: { id: string }) {
         for (const r of rules) if (r.status === 'fix') m.set(r.group, (m.get(r.group) ?? 0) + 1)
         return m
     }, [rules])
+    if (sectionLock.locked && !check.data) {
+        return (
+            <div className="mx-auto w-full max-w-[720px] px-4 py-16 sm:px-8">
+                <Paywall reason="plan" what="action" />
+            </div>
+        )
+    }
     if (!resume.data || !check.data) {
         if (check.isError || resume.isError) return <p className="mx-auto max-w-[1320px] px-4 sm:px-8 py-16 text-ink-3">{tc('error')}</p>
         return <PageSpinner label={tc('loading')} />
@@ -210,6 +221,8 @@ function RuleCard({
     // against the plan (resume-api gives back one already made without counting it). Numbers it cannot know stay
     // as [NOMBRE].
     const [asked, setAsked] = useState(false)
+    // Without the CV section in the plan, asking the AI and applying a change open the subscription offer.
+    const lock = useLock('app_resumes')
     const needsFigure = rule.id === 'quantified_results'
     const suggestion = useQuery({
         queryKey: ['rewrite', resumeId, rule.id, rule.where, rule.was],
@@ -295,6 +308,7 @@ function RuleCard({
         if ((isBullet || isSummary) && found.now && rule.where) {
             const next = setAt(content, rule.where, found.now)
             if (next) {
+                if (lock.locked) return lock.paywall()
                 setBusy(true)
                 try {
                     await ResumeService.createVersion(resumeId, 'bullet_rewritten')
@@ -369,7 +383,8 @@ function RuleCard({
                                 : null}
                             <div className="flex flex-wrap gap-2">
                                 {(isBullet || isSummary) && !asked ? (
-                                    <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={() => setAsked(true)}>
+                                    <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
+                                        {lock.locked ? <LockMark /> : null}
                                         {t('askRewrite')}
                                     </Button>
                                 ) : null}

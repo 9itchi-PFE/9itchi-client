@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
+import { useLock } from '@/components/billing/Lock'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/icons'
@@ -64,6 +65,8 @@ export default function VersionsDrawer({
     const resumes = useResumes().data?.items ?? []
     const slots = useResumeSlots()
     const choose = useChooseEditable()
+    // Without the CV section in the plan, copying, renaming and restoring open the subscription offer.
+    const lock = useLock('app_resumes')
     const history = useVersions(resume.id, open && tab === 'history').data ?? []
     const templates = useTemplates().data
     const layoutName = (templateId: string | null) => tl(`${templates?.find((x) => x.id === templateId)?.layout ?? 'classic'}.name`)
@@ -82,16 +85,19 @@ export default function VersionsDrawer({
     const shown = resumes.length ? resumes : [resume]
 
     const copy = async (id: string, title: string, message: string) => {
+        if (lock.locked) return lock.paywall()
         try {
             const { data } = await ResumeService.duplicateResume(id, title.slice(0, 200))
             await qc.invalidateQueries({ queryKey: resumeKeys.list })
             toast(message)
             return data
         } catch (err) {
-            toast(errorStatus(err) === 402 ? t('freeText') : t('freeTitle'))
+            if (errorStatus(err) === 402) lock.paywall()
+            else toast(t('freeTitle'))
         }
     }
     const rename = async (id: string) => {
+        if (lock.locked) return lock.paywall()
         const title = name.trim()
         setRenaming(null)
         if (!title) return
@@ -101,6 +107,7 @@ export default function VersionsDrawer({
         toast(t('toastRenamed'))
     }
     const restore = async (versionId: string, iso: string) => {
+        if (lock.locked) return lock.paywall()
         const { data } = await ResumeService.restoreVersion(resume.id, versionId)
         qc.setQueryData(resumeKeys.one(resume.id), data)
         qc.invalidateQueries({ queryKey: resumeKeys.versions(resume.id) })

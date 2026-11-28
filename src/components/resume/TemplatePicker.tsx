@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { resumeKeys, usePhoto, useResume, useResumes } from '@/hooks/useResumes'
@@ -37,8 +39,11 @@ export default function TemplatePicker() {
         if (!picked && current) setPicked(current)
     }, [current, picked])
     const [busy, setBusy] = useState(false)
+    // Without the CV section in the plan the templates are seen; using one opens the subscription offer.
+    const lock = useLock('app_resumes')
 
     const use = async () => {
+        if (lock.locked) return lock.paywall()
         if (!picked || !id) return
         setBusy(true)
         try {
@@ -52,8 +57,9 @@ export default function TemplatePicker() {
             }
             toast(t('toastApplied', { name: t(`layouts.${picked.layout}.name`) }))
             router.push(`/resumes/${id}`)
-        } catch {
-            toast(tc('error'))
+        } catch (err) {
+            if (isAxiosError(err) && err.response?.status === 402) lock.paywall()
+            else toast(tc('error'))
         } finally {
             setBusy(false)
         }
@@ -74,7 +80,8 @@ export default function TemplatePicker() {
                 <h1 className="m-0 text-[30px] sm:text-[44px] font-extrabold leading-[1.05]">{t('title')}</h1>
                 <p className="m-0 max-w-[1240px] text-[15.5px] leading-normal text-ink-3">{t('lead')}</p>
             </div>
-            <Button className="h-11 self-start rounded-xl px-[18px] text-[15.5px]" disabled={!picked || !id || busy} onClick={use}>
+            <Button className="h-11 self-start rounded-xl px-[18px] text-[15.5px]" disabled={!lock.locked && (!picked || !id || busy)} onClick={use}>
+                {lock.locked ? <LockMark /> : null}
                 {t('use', { name })}
             </Button>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6">

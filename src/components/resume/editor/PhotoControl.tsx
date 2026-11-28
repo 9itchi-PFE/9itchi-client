@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { useMe } from '@/hooks/useAccount'
@@ -13,7 +14,7 @@ import ShowSwitch from './ShowSwitch'
 
 const MAX_PHOTO = 2 * 1024 * 1024
 
-// PhotoControl uploads, replaces or removes the CV photo (JPG or PNG, 2 MB).
+// PhotoControl uploads, replaces or removes the CV photo (JPG or PNG, 2 MB). A closed CV section shows them locked.
 export default function PhotoControl({
     resumeId,
     hasPhoto,
@@ -36,6 +37,7 @@ export default function PhotoControl({
     const [busy, setBusy] = useState(false)
     const snapshot = useSaveVersion(resumeId)
     const profileHasPhoto = !!useMe().data?.has_photo
+    const lock = useLock('app_resumes')
     // fromProfile puts the profile photo on this CV (already square and under 2 MB).
     const fromProfile = async () => {
         setBusy(true)
@@ -74,11 +76,12 @@ export default function PhotoControl({
                 ) : (
                     <span aria-hidden className="h-14 w-14 rounded-full border-[1.5px] border-dashed border-line-strong bg-fill-3" />
                 )}
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => input.current?.click()}>
+                <Button variant="secondary" size="sm" disabled={busy} onClick={lock.guard(() => input.current?.click())}>
+                    {lock.locked ? <LockMark /> : null}
                     {hasPhoto ? t('fields.photoChange') : t('fields.photoAdd')}
                 </Button>
                 {!hasPhoto && profileHasPhoto ? (
-                    <Button variant="link" size="sm" disabled={busy} onClick={fromProfile}>
+                    <Button variant="link" size="sm" disabled={busy} onClick={lock.guard(fromProfile)}>
                         {t('fields.photoFromProfile')}
                     </Button>
                 ) : null}
@@ -88,11 +91,11 @@ export default function PhotoControl({
                         size="sm"
                         disabled={busy}
                         className="text-ink-3 hover:text-warn-fg"
-                        onClick={async () => {
+                        onClick={lock.guard(async () => {
                             await ResumeService.deletePhoto(resumeId)
                             onChanged(false)
                             toast(t('toastPhotoRemoved'))
-                        }}
+                        })}
                     >
                         {t('fields.photoRemove')}
                     </Button>

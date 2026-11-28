@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { signOut } from 'next-auth/react'
 import { SignOutDialog } from '@/components/auth/SignOutDialog'
+import { LockMark } from '@/components/billing/Lock'
 import PremiumBadge from '@/components/billing/PremiumBadge'
 import { Sk } from '@/components/jobs/OfferStates'
 import { Button } from '@/components/ui/Button'
@@ -42,7 +43,7 @@ export default function SettingsScreen() {
     const save = useUpdateMe()
     const remove = useDeleteMe()
     const list = useSchools().data
-    // Settings of a section the plan closes are not listed.
+    // Settings of a section the plan closes stay listed, with a lock (the page is seen, its actions are locked).
     const { canOpen } = useSections()
     const [error, setError] = useState('')
     const [deleting, setDeleting] = useState(false)
@@ -159,10 +160,13 @@ export default function SettingsScreen() {
                     {t('more')}
                 </h2>
                 <ul className="m-0 flex list-none flex-col p-0">
-                    {LINKS.filter((l) => canOpen(l.href)).map((l) => (
+                    {LINKS.map((l) => (
                         <li key={l.key} className="border-t border-fill first:border-t-0">
                             <Link href={l.href} className="flex flex-col gap-0.5 py-3.5 text-ink no-underline hover:text-violet">
-                                <strong className="text-[15px] font-semibold">{t(`links.${l.key}`)}</strong>
+                                <strong className="flex items-center gap-1.5 text-[15px] font-semibold">
+                                    {t(`links.${l.key}`)}
+                                    {canOpen(l.href) ? null : <LockMark size={13} className="text-ink-3" />}
+                                </strong>
                                 <span className="text-[13.5px] text-ink-3">{t(`links.${l.key}Text`)}</span>
                             </Link>
                         </li>

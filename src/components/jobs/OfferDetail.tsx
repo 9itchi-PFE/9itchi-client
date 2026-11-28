@@ -1,7 +1,9 @@
 'use client'
 
+import type { MouseEvent } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { Bolt, Icon } from '@/components/ui/icons'
 import { useToast } from '@/components/ui/Toast'
@@ -48,9 +50,17 @@ export default function OfferDetail({
     const toast = useToast()
     const tm = useTranslations('prefs.modes')
     const format = useFormatter()
-    // A plan without AI analyses (ai_matches_per_month = 0) does not show them.
+    // A plan without AI analyses (ai_matches_per_month = 0) shows them locked; without applications, Apply is locked.
+    // A click on a locked one opens the subscription offer.
     const sections = useSections()
-    const analyses = hasCv && !sections.loading && sections.opens('ai_matches_per_month')
+    const aiLock = useLock('ai_matches_per_month')
+    const applyLock = useLock('app_applications')
+    const analyses = hasCv && !sections.loading && !aiLock.locked
+    const onApply = (e: MouseEvent) => {
+        if (!applyLock.locked) return
+        e.preventDefault()
+        applyLock.paywall()
+    }
     const full = useJob(summary.id).data
     const job = full && full.id === summary.id ? full : null
     const source = sourceName(summary.source)
@@ -101,9 +111,10 @@ export default function OfferDetail({
                 <div className="flex flex-col gap-2">
                     <Link
                         href={applyHref}
+                        onClick={onApply}
                         className="flex h-[54px] items-center justify-center gap-2.5 rounded-[14px] bg-ink text-base font-semibold text-white no-underline hover:bg-black hover:text-white"
                     >
-                        {summary.easy_apply ? <Bolt /> : null}
+                        {applyLock.locked ? <LockMark size={16} className="text-lime" /> : summary.easy_apply ? <Bolt /> : null}
                         {summary.easy_apply ? t('apply') : t('prepare')}
                     </Link>
                     <span className="text-center text-[13px] leading-normal text-ink-3">
@@ -112,6 +123,7 @@ export default function OfferDetail({
                     {summary.easy_apply ? (
                         <Link
                             href={`${applyHref}?cv=1`}
+                            onClick={onApply}
                             className="flex h-11 items-center justify-center rounded-xl border border-line-strong bg-white text-[14.5px] font-semibold text-ink no-underline hover:text-ink"
                         >
                             {t('sendCv')}
@@ -174,6 +186,19 @@ export default function OfferDetail({
                     </p>
                 </div>
                 {analyses && resumeId ? <AiMatch key={summary.id} jobId={summary.id} resumeId={resumeId} quick={ai} /> : null}
+                {hasCv && !sections.loading && aiLock.locked ? (
+                    <section aria-labelledby={`ai-${summary.id}`} className="flex flex-col gap-3 rounded-2xl bg-[#F6F5FF] px-4 py-4">
+                        <h3 id={`ai-${summary.id}`} className="m-0 flex items-center gap-2 font-display text-[17px] font-extrabold tracking-tightish">
+                            {t('ai.title')}
+                            <LockMark className="text-ink-3" />
+                        </h3>
+                        <p className="m-0 text-[13.5px] leading-[1.55] text-ink-3">{t('ai.intro')}</p>
+                        <Button variant="secondary" size="sm" className="self-start" onClick={aiLock.paywall}>
+                            <LockMark size={13} />
+                            {t('ai.run')}
+                        </Button>
+                    </section>
+                ) : null}
                 <div className="flex flex-col gap-2">
                     <h3 className="m-0 font-display text-[17px] font-extrabold tracking-tightish">{t('about')}</h3>
                     <p className="m-0 whitespace-pre-line text-[15px] leading-[1.65] text-ink-2">

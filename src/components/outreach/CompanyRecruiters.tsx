@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/icons'
@@ -17,6 +18,8 @@ import { initials } from './outreach'
 export default function CompanyRecruiters({ company, goal, onPick }: { company: string; goal?: string; onPick: (email: string) => void }) {
     const t = useTranslations('outreach.link.recruiter')
     const find = useCompanyRecruiters()
+    // A Recruiter Radar search: without outreach in the plan it opens the subscription offer.
+    const lock = useLock('app_outreach')
     const blocked = quotaReason(find.error)
     const status = isAxiosError(find.error) ? find.error.response?.status : undefined
     const items = find.data?.items ?? []
@@ -36,6 +39,7 @@ export default function CompanyRecruiters({ company, goal, onPick }: { company: 
                     className="flex flex-wrap items-end gap-2"
                     onSubmit={(e) => {
                         e.preventDefault()
+                        if (lock.locked) return lock.paywall()
                         if (typed) find.mutate({ company: typed, goal })
                     }}
                 >
@@ -51,8 +55,8 @@ export default function CompanyRecruiters({ company, goal, onPick }: { company: 
                             }}
                         />
                     </label>
-                    <Button type="submit" variant="secondary" size="sm" disabled={!typed || find.isPending}>
-                        <Icon name="radar" size={14} /> {find.isPending ? t('finding') : t('find')}
+                    <Button type="submit" variant="secondary" size="sm" disabled={!lock.locked && (!typed || find.isPending)}>
+                        {lock.locked ? <LockMark /> : <Icon name="radar" size={14} />} {find.isPending ? t('finding') : t('find')}
                     </Button>
                 </form>
             )}

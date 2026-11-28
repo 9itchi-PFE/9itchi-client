@@ -1,6 +1,7 @@
 {
     "common": {
         "close": "Fermer",
+        "locked": "Réservé aux abonnés",
         "cancel": "Annuler",
         "save": "Enregistrer",
         "soon": "Bientôt",
@@ -61,6 +62,12 @@
                 "planText": "Abonne-toi pour ouvrir ton CV, les livres PFE, les candidatures, la prospection et les alertes. Les offres restent ouvertes.",
                 "usedTitle": "Cette partie est fermée pour le moment",
                 "usedText": "Les offres restent ouvertes."
+            },
+            "action": {
+                "planTitle": "Cette action fait partie de l’abonnement",
+                "planText": "Tu peux tout voir. Abonne-toi pour agir : importer et modifier ton CV, lire les livres PFE, postuler, prospecter et recevoir les alertes.",
+                "usedTitle": "Cette action est fermée pour le moment",
+                "usedText": "Tu peux tout voir en attendant."
             }
         },
         "search": {
@@ -1057,6 +1064,7 @@
         "ctaCv": "C’est bon, montre mes offres",
         "ctaBlank": "Montrer mes offres",
         "note": "Parcourir les offres ne demande pas d’abonnement.",
+        "skip": "Passer et voir les offres",
         "saveError": "On n’a pas pu enregistrer tes choix. Réessaie."
     },
     "offers": {
@@ -1215,7 +1223,8 @@
             "today": "{used}/{limit} analyses IA aujourd’hui",
             "todayNoLimit": "{used} analyses IA aujourd’hui",
             "reading": "L’IA note les premières offres…",
-            "usedUp": "Tes analyses IA du jour sont épuisées."
+            "usedUp": "Tes analyses IA du jour sont épuisées.",
+            "lockedTeaser": "Les scores IA de chaque offre font partie de l’abonnement."
         }
     },
     "book": {
@@ -1244,6 +1253,7 @@
         "next": "Page suivante",
         "pdfHint": "Clique sur un sujet pour aller à sa page. Le PDF est montré tel que l’entreprise l’a publié.",
         "noPdf": "L’entreprise n’a pas joint de PDF à ce book.",
+        "pdfLocked": "Le PDF des livres PFE fait partie de l’abonnement.",
         "pdfLoading": "Chargement de la page…",
         "pdfError": "La page du PDF n’a pas pu s’afficher.",
         "pdfRetry": "Réessayer",

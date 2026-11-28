@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canOpen, onboardingNext, opens, sectionsOf } from '@/lib/sections'
+import { canOpen, opens, sectionsOf } from '@/lib/sections'
 
 const free = { free_applications: 3, app_resumes: 0, app_books: 0, app_applications: 0, app_outreach: 0, app_alerts: 0, ai_matches_per_month: 0 }
 const paid = { app_resumes: 1, app_books: 1, app_applications: 1, app_outreach: 1, app_alerts: 1 }
@@ -20,7 +20,8 @@ describe('sections', () => {
         for (const p of ['/jobs', '/jobs/j1', '/notifications', '/support', '/settings', '/settings/billing', '/resumesx']) expect(sectionsOf(p)).toEqual([])
     })
 
-    it('lets a free student open only the offers and the always-open pages', () => {
+    // canOpen no longer hides a page: a closed one is shown with its actions locked (useLock), and the nav marks it.
+    it('locks every section but the offers and the always-open pages for a free student', () => {
         expect(canOpen('/jobs', free)).toBe(true)
         expect(canOpen('/jobs/j1', free)).toBe(true)
         expect(canOpen('/settings/billing', free)).toBe(true)
@@ -46,13 +47,5 @@ describe('sections', () => {
         expect(opens(free, 'ai_matches_per_month')).toBe(false)
         expect(opens(free, 'ai_scores_per_day')).toBe(true)
         expect(opens({ app_books: 2 }, 'app_books')).toBe(true)
-    })
-
-    it('skips the closed sign-up steps', () => {
-        expect(onboardingNext('/resumes/upload', free)).toBe('/jobs')
-        expect(onboardingNext('/preferences', free)).toBe('/jobs')
-        expect(onboardingNext('/resumes/upload', { app_resumes: 0 })).toBe('/preferences')
-        expect(onboardingNext('/resumes/upload', paid)).toBeNull()
-        expect(onboardingNext('/preferences', paid)).toBeNull()
     })
 })

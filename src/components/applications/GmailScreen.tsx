@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
+import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Sk } from '@/components/jobs/OfferStates'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
@@ -23,6 +25,8 @@ export default function GmailScreen() {
     const toast = useToast()
     const status = useGmailStatus()
     const revoke = useRevokeGmail()
+    // Gmail sends applications and outreach: connecting it is locked when the plan opens neither.
+    const lock = useLock('app_applications', 'app_outreach')
     const [busy, setBusy] = useState(false)
     const [returning, setReturning] = useState(false)
 
@@ -49,13 +53,15 @@ export default function GmailScreen() {
     }, [outcome])
 
     const connect = async () => {
+        if (lock.locked) return lock.paywall()
         setBusy(true)
         try {
             const { data } = await EmailService.connectGmail()
             window.location.assign(data.url)
-        } catch {
+        } catch (e) {
             setBusy(false)
-            toast(t('unavailable'))
+            if (isAxiosError(e) && e.response?.status === 402) lock.paywall()
+            else toast(t('unavailable'))
         }
     }
     const disconnect = () => {
@@ -110,7 +116,8 @@ export default function GmailScreen() {
                             {t('disconnect')}
                         </Button>
                     ) : (
-                        <Button size="sm" className="h-10 px-4 text-sm" disabled={busy || status.isLoading} onClick={connect}>
+                        <Button size="sm" className="h-10 gap-1.5 px-4 text-sm" disabled={busy || status.isLoading} onClick={connect}>
+                            {lock.locked ? <LockMark size={13} /> : null}
                             {t('connect')}
                         </Button>
                     )}

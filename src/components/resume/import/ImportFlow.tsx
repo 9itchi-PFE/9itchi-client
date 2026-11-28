@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { LogoReading } from '@/components/ui/Logo'
@@ -40,6 +41,9 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     const list = useResumes().data
     const sub = useMySubscription().data
     const slots = useResumeSlots()
+    // Without the CV section in the plan one CV can still be imported (the resumes quota, Free = 1, answers 402 beyond
+    // it); writing a blank CV opens the subscription offer.
+    const lock = useLock('app_resumes')
 
     const setUrl = useCallback(
         (cv: string, file: string) => {
@@ -74,6 +78,8 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
         } catch (err) {
             const s = errorStatus(err)
             setFailure({ file: file.name, reason: uploadFailure(s, !!sub?.is_free) })
+            // Beyond the one CV a closed section lets in: the subscription offer.
+            if (s === 402 && lock.locked) lock.paywall()
         } finally {
             setUploading(false)
         }
@@ -95,6 +101,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     // Writing a CV in 9itchi is part of the subscription: without one, the blank CV leads to it.
     const canWrite = !sub?.is_free
     const blank = async () => {
+        if (lock.locked) return lock.paywall()
         if (!canWrite) return router.push('/settings/billing')
         try {
             const { data } = await ResumeService.createResume({ title: t('blankTitleDefault') })
@@ -118,6 +125,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
                 onFile={upload}
                 onBlank={blank}
                 canWrite={canWrite}
+                locked={lock.locked}
                 busy={uploading}
                 add={add}
                 billing={failure?.reason === 'quota' || failure?.reason === 'full' || failure?.reason === 'plan'}
@@ -151,6 +159,7 @@ function Choose({
     message,
     add = false,
     billing = false,
+    locked = false,
 }: {
     onFile: (f: File) => void
     onBlank: () => void
@@ -159,6 +168,8 @@ function Choose({
     message: string
     add?: boolean
     billing?: boolean
+    // locked: the blank CV is locked (the plan does not open the CV section); the import stays open.
+    locked?: boolean
 }) {
     const t = useTranslations('import')
     const tc = useTranslations('common')
@@ -226,7 +237,7 @@ function Choose({
                     className="flex cursor-pointer items-start gap-3.5 rounded-[18px] border border-line-soft bg-white p-5 text-start text-ink hover:border-line-strong"
                 >
                     <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[10px] bg-fill">
-                        <Icon name="pencil" />
+                        {locked ? <LockMark /> : <Icon name="pencil" />}
                     </span>
                     <span className="flex flex-col gap-1">
                         <strong className="flex items-center gap-2 text-[15px]">

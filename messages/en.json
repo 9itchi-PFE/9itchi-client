@@ -1,6 +1,7 @@
 {
     "common": {
         "close": "Close",
+        "locked": "For subscribers",
         "cancel": "Cancel",
         "save": "Save",
         "soon": "Soon",
@@ -61,6 +62,12 @@
                 "planText": "Subscribe to open your CV, PFE books, applications, outreach and alerts. Offers stay open.",
                 "usedTitle": "This part is closed for now",
                 "usedText": "Offers stay open."
+            },
+            "action": {
+                "planTitle": "This action comes with the subscription",
+                "planText": "You can see everything. Subscribe to act: import and edit your CV, read PFE books, apply, reach recruiters and get alerts.",
+                "usedTitle": "This action is closed for now",
+                "usedText": "You can still see everything."
             }
         },
         "search": {
@@ -1057,6 +1064,7 @@
         "ctaCv": "Looks good, show my offers",
         "ctaBlank": "Show my offers",
         "note": "Browsing offers needs no subscription.",
+        "skip": "Skip and see the offers",
         "saveError": "We could not save your choices. Try again."
     },
     "offers": {
@@ -1215,7 +1223,8 @@
             "today": "{used}/{limit} AI analyses today",
             "todayNoLimit": "{used} AI analyses today",
             "reading": "The AI is scoring the first offers…",
-            "usedUp": "You have used all of today’s AI analyses."
+            "usedUp": "You have used all of today’s AI analyses.",
+            "lockedTeaser": "AI scores for each offer come with the subscription."
         }
     },
     "book": {
@@ -1244,6 +1253,7 @@
         "next": "Next page",
         "pdfHint": "Click a topic to go to its page. The PDF is shown as the company published it.",
         "noPdf": "The company attached no PDF to this book.",
+        "pdfLocked": "The PDF of PFE books comes with the subscription.",
         "pdfLoading": "Loading the page…",
         "pdfError": "The PDF page could not be shown.",
         "pdfRetry": "Try again",
