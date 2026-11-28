@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/cn'
 
@@ -17,6 +18,17 @@ function useDialog(open: boolean, onClose: () => void) {
             prev?.focus()
         }
     }, [open, onClose])
+    // A link inside the dialog (e.g. « see the plans ») moves to another page: the dialog closes there.
+    const pathname = usePathname()
+    const openedAt = useRef<string | null>(null)
+    useEffect(() => {
+        if (!open) {
+            openedAt.current = null
+            return
+        }
+        if (openedAt.current === null) openedAt.current = pathname
+        else if (openedAt.current !== pathname) onClose()
+    }, [open, pathname, onClose])
     return ref
 }
 
