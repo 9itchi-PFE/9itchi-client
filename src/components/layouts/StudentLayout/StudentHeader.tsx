@@ -4,13 +4,11 @@ import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { LockMark } from '@/components/billing/Lock'
 import { CountBadge } from '@/components/ui/CountBadge'
 import { Icon, type IconName } from '@/components/ui/icons'
 import { Logo } from '@/components/ui/Logo'
 import { NotificationsContext } from '@/context/NotificationsContext'
 import { useApplications } from '@/hooks/useApplications'
-import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
 import AccountMenu from './AccountMenu'
 import LanguageSelect from './LanguageSelect'
@@ -37,8 +35,6 @@ export default function StudentHeader() {
     const path = usePathname()
     const { unread } = useContext(NotificationsContext)
     const applications = countOf(useApplications().data)
-    // Every section stays in the nav; one the plan closes carries a lock (its page is seen, its actions are locked).
-    const { canOpen } = useSections()
     // On the CV editor the header slides away once the page is scrolled, to leave the room to the preview.
     const [scrolled, setScrolled] = useState(false)
     const editor = path.startsWith('/resumes')
@@ -79,7 +75,6 @@ export default function StudentHeader() {
                                 >
                                     <Icon name={n.icon} stroke={on ? '#D6F25E' : 'currentColor'} />
                                     {t(n.key)}
-                                    {canOpen(n.href) ? null : <LockMark size={12} className="opacity-60" />}
                                     {n.key === 'applications' && applications ? (
                                         <span className="rounded-full bg-fill px-[7px] py-px text-xs font-bold text-ink-2">{applications}</span>
                                     ) : null}
@@ -121,7 +116,6 @@ export default function StudentHeader() {
                                 <Icon name={n.icon} stroke={on ? '#D6F25E' : 'currentColor'} />
                             </span>
                             <span className="max-w-full text-center leading-[1.15]">{t(n.key)}</span>
-                            {canOpen(n.href) ? null : <LockMark size={11} className="absolute end-[calc(50%+16px)] top-1.5 text-ink-3" />}
                             {n.key === 'applications' && applications ? (
                                 <span className="absolute start-[calc(50%+14px)] top-1.5 rounded-full bg-violet px-[5px] text-[10px] font-bold leading-[16px] text-white">
                                     {applications}

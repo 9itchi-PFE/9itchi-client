@@ -7,15 +7,14 @@ const closed = { app_resumes: 0, app_books: 0, app_applications: 0, app_outreach
 const FREE = { id: 'p-free', name: 'Free', price: 0, duration_days: 36500, active: true, quotas: { free_applications: 3, ...closed } }
 const free = { 'GET /payments/subscriptions/me': { subscription: null, plan: FREE, is_free: true } }
 
-test('a free student sees every section, locked', async ({ page }) => {
+test('a free student sees every section', async ({ page }) => {
     await mockServices(page, free)
     await signIn(page, STUDENT)
     await page.goto('/jobs')
     const nav = page.getByRole('navigation', { name: 'Navigation principale' }).first()
+    // The nav carries no lock: the student finds out on the action.
     for (const name of ['Offres', 'Mon CV', 'Candidatures', 'Radar recruteurs', 'Email depuis un lien'])
         await expect(nav.getByRole('link', { name })).toBeVisible()
-    await expect(nav.getByRole('link', { name: 'Candidatures' }).getByRole('img', { name: 'Réservé aux abonnés' })).toBeVisible()
-    await expect(nav.getByRole('link', { name: 'Offres' }).getByRole('img', { name: 'Réservé aux abonnés' })).toHaveCount(0)
 
     await page.goto('/applications')
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
