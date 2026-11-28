@@ -304,6 +304,7 @@
         "errTitle": "On n’a pas pu lire ton CV",
         "errFile": "On n’a pas pu lire ce fichier",
         "errLead": "Ça vient en général d’une de ces raisons. Corrige et réessaie, ou crée ton CV ici en 10 minutes environ.",
+        "errBusy": "Ton fichier est peut-être bon : notre lecteur était très demandé. Réessaie dans une minute avec le même fichier.",
         "errBlurryTitle": "La photo est floue ou coupée",
         "errBlurryText": "Reprends-la à la lumière du jour, avec toute la page dans le cadre.",
         "errPasswordTitle": "Le PDF a un mot de passe",
