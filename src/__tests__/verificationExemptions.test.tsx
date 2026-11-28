@@ -11,7 +11,7 @@ const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), delete: vi.fn() })
 vi.mock('@/services/ApiService', () => ({ api: () => http }))
 const signIn = vi.hoisted(() => vi.fn())
 vi.mock('next-auth/react', () => ({ signIn }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), usePathname: () => '/admin/users' }))
 const list = vi.hoisted(() => ({ data: undefined as { domain: string; created_at: string }[] | undefined }))
 vi.mock('@/hooks/useVerificationExemptions', () => ({
     useVerificationExemptions: () => ({ data: list.data, isLoading: false, isError: false, refetch: vi.fn() }),
