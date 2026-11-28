@@ -8,6 +8,7 @@ import { useQueries } from '@tanstack/react-query'
 import { Icon } from '@/components/ui/icons'
 import { useScores } from '@/hooks/useApplications'
 import { jobKeys, useBooks, useJob, useJobCounts, useJobList, useToggleSave } from '@/hooks/useJobs'
+import { useSections } from '@/hooks/useSections'
 import { useMyCv } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
 import JobService from '@/services/JobService'
@@ -53,6 +54,8 @@ export default function OffersScreen() {
     const counts = useJobCounts()
     const books = useBooks()
     const save = useToggleSave()
+    // A plan can close the AI scores and the PFE books (0 in its quotas): they are not shown.
+    const sections = useSections()
 
     // Tab totals follow the search, so « Toutes · 0 » reads right on an empty search.
     const totals = useQueries({
@@ -66,7 +69,8 @@ export default function OffersScreen() {
     const empty = list.isSuccess && !list.isPlaceholderData && items.length === 0
 
     // On « Pour toi » sorted by match, the AI scores the first offers once a day; the list never waits for it.
-    const scoring = filters.tab === 'for_you' && cv.skills.length > 0 && list.isSuccess && !list.isPlaceholderData
+    const aiScores = !sections.loading && sections.opens('ai_scores_per_day')
+    const scoring = filters.tab === 'for_you' && cv.skills.length > 0 && list.isSuccess && !list.isPlaceholderData && aiScores
     const scores = useScores(
         cv.id,
         items.slice(0, 10).map((j) => j.id),
@@ -128,7 +132,7 @@ export default function OffersScreen() {
 
     const tabLabel = (tab: Tab, n: number | undefined) => t(tab === 'for_you' ? 'tabForYou' : tab === 'all' ? 'tabAll' : 'tabSaved', { count: n ?? '…' })
     const bookList = books.data?.items ?? []
-    const showBooks = filters.tab !== 'saved' && bookList.length > 0 && !searching(filters)
+    const showBooks = filters.tab !== 'saved' && bookList.length > 0 && !searching(filters) && sections.opens('app_books')
     const bandAfter = Math.min(3, items.length) - 1
 
     return (

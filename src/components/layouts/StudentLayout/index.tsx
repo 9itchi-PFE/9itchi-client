@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react'
 import RenewalBanner from '@/components/billing/RenewalBanner'
+import SectionGate from '@/components/billing/SectionGate'
 import NotificationsProvider from '@/components/notifications/NotificationsProvider'
 import StudentHeader from './StudentHeader'
 
@@ -10,7 +11,9 @@ export default function StudentLayout({ children }: PropsWithChildren) {
                 <StudentHeader />
                 <RenewalBanner />
                 {/* Room for the bar of sections at the bottom of a phone. */}
-                <main className="flex-1 pb-[76px] lg:pb-0">{children}</main>
+                <main className="flex-1 pb-[76px] lg:pb-0">
+                    <SectionGate>{children}</SectionGate>
+                </main>
             </div>
         </NotificationsProvider>
     )

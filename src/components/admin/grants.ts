@@ -1,4 +1,8 @@
-import { COUNTS, withCount } from './plans'
+import { ALLOWED, COUNTS, SHOWN, withCount } from './plans'
+
+// RIGHTS are the boxes of a grant (CV editing, diagnosis groups): ticked sends 1, so it replaces the Free plan's 0;
+// unticked sends nothing, so the Free plan's value stays.
+export const RIGHTS = [...ALLOWED, ...SHOWN] as const
 
 export const GRANTS_MAX = 500
 export const GRANT_NOTE_MAX = 200
@@ -22,6 +26,7 @@ export function grantQuotas(typed: Record<string, string>): Record<string, numbe
         if (!next) return null
         quotas = next
     }
+    for (const key of RIGHTS) if (typed[key] === '1') quotas[key] = 1
     return Object.keys(quotas).length ? quotas : null
 }
 
@@ -30,7 +35,7 @@ export const grantTyped = (quotas: Record<string, number>): Record<string, strin
 
 // grantSummary lists a grant's quotas as « label: n », known keys first in their order.
 export function grantSummary(quotas: Record<string, number>, label: (key: string) => string): string {
-    const known = (COUNTS as readonly string[]).filter((k) => k in quotas)
+    const known = ([...COUNTS, ...RIGHTS] as string[]).filter((k) => k in quotas)
     const others = Object.keys(quotas)
         .filter((k) => !known.includes(k))
         .sort()
