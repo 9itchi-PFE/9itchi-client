@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { signIn } from 'next-auth/react'
 import axios from 'axios'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
 import AuthService from '@/services/AuthService'
 import { AuthField, FormError, submitClass } from '../shared/AuthForm'
 import { landingPath } from '../shared/landing'
+import { openSession } from '../shared/session'
 import AuthLoading from '../shared/AuthLoading'
 
 // account-api sends at most one code a minute: the resend link waits as long.
@@ -48,8 +48,7 @@ const VerifyEmail = () => {
         setNotice('')
         try {
             const { data } = await AuthService.verifyEmail({ email, code })
-            const res = await signIn('tokens', { access_token: data.access_token, refresh_token: data.refresh_token, redirect: false })
-            if (!res || res.error) throw new Error('sign-in after verification')
+            await openSession(data)
             setOpening(true)
             // A new student starts with the CV (screen 1.2).
             router.replace(isNew ? '/resumes/upload' : await landingPath(params.get(REDIRECT_URL_KEY)))

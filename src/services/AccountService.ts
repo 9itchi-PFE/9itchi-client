@@ -1,5 +1,5 @@
 import type { School, SchoolInput, SchoolNames } from '@/types/school'
-import type { AdminUser, Me, MeInput, UserList, UserNote, UserQuery } from '@/types/user'
+import type { AdminUser, Me, MeInput, UserList, UserNote, UserQuery, VerificationExemption } from '@/types/user'
 import { api } from './ApiService'
 
 const AccountService = {
@@ -38,6 +38,10 @@ const AccountService = {
     createSchool: (data: SchoolInput) => api('account').post<School>(`/admin/schools`, data),
     updateSchool: (code: string, data: SchoolNames) => api('account').put<School>(`/admin/schools/${encodeURIComponent(code)}`, data),
     deleteSchool: (code: string) => api('account').delete(`/admin/schools/${encodeURIComponent(code)}`),
+    // The email domains whose sign-ups need no emailed code (account-api lower-cases them and drops a leading @).
+    listVerificationExemptions: () => api('account').get<{ items: VerificationExemption[] }>(`/admin/verification-exemptions`),
+    addVerificationExemption: (domain: string) => api('account').post<VerificationExemption>(`/admin/verification-exemptions`, { domain }),
+    removeVerificationExemption: (domain: string) => api('account').delete(`/admin/verification-exemptions/${encodeURIComponent(domain)}`),
 }
 
 export default AccountService
