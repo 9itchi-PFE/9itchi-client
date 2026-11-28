@@ -32,6 +32,13 @@ describe('guessFromCv', () => {
             skill_groups: [{ label: 'Web', items: ['React, Next.js'] }],
         })
         expect(guessFromCv(c).prefs.skills).toEqual(['FastAPI', 'Django', 'Spring Boot', 'Docker', 'Kubernetes', 'React'])
+        expect(guessFromCv(c).skills).toEqual(['FastAPI', 'Django', 'Spring Boot', 'Docker', 'Kubernetes', 'React', 'Next.js'])
+    })
+    it('offers every CV skill but pre-selects only the first 6', () => {
+        const many = Array.from({ length: 20 }, (_, i) => `Skill${i + 1}`)
+        const g = guessFromCv(normalize({ skills: [many.join(', ')] }))
+        expect(g.skills).toEqual(many)
+        expect(g.prefs.skills).toEqual(many.slice(0, 6))
     })
     it('asks everything without a CV', () => {
         expect(guessFromCv(undefined).fromCv.size).toBe(0)
