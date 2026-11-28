@@ -9,6 +9,7 @@ import { Icon, type IconName } from '@/components/ui/icons'
 import { Logo } from '@/components/ui/Logo'
 import { NotificationsContext } from '@/context/NotificationsContext'
 import { useApplications } from '@/hooks/useApplications'
+import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
 import AccountMenu from './AccountMenu'
 import LanguageSelect from './LanguageSelect'
@@ -35,6 +36,9 @@ export default function StudentHeader() {
     const path = usePathname()
     const { unread } = useContext(NotificationsContext)
     const applications = countOf(useApplications().data)
+    // Sections the plan closes are not in the nav (the page itself shows the subscription offer).
+    const { canOpen } = useSections()
+    const shown = nav.filter((n) => canOpen(n.href))
     // On the CV editor the header slides away once the page is scrolled, to leave the room to the preview.
     const [scrolled, setScrolled] = useState(false)
     const editor = path.startsWith('/resumes')
@@ -61,7 +65,7 @@ export default function StudentHeader() {
                     </Link>
                     {/* From a laptop up the sections sit in the header; on a phone they are the bar at the bottom. */}
                     <nav aria-label={t('mainNav')} className="hidden gap-0.5 rounded-full border border-line bg-white p-[5px] shadow-nav lg:flex">
-                        {nav.map((n) => {
+                        {shown.map((n) => {
                             const on = active(n)
                             return (
                                 <Link
@@ -100,7 +104,7 @@ export default function StudentHeader() {
                 aria-label={t('mainNav')}
                 className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(16,24,40,.06)] lg:hidden"
             >
-                {nav.map((n) => {
+                {shown.map((n) => {
                     const on = active(n)
                     return (
                         <Link

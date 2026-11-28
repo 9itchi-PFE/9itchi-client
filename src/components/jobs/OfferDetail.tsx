@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Bolt, Icon } from '@/components/ui/icons'
 import { useToast } from '@/components/ui/Toast'
 import { useJob } from '@/hooks/useJobs'
+import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
 import type { ScoreItem } from '@/types/application'
 import type { JobSummary } from '@/types/job'
@@ -47,6 +48,9 @@ export default function OfferDetail({
     const toast = useToast()
     const tm = useTranslations('prefs.modes')
     const format = useFormatter()
+    // A plan without AI analyses (ai_matches_per_month = 0) does not show them.
+    const sections = useSections()
+    const analyses = hasCv && !sections.loading && sections.opens('ai_matches_per_month')
     const full = useJob(summary.id).data
     const job = full && full.id === summary.id ? full : null
     const source = sourceName(summary.source)
@@ -169,7 +173,7 @@ export default function OfferDetail({
                         {!m ? t('fitNone') : !hasCv ? t('fitNoCv') : m.others.length === 0 ? t('fitAll') : t('fitMissing', { skills: m.others.join(t('or')) })}
                     </p>
                 </div>
-                {hasCv && resumeId ? <AiMatch key={summary.id} jobId={summary.id} resumeId={resumeId} quick={ai} /> : null}
+                {analyses && resumeId ? <AiMatch key={summary.id} jobId={summary.id} resumeId={resumeId} quick={ai} /> : null}
                 <div className="flex flex-col gap-2">
                     <h3 className="m-0 font-display text-[17px] font-extrabold tracking-tightish">{t('about')}</h3>
                     <p className="m-0 whitespace-pre-line text-[15px] leading-[1.65] text-ink-2">

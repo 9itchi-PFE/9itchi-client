@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { Select } from '@/components/ui/Select'
 import { useDeleteMe, useMe, useUpdateMe } from '@/hooks/useAccount'
 import { useSchools } from '@/hooks/useSchools'
+import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
 import { schoolChoices, schoolLabel } from '@/lib/schools'
 import { YEARS } from '@/types/user'
@@ -41,6 +42,8 @@ export default function SettingsScreen() {
     const save = useUpdateMe()
     const remove = useDeleteMe()
     const list = useSchools().data
+    // Settings of a section the plan closes are not listed.
+    const { canOpen } = useSections()
     const [error, setError] = useState('')
     const [deleting, setDeleting] = useState(false)
     const [leaving, setLeaving] = useState(false)
@@ -156,7 +159,7 @@ export default function SettingsScreen() {
                     {t('more')}
                 </h2>
                 <ul className="m-0 flex list-none flex-col p-0">
-                    {LINKS.map((l) => (
+                    {LINKS.filter((l) => canOpen(l.href)).map((l) => (
                         <li key={l.key} className="border-t border-fill first:border-t-0">
                             <Link href={l.href} className="flex flex-col gap-0.5 py-3.5 text-ink no-underline hover:text-violet">
                                 <strong className="text-[15px] font-semibold">{t(`links.${l.key}`)}</strong>

@@ -1,6 +1,12 @@
 import type { PropsWithChildren } from 'react'
+import SectionGate from '@/components/billing/SectionGate'
 
-// The sign-up steps have their own header (rendered by each page with its step number).
+// The sign-up steps have their own header (rendered by each page with its step number). A step whose section the
+// plan closes is skipped (SectionGate).
 export default function Layout({ children }: PropsWithChildren) {
-    return <div className="min-h-screen min-h-dvh">{children}</div>
+    return (
+        <div className="min-h-screen min-h-dvh">
+            <SectionGate>{children}</SectionGate>
+        </div>
+    )
 }

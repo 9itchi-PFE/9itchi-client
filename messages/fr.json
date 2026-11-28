@@ -55,6 +55,12 @@
                 "planText": "Abonne-toi pour envoyer tes e-mails depuis 9itchi.",
                 "usedTitle": "Les e-mails du mois sont utilisés",
                 "usedText": "La limite d’envoi de ton offre est atteinte pour ce mois."
+            },
+            "section": {
+                "planTitle": "Cette partie fait partie de l’abonnement",
+                "planText": "Abonne-toi pour ouvrir ton CV, les livres PFE, les candidatures, la prospection et les alertes. Les offres restent ouvertes.",
+                "usedTitle": "Cette partie est fermée pour le moment",
+                "usedText": "Les offres restent ouvertes."
             }
         },
         "search": {
@@ -1739,7 +1745,12 @@
             "ai_matches_per_month": "Analyses d’une offre par l’IA, par mois",
             "recruiter_searches_per_day": "Recherches de recruteurs, par jour",
             "cv_edit": "Corriger son CV dans 9itchi",
-            "ai_scores_per_day": "Scores IA des offres, par jour"
+            "ai_scores_per_day": "Scores IA des offres, par jour",
+            "app_resumes": "Section CV",
+            "app_books": "Livres PFE",
+            "app_applications": "Candidatures",
+            "app_outreach": "Prospection",
+            "app_alerts": "Préférences et alertes"
         },
         "promosTitle": "Codes promo",
         "promoNew": "+ Nouveau code",
