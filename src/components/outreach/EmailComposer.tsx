@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { inputClass, TextArea } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/icons'
@@ -60,6 +61,8 @@ export default function EmailComposer({
     const locale = useLocale()
     const gmail = useGmailStatus()
     const send = useSendEmail()
+    // Outreach is part of the subscription: without it, writing and sending open the subscription offer.
+    const lock = useLock('app_outreach')
     const [subject, setSubject] = useState(initial?.subject ?? '')
     const [body, setBody] = useState(initial?.body ?? '')
     const [language, setLanguage] = useState<LetterLanguage>(firstLanguage ?? asLanguage(locale))
@@ -81,6 +84,7 @@ export default function EmailComposer({
     const ready = connected && emailOk(to) && !!subject.trim() && !!body.trim() && timeOk && (!attach || !!resumeId)
 
     const write = async (fresh: boolean) => {
+        if (lock.locked) return lock.paywall()
         setWriting(true)
         setBlocked(null)
         try {
@@ -97,6 +101,7 @@ export default function EmailComposer({
     }
 
     const submit = async () => {
+        if (lock.locked) return lock.paywall()
         if (!ready) return
         setBlocked(null)
         try {
@@ -170,7 +175,7 @@ export default function EmailComposer({
                     />
                 </div>
                 <Button variant="secondary" disabled={writing} onClick={() => write(written)}>
-                    <Icon name="pencil" /> {writing ? t('writing') : written ? t('rewrite') : t('write')}
+                    {lock.locked ? <LockMark /> : <Icon name="pencil" />} {writing ? t('writing') : written ? t('rewrite') : t('write')}
                 </Button>
             </div>
 
@@ -244,8 +249,9 @@ export default function EmailComposer({
             {blocked?.what === 'send' ? <Paywall what="send" reason={blocked.reason} /> : null}
 
             <div className="flex flex-wrap items-center gap-3">
-                <Button size="lg" className="flex-[1_1_200px] sm:flex-none" disabled={!ready || send.isPending} onClick={submit}>
-                    <Icon name={when === 'later' ? 'clock' : 'send'} /> {send.isPending ? t('sending') : when === 'later' ? t('schedule') : t('send')}
+                <Button size="lg" className="flex-[1_1_200px] sm:flex-none" disabled={!lock.locked && (!ready || send.isPending)} onClick={submit}>
+                    {lock.locked ? <LockMark /> : <Icon name={when === 'later' ? 'clock' : 'send'} />}{' '}
+                    {send.isPending ? t('sending') : when === 'later' ? t('schedule') : t('send')}
                 </Button>
                 {!connected && !gmail.isLoading ? <span className="text-[12.5px] text-ink-3">{t('needGmail')}</span> : null}
             </div>

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { useQueries } from '@tanstack/react-query'
+import { useLock } from '@/components/billing/Lock'
 import { Icon } from '@/components/ui/icons'
 import { useScores } from '@/hooks/useApplications'
 import { jobKeys, useBooks, useJob, useJobCounts, useJobList, useToggleSave } from '@/hooks/useJobs'
@@ -12,6 +13,7 @@ import { useSections } from '@/hooks/useSections'
 import { useMyCv } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
 import JobService from '@/services/JobService'
+import type { ScoreItem } from '@/types/application'
 import type { Tab } from '@/types/job'
 import BooksBand from './BooksBand'
 import MoreFilters from './MoreFilters'
@@ -54,8 +56,9 @@ export default function OffersScreen() {
     const counts = useJobCounts()
     const books = useBooks()
     const save = useToggleSave()
-    // A plan can close the AI scores and the PFE books (0 in its quotas): they are not shown.
+    // A plan can close the AI scores (0 in its quotas): they are shown locked, a click opens the subscription offer.
     const sections = useSections()
+    const aiLock = useLock('ai_scores_per_day')
 
     // Tab totals follow the search, so « Toutes · 0 » reads right on an empty search.
     const totals = useQueries({
@@ -80,6 +83,9 @@ export default function OffersScreen() {
     const aiItems = scores.data?.items ?? {}
     const allowance = scores.data?.allowance ?? null
     const usedUp = Object.values(aiItems).some((s) => s.status === 'quota')
+    const aiLocked = !sections.loading && aiLock.locked && filters.tab === 'for_you' && cv.skills.length > 0
+    const aiOf = (id: string, i: number): ScoreItem | undefined =>
+        aiLocked ? (i < 10 ? ({ job_id: id, status: 'quota' } as ScoreItem) : undefined) : aiItems[id]
     const relax = relaxations(filters)
     const relaxCounts = useQueries({
         queries: relax.map((r) => {
@@ -132,7 +138,7 @@ export default function OffersScreen() {
 
     const tabLabel = (tab: Tab, n: number | undefined) => t(tab === 'for_you' ? 'tabForYou' : tab === 'all' ? 'tabAll' : 'tabSaved', { count: n ?? '…' })
     const bookList = books.data?.items ?? []
-    const showBooks = filters.tab !== 'saved' && bookList.length > 0 && !searching(filters) && sections.opens('app_books')
+    const showBooks = filters.tab !== 'saved' && bookList.length > 0 && !searching(filters)
     const bandAfter = Math.min(3, items.length) - 1
 
     return (
@@ -305,13 +311,28 @@ export default function OffersScreen() {
                                 )}
                             </p>
                         ) : null}
+                        {aiLocked && items.length ? (
+                            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
+                                <span className="inline-flex items-center gap-1">
+                                    <Icon name="lock" size={12} />
+                                    {ts('lockedTeaser')}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={aiLock.paywall}
+                                    className="hit cursor-pointer border-0 bg-transparent p-0 font-semibold text-ink underline"
+                                >
+                                    {t('ai.seePlans')}
+                                </button>
+                            </p>
+                        ) : null}
 
                         {items.map((job, i) => (
                             <Fragment key={job.id}>
                                 <OfferCard
                                     job={job}
                                     cvSkills={cv.skills}
-                                    ai={aiItems[job.id]}
+                                    ai={aiOf(job.id, i)}
                                     selected={job.id === selected?.id}
                                     onSelect={() => selectOffer(job.id)}
                                     onToggleSave={() => save.mutate({ id: job.id, saved: !job.saved })}
@@ -347,7 +368,15 @@ export default function OffersScreen() {
                             </button>
                         ) : null}
                     </section>
-                    {selected ? <OfferDetail summary={selected} cvSkills={cv.skills} hasCv={!!cv.id} resumeId={cv.id} ai={aiItems[selected.id]} /> : null}
+                    {selected ? (
+                        <OfferDetail
+                            summary={selected}
+                            cvSkills={cv.skills}
+                            hasCv={!!cv.id}
+                            resumeId={cv.id}
+                            ai={aiLocked ? undefined : aiItems[selected.id]}
+                        />
+                    ) : null}
                 </div>
             )}
 

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Bolt, Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
@@ -95,15 +96,18 @@ function TopicCard({
     selected,
     onSelect,
     onPdf,
+    locked = false,
 }: {
     job: JobSummary
     cvSkills: string[]
     selected: boolean
     onSelect: () => void
     onPdf?: () => void
+    locked?: boolean
 }) {
     const t = useTranslations('book')
     const to = useTranslations('offers')
+    const applyLock = useLock('app_applications')
     const m = match(job.skills, cvSkills)
     const fits = cvSkills.length && m ? m.fits : []
     const others = cvSkills.length && m ? m.others : job.skills
@@ -144,9 +148,14 @@ function TopicCard({
                 ) : job.easy_apply ? (
                     <Link
                         href={`/jobs/${job.id}/apply`}
+                        onClick={(e) => {
+                            if (!applyLock.locked) return
+                            e.preventDefault()
+                            applyLock.paywall()
+                        }}
                         className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-ink px-5 text-sm font-semibold text-white no-underline hover:bg-black hover:text-white"
                     >
-                        <Bolt size={14} />
+                        {applyLock.locked ? <LockMark className="text-lime" /> : <Bolt size={14} />}
                         {to('apply')}
                     </Link>
                 ) : (
@@ -167,7 +176,7 @@ function TopicCard({
                                 onClick={onPdf}
                                 className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-white px-4 text-sm font-semibold text-ink lg:hidden"
                             >
-                                <Icon name="file" size={15} />
+                                {locked ? <LockMark /> : <Icon name="file" size={15} />}
                                 {t('pdfOpen', { page: job.pdf_page })}
                             </button>
                         ) : null}
@@ -187,14 +196,18 @@ function PdfPanel({
     page,
     onPage,
     className,
+    onLocked,
 }: {
     book: Book
     source: PdfSource | null
     page: number
     onPage: (p: number) => void
     className?: string
+    // onLocked: the plan does not open the books; the PDF is not read and a click opens the subscription offer.
+    onLocked?: () => void
 }) {
     const t = useTranslations('book')
+    const to = useTranslations('offers')
     const [read, setRead] = useState(0)
     const total = book.pages || read
     const arrow =
@@ -203,7 +216,7 @@ function PdfPanel({
         <aside aria-label={t('pdfTitle')} className={cn('flex min-w-0 flex-col overflow-hidden rounded-[18px] border border-line-soft bg-white', className)}>
             <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
                 <span className="text-sm font-semibold">{t('pdfTitle')}</span>
-                {source && total ? (
+                {source && total && !onLocked ? (
                     <div className="flex items-center gap-1.5 text-[13px] text-ink-2">
                         <button type="button" aria-label={t('prev')} disabled={page <= 1} onClick={() => onPage(page - 1)} className={arrow}>
                             <Icon name="left" size={16} className="rtl:rotate-180" />
@@ -216,7 +229,19 @@ function PdfPanel({
                 ) : null}
             </div>
             <div className="flex justify-center bg-[#EAECF0] p-3 sm:p-[22px]">
-                {source ? (
+                {source && onLocked ? (
+                    <div className={paperNote}>
+                        <LockMark size={22} />
+                        <span>{t('pdfLocked')}</span>
+                        <button
+                            type="button"
+                            onClick={onLocked}
+                            className="hit cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-ink underline"
+                        >
+                            {to('ai.seePlans')}
+                        </button>
+                    </div>
+                ) : source ? (
                     <PdfPage
                         source={source}
                         page={page}
@@ -252,6 +277,9 @@ export default function BookScreen({ id }: { id: string }) {
     // On a tablet or a phone the PDF opens in a window at the page of the topic.
     const [pdfOpen, setPdfOpen] = useState(false)
     const [saving, setSaving] = useState(false)
+    // A plan without the books shows them; reading or downloading the PDF opens the subscription offer.
+    const bookLock = useLock('app_books')
+    const onLocked = bookLock.locked ? bookLock.paywall : undefined
 
     if (res.isError) {
         const gone = isAxiosError(res.error) && [400, 404].includes(res.error.response?.status ?? 0)
@@ -272,6 +300,7 @@ export default function BookScreen({ id }: { id: string }) {
           : null
     // Downloading a PDF 9itchi keeps fetches it whole only then, with the session.
     const download = async () => {
+        if (bookLock.locked) return bookLock.paywall()
         if (!book) return
         setSaving(true)
         try {
@@ -281,8 +310,9 @@ export default function BookScreen({ id }: { id: string }) {
             a.download = `${book.company} - ${book.title}.pdf`
             a.click()
             setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-        } catch {
-            toast(tc('error'))
+        } catch (e) {
+            if (isAxiosError(e) && e.response?.status === 402) bookLock.paywall()
+            else toast(tc('error'))
         } finally {
             setSaving(false)
         }
@@ -332,9 +362,14 @@ export default function BookScreen({ id }: { id: string }) {
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 download={`${book.company} - ${book.title}.pdf`}
+                                                onClick={(e) => {
+                                                    if (!bookLock.locked) return
+                                                    e.preventDefault()
+                                                    bookLock.paywall()
+                                                }}
                                                 className={btn2}
                                             >
-                                                <Icon name="download" size={16} />
+                                                {bookLock.locked ? <LockMark size={16} /> : <Icon name="download" size={16} />}
                                                 {book.pages ? t('downloadPages', { count: book.pages }) : t('download')}
                                             </a>
                                         </div>
@@ -346,7 +381,7 @@ export default function BookScreen({ id }: { id: string }) {
                                                 disabled={saving}
                                                 className={cn(btn2, 'cursor-pointer disabled:opacity-60')}
                                             >
-                                                <Icon name="download" size={16} />
+                                                {bookLock.locked ? <LockMark size={16} /> : <Icon name="download" size={16} />}
                                                 {saving ? t('downloading') : book.pages ? t('downloadPages', { count: book.pages }) : t('download')}
                                             </button>
                                         </div>
@@ -401,9 +436,11 @@ export default function BookScreen({ id }: { id: string }) {
                                     setSelectedId(j.id)
                                     setPage(j.pdf_page ?? undefined)
                                 }}
+                                locked={bookLock.locked}
                                 onPdf={
                                     source
                                         ? () => {
+                                              if (onLocked) return onLocked()
                                               setSelectedId(j.id)
                                               setPage(j.pdf_page ?? undefined)
                                               setPdfOpen(true)
@@ -431,10 +468,11 @@ export default function BookScreen({ id }: { id: string }) {
                         source={source}
                         page={current}
                         onPage={setPage}
+                        onLocked={onLocked}
                         className="hidden lg:sticky lg:top-24 lg:flex lg:w-[400px] lg:flex-none xl:w-[440px]"
                     />
                     <Modal open={pdfOpen} onClose={() => setPdfOpen(false)} title={selected?.title ?? t('pdfTitle')} width={640}>
-                        <PdfPanel book={book} source={source} page={current} onPage={setPage} className="border-0" />
+                        <PdfPanel book={book} source={source} page={current} onPage={setPage} onLocked={onLocked} className="border-0" />
                     </Modal>
                 </main>
             ) : null}

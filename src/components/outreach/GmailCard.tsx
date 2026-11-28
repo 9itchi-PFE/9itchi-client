@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { Spinner } from '@/components/ui/Spinner'
@@ -17,18 +19,21 @@ export default function GmailCard({ back, className }: { back: string; className
     const toast = useToast()
     const gmail = useGmailStatus()
     const revoke = useRevokeGmail()
+    const lock = useLock('app_applications', 'app_outreach')
     const [busy, setBusy] = useState(false)
     const connected = !!gmail.data?.connected
 
     const enable = async () => {
+        if (lock.locked) return lock.paywall()
         setBusy(true)
         try {
             const { data } = await EmailService.connectGmail()
             sessionStorage.setItem('outreach_return', back)
             window.location.assign(data.url)
-        } catch {
+        } catch (e) {
             setBusy(false)
-            toast(t('unavailable'))
+            if (isAxiosError(e) && e.response?.status === 402) lock.paywall()
+            else toast(t('unavailable'))
         }
     }
 
@@ -54,7 +59,8 @@ export default function GmailCard({ back, className }: { back: string; className
                     {t('disable')}
                 </Button>
             ) : (
-                <Button size="sm" disabled={busy || gmail.isLoading} onClick={enable}>
+                <Button size="sm" className="gap-1.5" disabled={busy || gmail.isLoading} onClick={enable}>
+                    {lock.locked ? <LockMark size={13} /> : null}
                     {t('enable')}
                 </Button>
             )}

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
 import { useSessionContext } from '@/components/auth/AuthProvider'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { CompanyBadge, DeadlineText } from '@/components/jobs/OfferCard'
 import { Sk } from '@/components/jobs/OfferStates'
 import { city, deadline, sourceName } from '@/components/jobs/offer'
@@ -269,6 +270,8 @@ export default function ApplyScreen({ id }: { id: string }) {
     const allowance = useAllowance()
     const draft = useDraft()
     const apply = useApply()
+    // A plan without applications shows this page, but sending opens the subscription offer.
+    const applyLock = useLock('app_applications')
 
     const [tone, setTone] = useState<Tone>('formal')
     const [language, setLanguage] = useState<LetterLanguage>(locale === 'en' || locale === 'ar' ? locale : 'fr')
@@ -491,6 +494,7 @@ export default function ApplyScreen({ id }: { id: string }) {
     }
 
     const send = async () => {
+        if (applyLock.locked) return applyLock.paywall()
         if (!ready || busy) return
         if (way.kind === 'blocked') return setModal('plan')
         if (!gmail.data?.connected) return setModal('gmail')
@@ -514,6 +518,7 @@ export default function ApplyScreen({ id }: { id: string }) {
     }
 
     const connect = async () => {
+        if (applyLock.locked) return applyLock.paywall()
         savePending({
             jobId: id,
             subject,
@@ -563,6 +568,7 @@ export default function ApplyScreen({ id }: { id: string }) {
     }
 
     const sentMyself = async () => {
+        if (applyLock.locked) return applyLock.paywall()
         setBusy(true)
         try {
             const app = await apply.mutateAsync({ job_id: id, resume_id: cv, via: 'self' })
@@ -820,7 +826,8 @@ export default function ApplyScreen({ id }: { id: string }) {
                                 ) : null}
                             </ol>
                             <span className="text-[13px] text-ink-3">{t('selfCount', { done: doneCount, total: job.source_url ? 3 : 2 })}</span>
-                            <Button size="lg" className="h-[54px] w-full text-base" disabled={busy} onClick={sentMyself}>
+                            <Button size="lg" className="h-[54px] w-full gap-2 text-base" disabled={busy} onClick={sentMyself}>
+                                {applyLock.locked ? <LockMark size={16} /> : null}
                                 {onSite ? t('selfDone', { source }) : t('selfSent')}
                             </Button>
                             <p className="-mt-2 mb-0 text-center text-[13px] leading-[1.5] text-ink-3">{t('selfNote')}</p>
@@ -959,7 +966,11 @@ export default function ApplyScreen({ id }: { id: string }) {
                                     ready && !busy ? 'cursor-pointer bg-ink text-white' : 'cursor-not-allowed bg-line text-ink-3',
                                 )}
                             >
-                                <Icon name={later ? 'clock' : 'send'} size={18} stroke={ready && !busy ? '#D6F25E' : 'currentColor'} />
+                                {applyLock.locked ? (
+                                    <LockMark size={18} className={ready && !busy ? 'text-lime' : undefined} />
+                                ) : (
+                                    <Icon name={later ? 'clock' : 'send'} size={18} stroke={ready && !busy ? '#D6F25E' : 'currentColor'} />
+                                )}
                                 {busy ? t('sending') : later ? t('scheduleSend') : t('sendTo', { company: job.company })}
                             </button>
                             <p className="-mt-2 mb-0 text-center text-[13px] leading-[1.5] text-ink-3">

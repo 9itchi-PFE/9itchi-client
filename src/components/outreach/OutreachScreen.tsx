@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { useRecruiterAllowance, useRecruiterDraft, useRecruiters, useSearchRecruiters } from '@/hooks/useRecruiters'
@@ -30,6 +31,8 @@ export default function OutreachScreen() {
     const allowance = useRecruiterAllowance()
     const search = useSearchRecruiters()
     const draft = useRecruiterDraft()
+    // A plan without outreach shows the radar; its actions open the subscription offer.
+    const lock = useLock('app_outreach')
     const [resumeId, setResumeId] = useState<string | null>(null)
     const [goal, setGoal] = useState('')
     const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -90,6 +93,8 @@ export default function OutreachScreen() {
                 onGoal={setGoal}
                 busy={search.isPending}
                 disabled={!!blocked}
+                locked={lock.locked}
+                onLocked={lock.paywall}
                 onSearch={run}
             />
             {blocked === 'used' ? <Paywall what="search" reason="used" /> : null}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { inputClass, TextArea } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/icons'
@@ -30,6 +31,8 @@ export default function LinkScreen() {
     const locale = useLocale()
     const resumes = useResumes()
     const draft = useLinkDraft()
+    // Outreach is part of the subscription: without it, writing the email opens the subscription offer.
+    const lock = useLock('app_outreach')
     const [url, setUrl] = useState('')
     const [text, setText] = useState('')
     const [needText, setNeedText] = useState(false)
@@ -65,6 +68,7 @@ export default function LinkScreen() {
         draft.mutateAsync({ url: link, offer_text: offerText || undefined, resume_id: a.resume_id, language: a.language, tone: a.tone, fresh: a.fresh })
 
     const submit = async () => {
+        if (lock.locked) return lock.paywall()
         if (!ready) return
         const link = offerLink(url)
         const offerText = askText ? text.trim() : ''
@@ -243,8 +247,8 @@ export default function LinkScreen() {
                         </p>
                     ) : null}
 
-                    <Button type="submit" size="lg" className="sm:self-start" disabled={!ready || draft.isPending}>
-                        <Icon name="pencil" /> {draft.isPending ? t('writing') : t('write')}
+                    <Button type="submit" size="lg" className="sm:self-start" disabled={!lock.locked && (!ready || draft.isPending)}>
+                        {lock.locked ? <LockMark /> : <Icon name="pencil" />} {draft.isPending ? t('writing') : t('write')}
                     </Button>
                 </form>
             )}

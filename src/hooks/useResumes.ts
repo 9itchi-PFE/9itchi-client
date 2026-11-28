@@ -4,6 +4,7 @@ import { allSkills } from '@/components/resume/cvText'
 import { normalize, type Resume } from '@/types/resume'
 import { resumeSlots } from '@/utils/resumeSlots'
 import { useMySubscription } from './usePlans'
+import { useSections } from './useSections'
 
 export const resumeKeys = {
     list: ['resumes'] as const,
@@ -40,11 +41,12 @@ export function useVersions(id: string, enabled = true) {
     return useQuery({ queryKey: resumeKeys.versions(id), queryFn: async () => (await ResumeService.listVersions(id)).data.items, enabled })
 }
 
-export function useAtsCheck(id: string) {
+// enabled false: not run (the plan does not open the CV section, resume-api would answer 402).
+export function useAtsCheck(id: string, enabled = true) {
     return useQuery({
         queryKey: resumeKeys.check(id),
         queryFn: async () => (await ResumeService.aTSCheck(id)).data,
-        enabled: !!id,
+        enabled: !!id && enabled,
         placeholderData: (prev) => prev,
     })
 }
@@ -76,7 +78,8 @@ export function useMyCv() {
     const list = useResumes()
     const latest = [...(list.data?.items ?? [])].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]
     const resume = useResume(latest?.id ?? '')
-    const check = useAtsCheck(latest?.id ?? '')
+    const sections = useSections()
+    const check = useAtsCheck(latest?.id ?? '', !sections.loading && sections.opens('app_resumes'))
     const content = resume.data ? normalize(resume.data.content) : undefined
     return {
         id: latest?.id,

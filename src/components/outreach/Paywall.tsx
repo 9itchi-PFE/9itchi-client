@@ -6,7 +6,8 @@ import { Icon } from '@/components/ui/icons'
 
 // Paywall is what a 402 shows: the feature is part of the subscription ('plan'), or its limit is used ('used').
 // 'section' is a whole section of the app the plan does not open (SectionGate).
-export default function Paywall({ reason, what }: { reason: 'plan' | 'used'; what: 'search' | 'draft' | 'send' | 'section' }) {
+// 'action' is an action of a section the plan does not open (useLock, PaywallModal).
+export default function Paywall({ reason, what }: { reason: 'plan' | 'used'; what: 'search' | 'draft' | 'send' | 'section' | 'action' }) {
     const t = useTranslations('outreach.paywall')
     return (
         <div role="note" className="flex flex-wrap items-center gap-3 rounded-[16px] border border-ink bg-lime-soft p-4">

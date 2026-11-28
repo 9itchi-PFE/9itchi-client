@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
@@ -89,13 +90,17 @@ function Editor({ resume: initial }: { resume: Resume }) {
     const resumes = useResumes().data
     const slots = useResumeSlots()
     const photo = usePhoto(id, resume.has_photo).data
-    const check = useAtsCheck(id)
+    // sectionLock: the plan does not open the CV section (app_resumes = 0): the CV is seen, its actions open the paywall.
+    const sectionLock = useLock('app_resumes')
+    const check = useAtsCheck(id, !sectionLock.loading && !sectionLock.locked)
     const snapshot = useSaveVersion(id)
     const choose = useChooseEditable()
+    const paywall = sectionLock.paywall
     // locked: beyond the plan's CV limit this CV is read and downloaded, not changed (resume-api answers 402).
-    const locked = !!resume.locked
+    const serverLocked = !!resume.locked
+    const locked = serverLocked || sectionLock.locked
     // byPlan: no editing without a subscription (nothing to choose); otherwise beyond the plan's CV limit.
-    const byPlan = resume.locked_reason === 'subscription'
+    const byPlan = resume.locked_reason === 'subscription' || sectionLock.locked
     const toFix = useMemo(() => sectionsToFix(check.data?.rules), [check.data])
 
     // Autosave: the content goes to resume-api SAVE_DELAY after the last keystroke.
@@ -114,13 +119,16 @@ function Editor({ resume: initial }: { resume: Resume }) {
                 setResume((r) => ({ ...r, updated_at: data.updated_at, title: data.title }))
                 qc.setQueryData(resumeKeys.one(id), { ...data, content: c })
                 qc.invalidateQueries({ queryKey: resumeKeys.check(id) })
-            } catch {
+            } catch (err) {
                 setSave('failed')
+                if (errorStatus(err) === 402) paywall()
             }
         },
-        [id, qc],
+        [id, qc, paywall],
     )
     const change = (c: ResumeContent) => {
+        // A closed CV section: the CV is seen, editing it opens the subscription offer.
+        if (sectionLock.locked) return sectionLock.paywall()
         if (locked) return
         setContent(c)
         latest.current = c
@@ -165,6 +173,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                 : t('savedAt', { time: format.dateTime(savedAt, { hour: '2-digit', minute: '2-digit' }) })
 
     const openDownload = () => {
+        if (sectionLock.locked) return sectionLock.paywall()
         if (process.env.NEXT_PUBLIC_UNLIMITED_DOWNLOADS === 'true') setDownload('sub')
         else setDownload(downloadMode(isSubscriber, downloads))
     }
@@ -263,19 +272,34 @@ function Editor({ resume: initial }: { resume: Resume }) {
                         {t('versions', { count: resumes?.total ?? 1 })}
                     </Button>
                     {slots.full ? null : (
-                        <ButtonLink variant="secondary" href="/resumes/import" className="hover:text-ink">
-                            <Icon name="upload" />
+                        <ButtonLink
+                            variant="secondary"
+                            href="/resumes/import"
+                            className="hover:text-ink"
+                            onClick={(e) => {
+                                if (!sectionLock.locked) return
+                                e.preventDefault()
+                                sectionLock.paywall()
+                            }}
+                        >
+                            {sectionLock.locked ? <LockMark /> : <Icon name="upload" />}
                             {t('import')}
                         </ButtonLink>
                     )}
                     <ButtonLink
                         variant="secondary"
-                        href={locked ? '#' : `/resumes/templates?cv=${id}`}
-                        className={cn('hover:text-ink', locked && 'pointer-events-none opacity-50')}
+                        href={serverLocked ? '#' : `/resumes/templates?cv=${id}`}
+                        className={cn('hover:text-ink', serverLocked && 'pointer-events-none opacity-50')}
                         aria-label={t('template', { name: templateName })}
-                        aria-disabled={locked || undefined}
-                        tabIndex={locked ? -1 : undefined}
+                        aria-disabled={serverLocked || undefined}
+                        tabIndex={serverLocked ? -1 : undefined}
+                        onClick={(e) => {
+                            if (!sectionLock.locked) return
+                            e.preventDefault()
+                            sectionLock.paywall()
+                        }}
                     >
+                        {sectionLock.locked ? <LockMark /> : null}
                         <span
                             className={cn(
                                 'box-border h-[18px] w-3.5 rounded-sm border-[1.5px]',
@@ -300,7 +324,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                         ]}
                     />
                     <Button onClick={openDownload}>
-                        <Icon name="download" stroke="#D6F25E" />
+                        {sectionLock.locked ? <LockMark className="text-lime" /> : <Icon name="download" stroke="#D6F25E" />}
                         {t('download')}
                     </Button>
                 </div>
@@ -359,7 +383,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
 
             <div className="flex flex-wrap items-start gap-6">
                 <fieldset
-                    disabled={locked}
+                    disabled={serverLocked}
                     aria-label={locked ? tv('locked') : undefined}
                     className="m-0 flex min-w-0 flex-[1_1_380px] flex-col gap-3 border-0 p-0 disabled:opacity-60 lg:max-w-[460px]"
                 >
@@ -369,7 +393,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                         </div>
                     ) : (
                         <>
-                            <ScoreBanner resumeId={id} check={check.data} />
+                            <ScoreBanner resumeId={id} check={check.data} onLocked={sectionLock.locked ? sectionLock.paywall : undefined} />
                             <nav aria-label={t('sectionsNav')} className="flex flex-col gap-2">
                                 {navItems.map((s) => {
                                     const on = s === section && expanded

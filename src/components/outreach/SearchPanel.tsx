@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { LockMark } from '@/components/billing/Lock'
 import { Button } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/icons'
@@ -36,6 +37,8 @@ export default function SearchPanel({
     onGoal,
     busy,
     disabled,
+    locked = false,
+    onLocked,
     onSearch,
 }: {
     resumes: Pick<Resume, 'id' | 'title'>[]
@@ -45,6 +48,9 @@ export default function SearchPanel({
     onGoal: (goal: string) => void
     busy: boolean
     disabled: boolean
+    // locked: the plan does not open the radar; the button opens the subscription offer (onLocked).
+    locked?: boolean
+    onLocked?: () => void
     onSearch: (input: RecruiterSearchInput) => void
 }) {
     const t = useTranslations('outreach.search')
@@ -75,6 +81,7 @@ export default function SearchPanel({
             className="flex flex-col gap-4 rounded-[20px] border border-ink bg-white p-4 shadow-card sm:p-5"
             onSubmit={(e) => {
                 e.preventDefault()
+                if (locked) return onLocked?.()
                 if (!input || busy || disabled) return
                 if (typed.trim()) take()
                 onSearch(input)
@@ -189,8 +196,8 @@ export default function SearchPanel({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-                <Button type="submit" size="lg" className="flex-[1_1_200px] sm:flex-none" disabled={!input || busy || disabled}>
-                    <Icon name="radar" /> {busy ? t('searching') : t('find')}
+                <Button type="submit" size="lg" className="flex-[1_1_200px] sm:flex-none" disabled={!locked && (!input || busy || disabled)}>
+                    {locked ? <LockMark /> : <Icon name="radar" />} {busy ? t('searching') : t('find')}
                 </Button>
                 {!resumeId ? <span className="text-[12.5px] text-ink-3">{t('needResume')}</span> : null}
             </div>

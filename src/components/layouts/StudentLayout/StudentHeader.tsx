@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { LockMark } from '@/components/billing/Lock'
 import { CountBadge } from '@/components/ui/CountBadge'
 import { Icon, type IconName } from '@/components/ui/icons'
 import { Logo } from '@/components/ui/Logo'
@@ -36,9 +37,8 @@ export default function StudentHeader() {
     const path = usePathname()
     const { unread } = useContext(NotificationsContext)
     const applications = countOf(useApplications().data)
-    // Sections the plan closes are not in the nav (the page itself shows the subscription offer).
+    // Every section stays in the nav; one the plan closes carries a lock (its page is seen, its actions are locked).
     const { canOpen } = useSections()
-    const shown = nav.filter((n) => canOpen(n.href))
     // On the CV editor the header slides away once the page is scrolled, to leave the room to the preview.
     const [scrolled, setScrolled] = useState(false)
     const editor = path.startsWith('/resumes')
@@ -65,7 +65,7 @@ export default function StudentHeader() {
                     </Link>
                     {/* From a laptop up the sections sit in the header; on a phone they are the bar at the bottom. */}
                     <nav aria-label={t('mainNav')} className="hidden gap-0.5 rounded-full border border-line bg-white p-[5px] shadow-nav lg:flex">
-                        {shown.map((n) => {
+                        {nav.map((n) => {
                             const on = active(n)
                             return (
                                 <Link
@@ -79,6 +79,7 @@ export default function StudentHeader() {
                                 >
                                     <Icon name={n.icon} stroke={on ? '#D6F25E' : 'currentColor'} />
                                     {t(n.key)}
+                                    {canOpen(n.href) ? null : <LockMark size={12} className="opacity-60" />}
                                     {n.key === 'applications' && applications ? (
                                         <span className="rounded-full bg-fill px-[7px] py-px text-xs font-bold text-ink-2">{applications}</span>
                                     ) : null}
@@ -104,7 +105,7 @@ export default function StudentHeader() {
                 aria-label={t('mainNav')}
                 className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(16,24,40,.06)] lg:hidden"
             >
-                {shown.map((n) => {
+                {nav.map((n) => {
                     const on = active(n)
                     return (
                         <Link
@@ -120,6 +121,7 @@ export default function StudentHeader() {
                                 <Icon name={n.icon} stroke={on ? '#D6F25E' : 'currentColor'} />
                             </span>
                             <span className="max-w-full text-center leading-[1.15]">{t(n.key)}</span>
+                            {canOpen(n.href) ? null : <LockMark size={11} className="absolute end-[calc(50%+16px)] top-1.5 text-ink-3" />}
                             {n.key === 'applications' && applications ? (
                                 <span className="absolute start-[calc(50%+14px)] top-1.5 rounded-full bg-violet px-[5px] text-[10px] font-bold leading-[16px] text-white">
                                     {applications}

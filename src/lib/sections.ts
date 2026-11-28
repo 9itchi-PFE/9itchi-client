@@ -7,7 +7,7 @@ export type Section = (typeof SECTIONS)[number]
 export type Quotas = Record<string, number> | undefined | null
 
 // opens says whether the quotas leave a key open: closed only when it is 0. It also reads the AI limits
-// (ai_matches_per_month, ai_scores_per_day = 0: the AI part is hidden).
+// (ai_matches_per_month, ai_scores_per_day = 0: the AI part is shown locked).
 export const opens = (quotas: Quotas, key: string) => !(quotas && key in quotas && quotas[key] === 0)
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + '/')
@@ -24,17 +24,10 @@ export function sectionsOf(path: string): Section[] {
     return []
 }
 
-// canOpen says whether a student may open a page; admins open everything.
+// canOpen says whether a page's section is open (its actions unlocked); admins open everything. A closed page is
+// still shown, with a lock in the nav.
 export function canOpen(path: string, quotas: Quotas, admin = false): boolean {
     if (admin) return true
     const keys = sectionsOf(path)
     return keys.length === 0 || keys.some((k) => opens(quotas, k))
-}
-
-// onboardingNext is where a sign-up step goes when its section is closed: the CV import (/resumes/upload), then
-// the preferences (/preferences), then the offers.
-export function onboardingNext(path: string, quotas: Quotas): string | null {
-    if (under(path, '/resumes/upload') && !opens(quotas, 'app_resumes')) return opens(quotas, 'app_alerts') ? '/preferences' : '/jobs'
-    if (under(path, '/preferences') && !opens(quotas, 'app_alerts')) return '/jobs'
-    return null
 }

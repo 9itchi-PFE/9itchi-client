@@ -1,6 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { isAxiosError } from 'axios'
+import { LockMark, useLock } from '@/components/billing/Lock'
 import { useSessionContext } from '@/components/auth/AuthProvider'
 import { Sk } from '@/components/jobs/OfferStates'
 import { Button } from '@/components/ui/Button'
@@ -40,6 +42,8 @@ export default function AlertsScreen() {
     const { user } = useSessionContext()
     const prefs = useAlertPreferences()
     const save = useSetAlertPreference()
+    // Without alerts in the plan the switches are seen; turning one opens the subscription offer.
+    const lock = useLock('app_alerts')
 
     if (prefs.isLoading) {
         return (
@@ -61,11 +65,16 @@ export default function AlertsScreen() {
         )
     }
 
-    const set = (next: AlertPreference) => save.mutate(next, { onError: () => toast(t('notSaved')) })
+    const set = lock.guard((next: AlertPreference) =>
+        save.mutate(next, { onError: (e) => (isAxiosError(e) && e.response?.status === 402 ? lock.paywall() : toast(t('notSaved'))) }),
+    )
     return (
         <main className={main}>
             <div className="flex flex-col gap-1.5">
-                <h1 className="m-0 text-[30px] sm:text-[40px] font-extrabold leading-[1.05]">{t('title')}</h1>
+                <h1 className="m-0 flex items-center gap-2.5 text-[30px] sm:text-[40px] font-extrabold leading-[1.05]">
+                    {t('title')}
+                    {lock.locked ? <LockMark size={22} className="text-ink-3" /> : null}
+                </h1>
                 <p className="m-0 text-[15px] text-ink-3">{t('intro')}</p>
             </div>
             <section className="flex flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-6">
