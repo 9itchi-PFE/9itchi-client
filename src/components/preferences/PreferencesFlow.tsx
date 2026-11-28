@@ -15,8 +15,8 @@ import { KNOWN_PLACES, guessFromCv, monthOptions } from './guess'
 type Key = keyof Preferences
 type Badge = 'cv' | 'guess' | 'ask' | 'required' | null
 
-// MAX_SKILLS is how many skills the student can pick: the offers are matched on them, a few precise ones match best.
-const MAX_SKILLS = 6
+// MAX_SKILLS is how many skills the student can pick (job-api accepts up to 30); every CV skill is offered.
+const MAX_SKILLS = 30
 const SKILL_EXTRAS = ['Docker', 'JavaScript', 'SQL', 'Java', 'Python', 'Git']
 
 // PreferencesFlow is screen 1.3: questions answered from the CV where it can (with where it came from),
@@ -95,9 +95,10 @@ export default function PreferencesFlow() {
         return s.charAt(0).toUpperCase() + s.slice(1)
     }
     const placeLabel = (p: string) => (p === 'remote' || p === 'anywhere' ? t(`places.${p}`) : p)
-    const skillOptions = [...prefs.skills, ...guess.prefs.skills, ...SKILL_EXTRAS]
-        .filter((s, i, a) => a.findIndex((x) => x.toLowerCase() === s.toLowerCase()) === i)
-        .slice(0, 10)
+    // Every CV skill is a choice; the usual extras only fill the list up to 10 when the CV has few.
+    const uniq = (list: string[]) => list.filter((s, i, a) => a.findIndex((x) => x.toLowerCase() === s.toLowerCase()) === i)
+    const cvSkills = uniq([...prefs.skills, ...guess.skills])
+    const skillOptions = uniq([...cvSkills, ...SKILL_EXTRAS]).slice(0, Math.max(10, cvSkills.length))
     const placeOptions = [...new Set([...prefs.places, ...KNOWN_PLACES])]
     const startOptions = [...new Set([...monthOptions(prefs.start_month ?? guess.prefs.start_month), ...(prefs.start_month ? [prefs.start_month] : [])])].sort()
 

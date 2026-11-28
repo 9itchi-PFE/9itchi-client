@@ -49,12 +49,13 @@ export const KNOWN_PLACES = ['Sfax', 'Tunis', 'Sousse', 'remote', 'France', 'any
 // SKILL_MAX is job-api's limit on one skill of the preferences.
 const SKILL_MAX = 50
 
-export type Guess = { prefs: Preferences; fromCv: Set<keyof Preferences> }
+// skills is every usable skill of the CV (the choices offered); prefs.skills only the first ones, pre-selected.
+export type Guess = { prefs: Preferences; fromCv: Set<keyof Preferences>; skills: string[] }
 
 export function guessFromCv(c: ResumeContent | undefined): Guess {
     const prefs: Preferences = { topics: [], skills: [], places: [], work_modes: [], start_month: null, durations: [] }
     const fromCv = new Set<keyof Preferences>()
-    if (!c) return { prefs, fromCv }
+    if (!c) return { prefs, fromCv, skills: [] }
     // A parsed CV may keep a whole list as one skill (« FastAPI, Django, React »): split it, and drop what job-api
     // refuses (a skill over 50 characters), or the preferences cannot be saved.
     const skills = [...c.skills, ...(c.skill_groups ?? []).flatMap((g) => g.items)]
@@ -90,7 +91,7 @@ export function guessFromCv(c: ResumeContent | undefined): Guess {
         prefs.start_month = `${start[2]}-${String(monthNames[start[1]]).padStart(2, '0')}`
         fromCv.add('start_month')
     }
-    return { prefs, fromCv }
+    return { prefs, fromCv, skills }
 }
 
 // monthOptions are the three months around the guessed start, or the first three of next year.
