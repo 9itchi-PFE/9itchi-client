@@ -23,6 +23,11 @@ describe('the quotas of a grant', () => {
         expect(grantQuotas({ free_applications: '2.5' })).toBeNull()
     })
 
+    it('sends a ticked right as 1 and leaves an unticked one to the Free plan', () => {
+        expect(grantQuotas({ cv_edit: '1', ats_layout: '1', ats_file: '' })).toEqual({ cv_edit: 1, ats_layout: 1 })
+        expect(grantTyped({ cv_edit: 1 })).toEqual({ cv_edit: '1' })
+    })
+
     it('needs at least one field', () => {
         expect(grantQuotas({})).toBeNull()
         expect(grantQuotas({ resumes: '  ' })).toBeNull()

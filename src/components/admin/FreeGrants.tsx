@@ -10,7 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useDeleteFreeGrant, useFreeGrants, useGiveFreeGrants, useSaveFreeGrant } from '@/hooks/useAdminPlans'
 import { cn } from '@/lib/cn'
 import type { FreeGrant } from '@/types/plan'
-import { GRANTS_MAX, GRANT_NOTE_MAX, emailsOf, grantQuotas, grantSummary, grantTyped } from './grants'
+import { GRANTS_MAX, GRANT_NOTE_MAX, RIGHTS, emailsOf, grantQuotas, grantSummary, grantTyped } from './grants'
 import { COUNTS } from './plans'
 import { apiError } from './SourcesScreen'
 
@@ -43,6 +43,17 @@ function Counts({ typed, onChange }: { typed: Record<string, string>; onChange: 
                         onChange={(e) => onChange({ ...typed, [k]: e.target.value })}
                         className={cn(inputClass, 'tabular-nums')}
                     />
+                </label>
+            ))}
+            {RIGHTS.map((k) => (
+                <label key={k} className="flex min-w-0 items-center gap-2 text-[13.5px] font-medium text-ink-2">
+                    <input
+                        type="checkbox"
+                        checked={typed[k] === '1'}
+                        onChange={(e) => onChange({ ...typed, [k]: e.target.checked ? '1' : '' })}
+                        className="h-4 w-4 accent-ink"
+                    />
+                    {t(`quota.${k}`)}
                 </label>
             ))}
         </div>
@@ -110,7 +121,7 @@ export default function FreeGrants() {
     const [editing, setEditing] = useState<FreeGrant | undefined>(undefined)
     const [deleting, setDeleting] = useState<FreeGrant | undefined>(undefined)
     const cols = 'grid grid-cols-[1.4fr_2fr_1fr_.8fr_200px] items-center gap-3 px-4'
-    const label = (k: string) => ((COUNTS as readonly string[]).includes(k) ? t(`quota.${k}`) : k)
+    const label = (k: string) => (([...COUNTS, ...RIGHTS] as string[]).includes(k) ? t(`quota.${k}`) : k)
     const list = emailsOf(emails)
 
     const submit = (e: FormEvent<HTMLFormElement>) => {
