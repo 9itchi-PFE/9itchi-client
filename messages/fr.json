@@ -2015,7 +2015,7 @@
         "studentOn": "Active · −{percent} %",
         "studentOff": "Désactivée",
         "grantsTitle": "Accès gratuit",
-        "grantsIntro": "Le plan gratuit ne donne que la lecture des offres. Donne ici un usage gratuit à des adresses précises : une liste d’adresses avec les mêmes quantités, ou une seule adresse avec les siennes. Il remplace les limites du plan gratuit une par une quand l’étudiant se connecte avec Google ou LinkedIn sur cette adresse, tant qu’il n’a pas d’abonnement payant. Redonner à une adresse remplace ses quantités.",
+        "grantsIntro": "Le plan gratuit ne donne que la lecture des offres. Donne ici un usage gratuit à des adresses précises : une liste d’adresses avec les mêmes quantités, ou une seule adresse avec les siennes. Il remplace les limites du plan gratuit une par une une fois que l’étudiant a vérifié cette adresse (connexion Google ou LinkedIn, ou code reçu par e-mail), tant qu’il n’a pas d’abonnement payant. Redonner à une adresse remplace ses quantités.",
         "grantEmails": "Adresses e-mail (séparées par des virgules, espaces ou lignes)",
         "grantEmailsCount": "{count, plural, =0 {Aucune adresse} one {# adresse} other {# adresses}}",
         "grantEmailsNone": "Saisis au moins une adresse e-mail.",

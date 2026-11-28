@@ -2015,7 +2015,7 @@
         "studentOn": "On · −{percent}%",
         "studentOff": "Off",
         "grantsTitle": "Free usage",
-        "grantsIntro": "The Free plan only gives reading the offers. Give free usage to specific emails here: a list of emails with the same amounts, or one email with its own. It replaces the Free plan limits one by one when the student signs in with Google or LinkedIn on that email, while they have no paid subscription. Giving again to an email replaces its amounts.",
+        "grantsIntro": "The Free plan only gives reading the offers. Give free usage to specific emails here: a list of emails with the same amounts, or one email with its own. It replaces the Free plan limits one by one once the student has verified that email (Google or LinkedIn sign-in, or the emailed code), while they have no paid subscription. Giving again to an email replaces its amounts.",
         "grantEmails": "Emails (separated by commas, spaces or lines)",
         "grantEmailsCount": "{count, plural, =0 {No email} one {# email} other {# emails}}",
         "grantEmailsNone": "Type at least one email.",
