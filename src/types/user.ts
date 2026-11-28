@@ -63,3 +63,6 @@ export type Me = {
 } & Partial<ProfileMore>
 // MeInput is what the student changes: '' clears a value, a key left out keeps it.
 export type MeInput = { name: string; school: string } & Partial<ProfileMore>
+
+// VerificationExemption is an email domain whose sign-ups skip the emailed code (account-api, admin).
+export type VerificationExemption = { domain: string; created_at: string }
