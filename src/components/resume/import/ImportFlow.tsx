@@ -107,7 +107,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
 
     let body
     if (failure && (failure.reason === 'read' || failure.reason === 'size')) {
-        body = <ImportError fileName={failure.file} onRetry={reset} onBlank={canWrite ? blank : undefined} />
+        body = <ImportError fileName={failure.file} onRetry={reset} onBlank={canWrite ? blank : undefined} busy={failure.reason === 'read'} />
     } else if (id && (uploading || !resume.data || status === 'pending' || (add && status !== 'failed'))) {
         body = <Reading fileName={fileName} onCancel={reset} />
     } else if (id && resume.data && (status === 'done' || status === 'none')) {

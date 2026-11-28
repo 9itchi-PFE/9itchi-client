@@ -6,8 +6,9 @@ import { Icon, type IconName } from '@/components/ui/icons'
 import FileBadge from './FileBadge'
 
 // ImportError is ErrCVImport: the file that failed, the usual reasons, and the ways on. Writing a CV from a
-// blank page is part of the subscription, so without one onBlank is left out and only retrying is offered.
-export default function ImportError({ fileName, onRetry, onBlank }: { fileName: string; onRetry: () => void; onBlank?: () => void }) {
+// blank page is part of the subscription, so without one onBlank is left out and only retrying is offered. busy (a
+// file that was sent but not read) adds a hint: the AI providers may have been rate-limited, so the same file can work.
+export default function ImportError({ fileName, onRetry, onBlank, busy }: { fileName: string; onRetry: () => void; onBlank?: () => void; busy?: boolean }) {
     const t = useTranslations('import')
     const reasons: [IconName, string, string][] = [
         ['file', t('errBlurryTitle'), t('errBlurryText')],
@@ -27,6 +28,12 @@ export default function ImportError({ fileName, onRetry, onBlank }: { fileName: 
             ) : null}
             <h1 className="m-0 text-[30px] font-extrabold">{t('errTitle')}</h1>
             <p className="m-0 text-[15.5px] leading-[1.6] text-ink-3">{t('errLead')}</p>
+            {busy ? (
+                <p className="m-0 flex items-start gap-2.5 rounded-[14px] bg-fill px-3.5 py-3 text-[14.5px] leading-[1.5]">
+                    <Icon name="history" size={15} />
+                    {t('errBusy')}
+                </p>
+            ) : null}
             <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
                 {reasons.map(([icon, title, text]) => (
                     <li key={title} className="flex items-start gap-2.5">
