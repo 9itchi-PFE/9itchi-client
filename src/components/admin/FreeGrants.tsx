@@ -106,7 +106,7 @@ function GrantModal({ grant, onClose }: { grant: FreeGrant | undefined; onClose:
 }
 
 // FreeGrants is « Accès gratuit »: the team gives usage to some emails. A grant replaces the Free plan quotas key
-// by key for a student who verified that email (Google or LinkedIn sign-in, or the emailed code), while they have no paid subscription.
+// by key for the student with that email, while they have no paid subscription.
 export default function FreeGrants() {
     const t = useTranslations('admin')
     const format = useFormatter()
