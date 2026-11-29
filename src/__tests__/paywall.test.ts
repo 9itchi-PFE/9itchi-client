@@ -4,9 +4,13 @@ import { seenFixes } from '@/components/resume/check/CvCheck'
 import { downloadMode, downloadsLeft } from '@/components/resume/editor/DownloadDialogs'
 
 describe('downloading a CV', () => {
-    it('is never offered without a subscription', () => {
+    it('is not offered without a subscription or a grant of downloads', () => {
         expect(downloadMode(false, undefined)).toBe('pay')
-        expect(downloadMode(false, { used: 0, limit: 5 })).toBe('pay')
+        expect(downloadMode(false, { used: 0, limit: 0 })).toBe('pay')
+    })
+    it('is offered to a free student whose grant gives downloads', () => {
+        expect(downloadMode(false, { used: 0, limit: 100 })).toBe('sub')
+        expect(downloadMode(false, { used: 100, limit: 100 })).toBe('limit')
     })
     it('follows the plan of a subscriber', () => {
         expect(downloadMode(true, undefined)).toBe('sub')
