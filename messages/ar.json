@@ -102,8 +102,6 @@
                 "PFE في ذكاء الأعمال"
             ],
             "country": "البلد",
-            "city": "المدينة (اختياري)",
-            "cityPlaceholder": "صفاقس، سوسة، أريانة…",
             "contacts": "عدد جهات الاتصال",
             "contactsCount": "{count, plural, one {جهة اتصال واحدة} two {جهتا اتصال} few {# جهات اتصال} many {# جهة اتصال} other {# جهة اتصال}}",
             "contactsLeft": "{left, plural, one {تبقّت جهة اتصال واحدة فقط اليوم} other {تبقّى # جهات اتصال فقط اليوم}}",

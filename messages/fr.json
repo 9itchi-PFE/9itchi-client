@@ -102,8 +102,6 @@
                 "PFE en business intelligence"
             ],
             "country": "Pays",
-            "city": "Ville (facultatif)",
-            "cityPlaceholder": "Sfax, Sousse, Ariana…",
             "contacts": "Nombre de contacts",
             "contactsCount": "{count, plural, one {# contact} other {# contacts}}",
             "contactsLeft": "{left, plural, one {Il ne reste que # contact aujourd’hui} other {Il ne reste que # contacts aujourd’hui}}",

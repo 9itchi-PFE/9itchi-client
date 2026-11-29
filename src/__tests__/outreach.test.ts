@@ -90,15 +90,13 @@ describe('radar search', () => {
         expect(buildSearch({ ...form, keywords: [...many, 'k1'] })!.keywords).toHaveLength(10)
     })
 
-    it('asks no more contacts than are left today, and sends the city', () => {
+    it('asks no more contacts than are left today', () => {
         expect(buildSearch({ ...form, contacts: 5, remaining: 1 })!.contacts).toBe(1)
         expect(buildSearch({ ...form, contacts: 5, remaining: 0 })!.contacts).toBe(1)
         expect(buildSearch({ ...form, contacts: 5, remaining: null })!.contacts).toBe(5)
         expect(contactsMax(3)).toBe(3)
         expect(contactsMax(40)).toBe(10)
         expect(contactsMax(null)).toBe(10)
-        expect(buildSearch({ ...form, city: '  Sidi   Bouzid ' })!.city).toBe('Sidi Bouzid')
-        expect(buildSearch({ ...form, city: '   ' })!.city).toBeUndefined()
     })
 
     it('adds a goal idea once, after what was typed', () => {

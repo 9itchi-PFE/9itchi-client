@@ -14,7 +14,6 @@ import {
     addGoalIdea,
     addKeyword,
     buildSearch,
-    CITY_MAX,
     CONTACTS_DEFAULT,
     CONTACTS_MAX,
     contactsMax,
@@ -25,7 +24,6 @@ import {
     KEYWORD_IDEAS,
     KEYWORD_MAX,
     KEYWORDS_MAX,
-    TN_CITIES,
     type Contract,
 } from './outreach'
 
@@ -35,7 +33,7 @@ const idea =
     'hit inline-flex h-8 max-w-full cursor-pointer items-center rounded-full border border-dashed border-line-strong bg-white px-3 text-[12.5px] font-normal text-ink-2'
 
 // SearchPanel is the radar's search: the CV (its skills are searched too), what the student wants (goal, contract,
-// keywords, with ideas in one click), the country and city, and how many people to find (at most the contacts left
+// keywords, with ideas in one click), the country, and how many people to find (at most the contacts left
 // today: each person found takes one). email-api finds the companies and the people.
 export default function SearchPanel({
     resumes,
@@ -70,7 +68,6 @@ export default function SearchPanel({
     const [keywords, setKeywords] = useState<string[]>([])
     const [typed, setTyped] = useState('')
     const [country, setCountry] = useState<string>('TN')
-    const [city, setCity] = useState('')
     const [contacts, setContacts] = useState(CONTACTS_DEFAULT)
     const most = contactsMax(remaining)
     const asked = Math.min(contacts, most)
@@ -89,7 +86,7 @@ export default function SearchPanel({
             setKeywords((k) => k.slice(0, -1))
         }
     }
-    const input = buildSearch({ resumeId, goal, contract, keywords: addKeyword(keywords, typed), country, city, contacts, remaining })
+    const input = buildSearch({ resumeId, goal, contract, keywords: addKeyword(keywords, typed), country, contacts, remaining })
 
     return (
         <form
@@ -219,7 +216,7 @@ export default function SearchPanel({
                 ) : null}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
                 <label className={label}>
                     {t('country')}
                     <Select className={inputClass} value={country} onChange={(e) => setCountry(e.target.value)}>
@@ -229,23 +226,6 @@ export default function SearchPanel({
                             </option>
                         ))}
                     </Select>
-                </label>
-                <label className={label}>
-                    {t('city')}
-                    <input
-                        className={inputClass}
-                        dir="auto"
-                        maxLength={CITY_MAX}
-                        list={country === 'TN' ? 'radar-cities' : undefined}
-                        placeholder={t('cityPlaceholder')}
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                    />
-                    <datalist id="radar-cities">
-                        {TN_CITIES.map((c) => (
-                            <option key={c} value={c} />
-                        ))}
-                    </datalist>
                 </label>
                 <label className={label}>
                     {t('contacts')}
