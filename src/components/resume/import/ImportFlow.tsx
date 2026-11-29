@@ -23,8 +23,8 @@ const ACCEPT = '.pdf,.docx,.jpg,.jpeg,.png,application/pdf,application/vnd.openx
 type Failure = { file: string; reason: 'read' | 'size' | 'type' | 'quota' | 'full' | 'plan' | 'other' }
 
 // ImportFlow drives choose -> reading -> done (or the error card). The resume id lives in ?cv= so a reload
-// keeps waiting for the same reading. mode 'add' is a student who already has a CV (no stepper, no result card:
-// the new CV opens in the editor once read).
+// keeps waiting for the same reading. mode 'add' is a student who already has a CV (no stepper); like the first
+// import it ends on the result card, whose next step is the job preferences.
 export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding' | 'add' }) {
     const add = mode === 'add'
     const base = add ? '/resumes/import' : '/resumes/upload'
@@ -57,11 +57,10 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
         if (status === 'failed') setFailure({ file: fileName, reason: 'read' })
     }, [status, fileName])
 
+    // Every import ends on the result, which leads to the job preferences (the AI searches follow the new CV).
     useEffect(() => {
-        if (!add || !id || (status !== 'done' && status !== 'none')) return
-        qc.invalidateQueries({ queryKey: resumeKeys.list })
-        router.replace(`/resumes/${id}`)
-    }, [add, id, status, qc, router])
+        if (id && (status === 'done' || status === 'none')) qc.invalidateQueries({ queryKey: resumeKeys.list })
+    }, [id, status, qc])
 
     const upload = async (file: File) => {
         setFailure(null)
@@ -115,7 +114,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     let body
     if (failure && (failure.reason === 'read' || failure.reason === 'size')) {
         body = <ImportError fileName={failure.file} onRetry={reset} onBlank={canWrite ? blank : undefined} busy={failure.reason === 'read'} />
-    } else if (id && (uploading || !resume.data || status === 'pending' || (add && status !== 'failed'))) {
+    } else if (id && (uploading || !resume.data || status === 'pending')) {
         body = <Reading fileName={fileName} onCancel={reset} />
     } else if (id && resume.data && (status === 'done' || status === 'none')) {
         body = <ImportResult resume={resume.data} fileName={fileName} onOther={reset} />
