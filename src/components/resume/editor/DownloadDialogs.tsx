@@ -18,11 +18,12 @@ import { fileBase } from './fileBase'
 
 export type DownloadMode = 'pay' | 'limit' | 'sub' | ''
 
-// downloadMode picks the dialog: without a subscription the CV cannot be downloaded; with one, the plan may limit
+// downloadMode picks the dialog: without a subscription the CV cannot be downloaded unless the plan or a grant of the
+// team gives downloads (a positive limit, stamped export); with a subscription, the plan may limit
 // the downloads of a period.
 export function downloadMode(subscriber: boolean, downloads: Downloads | undefined): DownloadMode {
-    if (!subscriber) return 'pay'
     const limit = downloads?.limit
+    if (!subscriber && (limit === null || limit === undefined || limit <= 0)) return 'pay'
     if (limit !== null && limit !== undefined && (downloads?.used ?? 0) >= limit) return 'limit'
     return 'sub'
 }
