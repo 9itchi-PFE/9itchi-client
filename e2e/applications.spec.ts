@@ -89,3 +89,40 @@ test('an application sent by the student gets a follow-up to copy', async ({ pag
     await expect(dialog.getByRole('button', { name: 'Copier la relance' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Envoyer la relance' })).toHaveCount(0)
 })
+
+test('the scheduled tab lists every scheduled email, and an application email is cancelled with its application', async ({ page }) => {
+    const later = new Date(Date.now() + 2 * 86_400_000).toISOString()
+    const scheduledApp = gmailApp({
+        status: 'scheduled',
+        email: { id: 'e1', recipient: 'rh@alpha.tn', subject: 'Candidature', status: 'scheduled', scheduled_at: later, sent_at: null },
+    })
+    const email = (id: string, recipient: string, job_id: string | null) => ({
+        id,
+        recipient,
+        subject: 'Candidature',
+        body: 'Bonjour',
+        status: 'scheduled',
+        scheduled_at: later,
+        sent_at: null,
+        job_id,
+        resume_id: null,
+        created_at: days(1),
+    })
+    const seen = await mockServices(page, {
+        'GET /email/applications': { items: [scheduledApp] },
+        'GET /email/emails': [email('e1', 'rh@alpha.tn', JOBS[0].id), email('e9', 'jobs@gamma.tn', null)],
+        [`PATCH /email/applications/${APP_ID}`]: gmailApp({ status: 'withdrawn' }),
+    })
+    await signIn(page, STUDENT)
+    await page.goto('/applications')
+
+    await page.getByRole('tab', { name: 'E-mails programmés · 2' }).click()
+    const list = page.getByRole('region', { name: 'E-mails programmés' })
+    await expect(list.getByText('jobs@gamma.tn')).toBeVisible()
+    await expect(list.getByText('rh@alpha.tn')).toBeVisible()
+
+    await list.getByRole('listitem').filter({ hasText: 'rh@alpha.tn' }).getByRole('button', { name: 'Annuler' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Annuler l’e-mail' }).click()
+    await expect.poll(() => seen.find((r) => r.method === 'PATCH' && r.path === `/email/applications/${APP_ID}`)?.body).toEqual({ status: 'withdrawn' })
+    expect(seen.some((r) => r.method === 'DELETE')).toBe(false)
+})

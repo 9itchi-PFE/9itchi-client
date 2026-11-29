@@ -156,6 +156,8 @@
         },
         "scheduled": {
             "title": "Programmés et envoyés",
+            "titleScheduled": "E-mails programmés",
+            "emptyScheduled": "Tu n’as aucun e-mail programmé. Programme une candidature ou un e-mail pour le voir ici.",
             "empty": "Tes e-mails programmés et envoyés apparaîtront ici.",
             "error": "Impossible de charger tes e-mails.",
             "leavesAt": "Part le {when}",
@@ -2216,6 +2218,9 @@
     },
     "applications": {
         "title": "Mes candidatures",
+        "tabsLabel": "Onglets des candidatures",
+        "tabApplications": "Candidatures",
+        "tabScheduled": "{count, plural, =0 {E-mails programmés} other {E-mails programmés · #}}",
         "todoCount": "{count, plural, =0 {Rien à faire pour l’instant} one {1 chose à faire} other {# choses à faire}}",
         "sentMonth": "{count, plural, =0 {aucune envoyée ce mois-ci} one {1 envoyée ce mois-ci} other {# envoyées ce mois-ci}}",
         "todo": "À faire",
