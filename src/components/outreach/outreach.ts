@@ -104,6 +104,81 @@ export const KEYWORDS_MAX = 10
 export const KEYWORD_MAX = 40
 export const CONTACTS_MAX = 10
 export const CONTACTS_DEFAULT = 5
+export const CITY_MAX = 80
+
+// TN_CITIES are the cities offered in the radar's city field when the country is Tunisia (any other can be typed).
+export const TN_CITIES = [
+    'Tunis',
+    'Ariana',
+    'Ben Arous',
+    'La Manouba',
+    'La Marsa',
+    'Nabeul',
+    'Hammamet',
+    'Bizerte',
+    'Zaghouan',
+    'Béja',
+    'Jendouba',
+    'Le Kef',
+    'Siliana',
+    'Sousse',
+    'Monastir',
+    'Mahdia',
+    'Sfax',
+    'Kairouan',
+    'Kasserine',
+    'Sidi Bouzid',
+    'Gabès',
+    'Médenine',
+    'Djerba',
+    'Zarzis',
+    'Tataouine',
+    'Gafsa',
+    'Tozeur',
+    'Kébili',
+] as const
+
+// KEYWORD_IDEAS are keyword chips the student can add in one click (fields and tools companies list in their pages).
+export const KEYWORD_IDEAS = [
+    'React',
+    'Angular',
+    'Node.js',
+    'Java',
+    'Spring Boot',
+    'Python',
+    '.NET',
+    'PHP',
+    'Flutter',
+    'Data science',
+    'Machine learning',
+    'Power BI',
+    'DevOps',
+    'Cloud',
+    'Cybersécurité',
+    'UI/UX',
+    'Embedded',
+    'IoT',
+    'ERP',
+    'Marketing digital',
+    'Finance',
+    'Audit',
+    'Génie civil',
+    'Électrique',
+] as const
+
+// contactsMax is the most contacts a search may ask for: each person found takes one of today's credits
+// (remaining null: no daily limit).
+export function contactsMax(remaining: number | null | undefined): number {
+    if (remaining == null) return CONTACTS_MAX
+    return Math.min(CONTACTS_MAX, Math.max(1, Math.floor(remaining)))
+}
+
+// addGoalIdea adds an idea to the goal typed (after a comma), unless it is already in it; cut to GOAL_MAX.
+export function addGoalIdea(goal: string, idea: string): string {
+    const g = goal.trim()
+    if (g.toLowerCase().includes(idea.toLowerCase())) return goal
+    return (g ? `${g}, ${idea}` : idea).slice(0, GOAL_MAX)
+}
 
 // countryName is the country's name in the page's language (the code when the browser cannot name it).
 export function countryName(code: string, locale: string): string {
@@ -121,7 +196,17 @@ export function addKeyword(list: string[], typed: string): string[] {
     return [...list, w]
 }
 
-export type SearchForm = { resumeId: string; goal: string; contract: Contract | ''; keywords: string[]; country: string; contacts: number }
+export type SearchForm = {
+    resumeId: string
+    goal: string
+    contract: Contract | ''
+    keywords: string[]
+    country: string
+    city?: string
+    contacts: number
+    // remaining: today's credits left (null or absent: no limit); contacts is cut to it.
+    remaining?: number | null
+}
 
 // buildSearch is the body of POST /recruiters/search from the form, within email-api's limits; null without a CV.
 export function buildSearch(f: SearchForm): RecruiterSearchInput | null {
@@ -129,13 +214,16 @@ export function buildSearch(f: SearchForm): RecruiterSearchInput | null {
     const keywords = f.keywords.reduce<string[]>(addKeyword, [])
     const country = /^[A-Za-z]{2}$/.test(f.country.trim()) ? f.country.trim().toUpperCase() : 'TN'
     const n = Math.round(Number(f.contacts))
+    const most = contactsMax(f.remaining)
+    const city = (f.city ?? '').trim().replace(/\s+/g, ' ').slice(0, CITY_MAX)
     return {
         resume_id: f.resumeId,
         goal: f.goal.trim().slice(0, GOAL_MAX),
         contract: (CONTRACTS as readonly string[]).includes(f.contract) ? f.contract : '',
         keywords,
         country,
-        contacts: Number.isFinite(n) ? Math.min(CONTACTS_MAX, Math.max(1, n)) : CONTACTS_DEFAULT,
+        city: city || undefined,
+        contacts: Math.min(most, Number.isFinite(n) ? Math.max(1, n) : CONTACTS_DEFAULT),
     }
 }
 

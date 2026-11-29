@@ -31,10 +31,10 @@
         "pick": "Pick a recruiter to write your email.",
         "toHint": "No address found for this person: type it if you know it.",
         "allowance": {
-            "title": "Searches today",
+            "title": "Contacts today",
             "unlimited": "No daily limit on your plan.",
-            "left": "{left} of {limit} searches left today",
-            "none": "No searches left today",
+            "left": "{left} of {limit} contacts left today",
+            "none": "No contacts left today",
             "resets": "resets at midnight"
         },
         "paywall": {
@@ -42,8 +42,8 @@
             "search": {
                 "planTitle": "Recruiter Radar is part of the subscription",
                 "planText": "Subscribe to find recruiters every day and write to them from your Gmail.",
-                "usedTitle": "Today’s searches are used",
-                "usedText": "Your list and your emails stay here. New searches tomorrow, from midnight."
+                "usedTitle": "Today’s contacts are used",
+                "usedText": "Your list and your emails stay here. New contacts tomorrow, from midnight."
             },
             "draft": {
                 "planTitle": "AI emails are part of the subscription",
@@ -87,9 +87,26 @@
             "keywords": "Keywords (optional)",
             "keywordsPlaceholder": "React, finance, cybersecurity… then Enter",
             "keywordsHint": "Up to {max} keywords. Your resume’s skills are added.",
+            "ideas": "Ideas",
+            "addIdea": "Add “{idea}”",
+            "goalIdeas": [
+                "6-month PFE in web development",
+                "PFE in data science and AI",
+                "PFE in cybersecurity",
+                "Summer internship in software development",
+                "Work-study in digital marketing",
+                "PFE in embedded systems and IoT",
+                "Internship in DevOps and cloud",
+                "PFE in mobile development",
+                "Internship in finance and audit",
+                "PFE in business intelligence"
+            ],
             "country": "Country",
+            "city": "City (optional)",
+            "cityPlaceholder": "Sfax, Sousse, Ariana…",
             "contacts": "Number of contacts",
             "contactsCount": "{count, plural, one {# contact} other {# contacts}}",
+            "contactsLeft": "{left, plural, one {Only # contact left today} other {Only # contacts left today}}",
             "searching": "Searching…",
             "find": "Start the search",
             "needResume": "Import or choose a resume to start the search.",
