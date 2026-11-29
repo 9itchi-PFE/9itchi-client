@@ -32,7 +32,8 @@ export function useUpdateEmail() {
     const qc = useQueryClient()
     return useMutation({
         mutationFn: async ({ id, edit }: { id: string; edit: EmailEdit }) => (await EmailService.updateEmail(id, edit)).data,
-        onSuccess: () => qc.invalidateQueries({ queryKey: ['emails'] }),
+        // An application shows its email's time: the list is read again too.
+        onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['emails'] }), qc.invalidateQueries({ queryKey: ['applications'], exact: true })]),
     })
 }
 

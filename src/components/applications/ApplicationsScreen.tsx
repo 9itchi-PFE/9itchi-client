@@ -4,14 +4,18 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
+import ScheduledList from '@/components/outreach/ScheduledList'
 import { CompanyBadge } from '@/components/jobs/OfferCard'
 import { Sk } from '@/components/jobs/OfferStates'
 import { Button, ButtonLink, buttonClass } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
+import { Segmented } from '@/components/ui/Segmented'
 import { useToast } from '@/components/ui/Toast'
 import { useApplications, useEmail, useOpens, useSendNow, useUpdateApplication } from '@/hooks/useApplications'
+import { useEmails } from '@/hooks/useEmails'
 import { useJobCounts } from '@/hooks/useJobs'
+import { useResumes } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
 import type { Application } from '@/types/application'
 import { applyError, bucket, followUpOn, overview, rate, sentAt, sentThisMonth } from './apply'
@@ -150,6 +154,32 @@ function Empty() {
     )
 }
 
+type Tab = 'applications' | 'scheduled'
+
+// Tabs switch between the applications and every email the student scheduled (applications and outreach).
+function Tabs({ tab, onChange, scheduled }: { tab: Tab; onChange: (t: Tab) => void; scheduled: number }) {
+    const t = useTranslations('applications')
+    return (
+        <Segmented<Tab>
+            label={t('tabsLabel')}
+            value={tab}
+            onChange={onChange}
+            className="self-start"
+            options={[
+                { value: 'applications', label: t('tabApplications') },
+                { value: 'scheduled', label: t('tabScheduled', { count: scheduled }) },
+            ]}
+        />
+    )
+}
+
+// ScheduledTab lists the scheduled emails; an application's email is cancelled through its application.
+function ScheduledTab({ items }: { items: Application[] }) {
+    const resumes = useResumes()
+    const applicationOf = Object.fromEntries(items.filter((a) => a.email_id).map((a) => [a.email_id!, a.id]))
+    return <ScheduledList resumes={resumes.data?.items ?? []} scheduledOnly applicationOf={applicationOf} />
+}
+
 // ApplicationsScreen is « Mes candidatures »: what needs the student, what waits for an answer, what is over.
 export default function ApplicationsScreen() {
     const t = useTranslations('applications')
@@ -162,6 +192,9 @@ export default function ApplicationsScreen() {
     const sendNow = useSendNow()
     const [letter, setLetter] = useState<Application | null>(null)
     const [followUp, setFollowUp] = useState<Application | null>(null)
+    const [tab, setTab] = useState<Tab>('applications')
+    const emails = useEmails()
+    const scheduledCount = Array.isArray(emails.data) ? emails.data.filter((e) => e.status === 'scheduled').length : 0
 
     const now = new Date()
     const items = list.data?.items ?? []
@@ -191,7 +224,16 @@ export default function ApplicationsScreen() {
             </main>
         )
     }
-    if (items.length === 0) return <Empty />
+    if (items.length === 0 && scheduledCount === 0) return <Empty />
+    if (tab === 'scheduled' || items.length === 0) {
+        return (
+            <main className="mx-auto box-border flex w-full max-w-[1000px] flex-1 flex-col gap-6 px-4 sm:px-8 pb-16 pt-4">
+                <h1 className="m-0 text-[30px] sm:text-[44px] font-extrabold leading-[1.05]">{t('title')}</h1>
+                <Tabs tab="scheduled" onChange={setTab} scheduled={scheduledCount} />
+                <ScheduledTab items={items} />
+            </main>
+        )
+    }
 
     const ago = (a: Application) => format.relativeTime(sentAt(a), now)
     const day = (d: Date) => format.dateTime(d, { day: 'numeric', month: 'long' })
@@ -216,6 +258,7 @@ export default function ApplicationsScreen() {
                         <strong className="font-semibold text-ink">{t('todoCount', { count: todo.length })}</strong> ·{' '}
                         {t('sentMonth', { count: sentThisMonth(items, now) })}
                     </p>
+                    <Tabs tab={tab} onChange={setTab} scheduled={scheduledCount} />
                 </div>
 
                 <Overview items={items} opens={opens} now={now} />

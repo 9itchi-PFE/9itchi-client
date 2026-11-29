@@ -156,6 +156,8 @@
         },
         "scheduled": {
             "title": "Scheduled and sent",
+            "titleScheduled": "Scheduled emails",
+            "emptyScheduled": "You have no scheduled email. Schedule an application or an email to see it here.",
             "empty": "Your scheduled and sent emails will show here.",
             "error": "Your emails could not be loaded.",
             "leavesAt": "Leaves {when}",
@@ -2216,6 +2218,9 @@
     },
     "applications": {
         "title": "My applications",
+        "tabsLabel": "Application tabs",
+        "tabApplications": "Applications",
+        "tabScheduled": "{count, plural, =0 {Scheduled emails} other {Scheduled emails · #}}",
         "todoCount": "{count, plural, =0 {Nothing to do for now} one {1 thing to do} other {# things to do}}",
         "sentMonth": "{count, plural, =0 {none sent this month} one {1 sent this month} other {# sent this month}}",
         "todo": "To do",

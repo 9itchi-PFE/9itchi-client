@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useFormatter, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
 import { Button } from '@/components/ui/Button'
@@ -10,6 +11,7 @@ import { Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { Select } from '@/components/ui/Select'
+import { useUpdateApplication } from '@/hooks/useApplications'
 import { useAttachmentNames, useCancelEmail, useEmails, useUpdateEmail } from '@/hooks/useEmails'
 import type { Email } from '@/types/application'
 import type { Resume } from '@/types/resume'
@@ -48,8 +50,8 @@ function EditEmail({ email, resumes, onClose }: { email: Email; resumes: Pick<Re
                     scheduled_at: time.toISOString(),
                     attach_cv: attach,
                     resume_id: attach ? resumeId : undefined,
-                    // Outreach emails carry no cover letter: an edit drops one scheduled before.
-                    ...(email.attach_letter ? { attach_letter: false } : {}),
+                    // Outreach emails carry no cover letter: an edit drops one scheduled before. An application keeps its letter.
+                    ...(email.attach_letter && !email.job_id ? { attach_letter: false } : {}),
                 },
             })
             toast(t('saved'))
@@ -107,17 +109,30 @@ function EditEmail({ email, resumes, onClose }: { email: Email; resumes: Pick<Re
 }
 
 // ScheduledList is what left or will leave from the student's Gmail: scheduled emails can be changed or cancelled.
-export default function ScheduledList({ resumes }: { resumes: Pick<Resume, 'id' | 'title'>[] }) {
+// scheduledOnly hides the sent ones. applicationOf maps an email id to its application: that email is cancelled by
+// withdrawing the application, so the application does not stay « scheduled ».
+export default function ScheduledList({
+    resumes,
+    scheduledOnly = false,
+    applicationOf = {},
+}: {
+    resumes: Pick<Resume, 'id' | 'title'>[]
+    scheduledOnly?: boolean
+    applicationOf?: Record<string, string>
+}) {
     const t = useTranslations('outreach.scheduled')
     const format = useFormatter()
     const toast = useToast()
     const emails = useEmails()
     const cancel = useCancelEmail()
+    const withdraw = useUpdateApplication()
+    const qc = useQueryClient()
     const [editing, setEditing] = useState<Email | null>(null)
     const [cancelling, setCancelling] = useState<Email | null>(null)
     const all = Array.isArray(emails.data) ? emails.data : []
     const scheduled = all.filter((e) => e.status === 'scheduled').sort((a, b) => (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? ''))
-    const sent = all.filter((e) => e.status === 'sent').slice(0, SENT_SHOWN)
+    const sent = scheduledOnly ? [] : all.filter((e) => e.status === 'sent').slice(0, SENT_SHOWN)
+    const title = t(scheduledOnly ? 'titleScheduled' : 'title')
     const when = (iso: string | null) => (iso ? format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' }) : '')
 
     if (emails.isLoading) return null
@@ -130,9 +145,9 @@ export default function ScheduledList({ resumes }: { resumes: Pick<Resume, 'id' 
     }
 
     return (
-        <section aria-label={t('title')} className="flex flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-4 sm:p-5">
-            <h2 className="m-0 text-lg font-bold">{t('title')}</h2>
-            {scheduled.length === 0 && sent.length === 0 ? <p className="m-0 text-sm text-ink-3">{t('empty')}</p> : null}
+        <section aria-label={title} className="flex flex-col gap-3 rounded-[20px] border border-line-soft bg-white p-4 sm:p-5">
+            <h2 className="m-0 text-lg font-bold">{title}</h2>
+            {scheduled.length === 0 && sent.length === 0 ? <p className="m-0 text-sm text-ink-3">{t(scheduledOnly ? 'emptyScheduled' : 'empty')}</p> : null}
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {scheduled.map((e) => (
                     <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-fill-3 p-3">
@@ -173,12 +188,16 @@ export default function ScheduledList({ resumes }: { resumes: Pick<Resume, 'id' 
                 title={t('cancelTitle')}
                 confirmLabel={t('cancelConfirm')}
                 cancelLabel={t('keep')}
-                busy={cancel.isPending}
+                busy={cancel.isPending || withdraw.isPending}
                 onClose={() => setCancelling(null)}
                 onConfirm={async () => {
                     if (!cancelling) return
                     try {
-                        await cancel.mutateAsync(cancelling.id)
+                        const app = applicationOf[cancelling.id]
+                        if (app) {
+                            await withdraw.mutateAsync({ id: app, status: 'withdrawn' })
+                            await qc.invalidateQueries({ queryKey: ['emails'] })
+                        } else await cancel.mutateAsync(cancelling.id)
                         toast(t('cancelled'))
                     } catch {
                         toast(t('cancelFailed'))
