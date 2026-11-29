@@ -188,7 +188,10 @@ export type RuleStatus = 'ok' | 'fix' | 'tip' | 'locked'
 export type RuleGroup = 'contact' | 'summary' | 'experience' | 'education' | 'skills' | 'layout' | 'file'
 export type Finding = { where?: string; was?: string; now?: string }
 // findings lists every offending line of a rule that looks at lines; where/was is the first one (older deploys send only it).
-export type RuleResult = { id: string; group: RuleGroup; status: RuleStatus; where?: string; was?: string; now?: string; findings?: Finding[] }
+// need: how many of them must be fixed when fewer than all (quantified_results: half the lines need a figure).
+export type RuleResult = { id: string; group: RuleGroup; status: RuleStatus; where?: string; was?: string; now?: string; findings?: Finding[]; need?: number }
+// The CV check rule a rewrite must fix (resume-api / ai-api `goal`).
+export type RewriteGoal = 'quantify' | 'shorten' | 'numbers' | 'verb' | 'person'
 // locked_groups are the groups the plan does not show; passed, total and to_fix still count the whole CV.
 export type ATSCheck = { passed: number; total: number; to_fix: number; rules: RuleResult[]; locked_groups?: RuleGroup[] }
 
