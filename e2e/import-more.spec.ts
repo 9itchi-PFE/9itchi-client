@@ -9,7 +9,7 @@ const paid = (resumes: number) => ({
 })
 const pdf = { name: 'mon-cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') }
 
-test('a student with 1 CV and a quota of 3 imports a 2nd one from the drawer and lands on it', async ({ page }) => {
+test('a student with 1 CV and a quota of 3 imports a 2nd one from the drawer and is led to the job preferences', async ({ page }) => {
     const created = { ...RESUME, id: NEW_ID, title: 'Mon CV importé' }
     const seen = await mockServices(page, {
         'GET /payments/subscriptions/me': paid(3),
@@ -27,7 +27,8 @@ test('a student with 1 CV and a quota of 3 imports a 2nd one from the drawer and
     await page.getByRole('button', { name: 'Importer un CV' }).click()
     await expect(page).toHaveURL(/\/resumes\/import$/)
     await page.locator('input[type=file]').setInputFiles(pdf)
-    await expect(page).toHaveURL(new RegExp(`/resumes/${NEW_ID}$`))
+    // Like the first import, the result leads to the job preferences (the AI searches follow the new CV).
+    await expect(page.getByRole('link', { name: 'Continuer' })).toHaveAttribute('href', '/preferences')
     expect(seen.some((r) => r.method === 'POST' && r.path === '/resume/resumes/upload')).toBe(true)
     expect(seen.some((r) => r.method === 'DELETE')).toBe(false)
 })
