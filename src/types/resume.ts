@@ -186,7 +186,9 @@ export type ResumeFile = {
 // locked: the student's plan does not show the rule's group; nothing is said of how the CV does on it.
 export type RuleStatus = 'ok' | 'fix' | 'tip' | 'locked'
 export type RuleGroup = 'contact' | 'summary' | 'experience' | 'education' | 'skills' | 'layout' | 'file'
-export type RuleResult = { id: string; group: RuleGroup; status: RuleStatus; where?: string; was?: string; now?: string }
+export type Finding = { where?: string; was?: string; now?: string }
+// findings lists every offending line of a rule that looks at lines; where/was is the first one (older deploys send only it).
+export type RuleResult = { id: string; group: RuleGroup; status: RuleStatus; where?: string; was?: string; now?: string; findings?: Finding[] }
 // locked_groups are the groups the plan does not show; passed, total and to_fix still count the whole CV.
 export type ATSCheck = { passed: number; total: number; to_fix: number; rules: RuleResult[]; locked_groups?: RuleGroup[] }
 

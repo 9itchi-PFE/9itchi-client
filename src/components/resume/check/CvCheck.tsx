@@ -14,7 +14,7 @@ import { resumeKeys, useAtsCheck, useResume } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
 import ResumeService from '@/services/ResumeService'
 import { quotaReason } from '@/utils/quota'
-import { normalize, type ResumeContent, type RuleGroup, type RuleResult } from '@/types/resume'
+import { normalize, type Finding, type ResumeContent, type RuleGroup, type RuleResult } from '@/types/resume'
 import { fileBase } from '../editor/fileBase'
 import { warningKeys } from './rewriteWarnings'
 import { usableSuggestion } from './usableSuggestion'
@@ -195,26 +195,82 @@ export default function CvCheck({ id }: { id: string }) {
     )
 }
 
-function RuleCard({
-    rule,
-    resumeId,
-    content,
-    language,
-    title,
-}: {
-    rule: RuleResult
-    resumeId: string
-    content: ResumeContent
-    language: string | null
-    title: string
-}) {
+type CardProps = { rule: RuleResult; resumeId: string; content: ResumeContent; language: string | null; title: string }
+
+function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
+    const t = useTranslations('check')
+    // Every offending line is listed at once (older deploys send only the first one, as where/was).
+    const findings: Finding[] = rule.status !== 'fix' ? [] : rule.findings?.length ? rule.findings : [{ where: rule.where, was: rule.was, now: rule.now }]
+    const tone = rule.status === 'ok' ? 'bg-ok-bg text-ok-fg' : rule.status === 'fix' ? 'bg-warn-bg text-warn-fg' : 'bg-violet-soft text-violet-hover'
+    const mark = rule.status === 'ok' ? '✓' : rule.status === 'fix' ? '!' : 'i'
+
+    return (
+        <article className={cn('rounded-xl bg-white p-[18px]', rule.status === 'fix' ? 'border border-warn-line' : 'border border-line')}>
+            <div className="flex items-start gap-3.5">
+                <span
+                    className={cn('flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full text-xs font-bold', tone)}
+                    aria-label={t(rule.status === 'ok' ? 'statusOk' : rule.status === 'fix' ? 'statusFix' : 'statusTip')}
+                >
+                    {mark}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                        <h3 className="m-0 font-sans text-[15.5px] font-semibold tracking-normal">
+                            {t(`rules.${rule.id}.title`)}
+                            {findings.length > 1 ? (
+                                <span className="ms-2 text-[13px] font-semibold text-warn-fg">{t('lineCount', { count: findings.length })}</span>
+                            ) : null}
+                        </h3>
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3">{t(`groups.${rule.group}`)}</span>
+                    </div>
+                    <p className="m-0 text-sm leading-[1.55] text-ink-3">{t(`rules.${rule.id}.why`)}</p>
+                    {findings.length ? (
+                        <ol className="m-0 flex list-none flex-col gap-2 p-0">
+                            {findings.map((f, i) => (
+                                <li key={`${f.where ?? ''}|${f.was ?? ''}`}>
+                                    <FindingBox
+                                        rule={rule}
+                                        finding={f}
+                                        number={findings.length > 1 ? i + 1 : 0}
+                                        resumeId={resumeId}
+                                        content={content}
+                                        language={language}
+                                        title={title}
+                                    />
+                                </li>
+                            ))}
+                        </ol>
+                    ) : null}
+                    {WITH_EXAMPLE.has(rule.id) ? (
+                        <div className="mt-1 grid grid-cols-2 gap-2 text-[13.5px]">
+                            <div className="rounded-lg border border-[#D1F0DC] bg-[#F2FBF5] px-3 py-2.5">
+                                <span className="font-semibold text-ok-fg">{t('good')}</span>
+                                <br />
+                                {t(`rules.${rule.id}.good`)}
+                            </div>
+                            <div className="rounded-lg border border-line bg-fill-3 px-3 py-2.5">
+                                <span className="font-semibold text-ink-3">{t('bad')}</span>
+                                <br />
+                                {t(`rules.${rule.id}.bad`)}
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
+            </div>
+        </article>
+    )
+}
+
+// FindingBox is one offending line of a rule: what is wrong there, the AI proposal and the buttons to fix it.
+function FindingBox({ rule: r, finding, number, resumeId, content, language, title }: CardProps & { finding: Finding; number: number }) {
+    const rule = { ...r, where: finding.where, was: finding.was, now: finding.now }
     const t = useTranslations('check')
     const toast = useToast()
     const router = useRouter()
     const qc = useQueryClient()
     const [busy, setBusy] = useState(false)
-    const isBullet = rule.status === 'fix' && BULLET_RULES.has(rule.id) && !!rule.where
-    const isSummary = rule.status === 'fix' && rule.id === 'summary' && rule.where === 'summary' && !!rule.was
+    const isBullet = rule.status === 'fix' && BULLET_RULES.has(rule.id) && !!rule.where && rule.where !== 'summary'
+    const isSummary = rule.status === 'fix' && (rule.id === 'summary' || rule.id === 'no_first_person') && rule.where === 'summary' && !!rule.was
     const lang = (language === 'en' || language === 'ar' ? language : 'fr') as 'fr' | 'en' | 'ar'
 
     // A proposal for a line comes from the AI, asked only when the student presses the button: each one counts
@@ -235,7 +291,7 @@ function RuleCard({
                     ...(needsFigure ? { goal: 'quantify' as const } : {}),
                 })
             ).data
-            return { text: usableSuggestion(suggestions, rule.was ?? '', needsFigure), warnings: warningKeys(warnings) }
+            return { text: usableSuggestion(suggestions, rule.was ?? '', rule.id, rule.where), warnings: warningKeys(warnings) }
         },
         enabled: asked && (isBullet || isSummary) && !!rule.was,
         staleTime: Infinity,
@@ -319,9 +375,9 @@ function RuleCard({
                     setAsked(false)
                     await qc.invalidateQueries({ queryKey: resumeKeys.check(resumeId) })
                     qc.invalidateQueries({ queryKey: resumeKeys.versions(resumeId) })
-                    toast(t('toastApplied'))
-                    // The rewrite keeps [NOMBRE] where the figure is unknown: open that line so the student types it in.
-                    if (rule.id === 'quantified_results') router.push(editHref)
+                    // The student stays on the check to fix the other lines; a [NOMBRE] left by the rewrite is
+                    // typed in later from the editor.
+                    toast(t(/\[(NOMBRE|NUMBER)\]/.test(found.now) ? 'toastAppliedMark' : 'toastApplied'))
                 } finally {
                     setBusy(false)
                 }
@@ -331,88 +387,60 @@ function RuleCard({
         router.push(editHref)
     }
 
-    const tone = rule.status === 'ok' ? 'bg-ok-bg text-ok-fg' : rule.status === 'fix' ? 'bg-warn-bg text-warn-fg' : 'bg-violet-soft text-violet-hover'
-    const mark = rule.status === 'ok' ? '✓' : rule.status === 'fix' ? '!' : 'i'
     const pending = (isBullet || isSummary) && suggestion.isFetching
+    const aiFix = isBullet || isSummary
 
-    return (
-        <article className={cn('rounded-xl bg-white p-[18px]', rule.status === 'fix' ? 'border border-warn-line' : 'border border-line')}>
-            <div className="flex items-start gap-3.5">
-                <span
-                    className={cn('flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full text-xs font-bold', tone)}
-                    aria-label={t(rule.status === 'ok' ? 'statusOk' : rule.status === 'fix' ? 'statusFix' : 'statusTip')}
-                >
-                    {mark}
+    return found ? (
+        <div className="mt-1.5 flex flex-col gap-2 rounded-lg border border-[#FCE3CF] bg-[#FFFAF5] px-3.5 py-3">
+            <span className="text-[13px] font-semibold text-warn-fg">
+                {number ? <span className="me-1.5 font-mono">{number}.</span> : null}
+                {found.label}
+            </span>
+            {found.was ? (
+                <span lang={language ?? 'fr'} dir="auto" className="text-sm leading-[1.55]">
+                    <span className="text-ink-4 line-through">{found.was}</span>
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                        <h3 className="m-0 font-sans text-[15.5px] font-semibold tracking-normal">{t(`rules.${rule.id}.title`)}</h3>
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3">{t(`groups.${rule.group}`)}</span>
-                    </div>
-                    <p className="m-0 text-sm leading-[1.55] text-ink-3">{t(`rules.${rule.id}.why`)}</p>
-                    {found ? (
-                        <div className="mt-1.5 flex flex-col gap-2 rounded-lg border border-[#FCE3CF] bg-[#FFFAF5] px-3.5 py-3">
-                            <span className="text-[13px] font-semibold text-warn-fg">{found.label}</span>
-                            {found.was ? (
-                                <span lang={language ?? 'fr'} dir="auto" className="text-sm leading-[1.55]">
-                                    <span className="text-ink-4 line-through">{found.was}</span>
-                                </span>
-                            ) : null}
-                            {found.now ? (
-                                <span lang={language ?? 'fr'} dir="auto" className="text-sm leading-[1.55]">
-                                    <span className="rounded-[3px] bg-lime px-[3px]">{found.now}</span>
-                                </span>
-                            ) : pending ? (
-                                <span className="text-sm text-ink-3">{t('suggesting')}</span>
-                            ) : limited ? (
-                                <span role="alert" className="text-sm text-[#B42318]">
-                                    {t(limited === 'used' ? 'rewriteUsed' : 'rewritePlan')}{' '}
-                                    <Link href="/settings/billing" className="font-semibold underline">
-                                        {t('seePlans')}
-                                    </Link>
-                                </span>
-                            ) : (isBullet || isSummary) && suggestion.isFetched ? (
-                                <span className="text-sm text-ink-3">{t(needsFigure ? 'noFigure' : 'noSuggestion')}</span>
-                            ) : null}
-                            {found.now
-                                ? (suggestion.data?.warnings ?? []).map((k) => (
-                                      <span key={k} role="status" className="rounded-lg bg-warn-bg px-3 py-2 text-[13px] leading-[1.5] text-warn-fg">
-                                          {t(k)}
-                                      </span>
-                                  ))
-                                : null}
-                            <div className="flex flex-wrap gap-2">
-                                {(isBullet || isSummary) && !asked ? (
-                                    <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
-                                        {lock.locked ? <LockMark /> : null}
-                                        {t('askRewrite')}
-                                    </Button>
-                                ) : null}
-                                <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || pending} onClick={apply}>
-                                    {found.now || !(isBullet || isSummary) ? found.action : t('actions.edit')}
-                                </Button>
-                                <Link href={editHref} className="inline-flex h-9 items-center px-3 text-[13.5px] font-medium no-underline">
-                                    {t('fixYourself')}
-                                </Link>
-                            </div>
-                        </div>
-                    ) : null}
-                    {WITH_EXAMPLE.has(rule.id) ? (
-                        <div className="mt-1 grid grid-cols-2 gap-2 text-[13.5px]">
-                            <div className="rounded-lg border border-[#D1F0DC] bg-[#F2FBF5] px-3 py-2.5">
-                                <span className="font-semibold text-ok-fg">{t('good')}</span>
-                                <br />
-                                {t(`rules.${rule.id}.good`)}
-                            </div>
-                            <div className="rounded-lg border border-line bg-fill-3 px-3 py-2.5">
-                                <span className="font-semibold text-ink-3">{t('bad')}</span>
-                                <br />
-                                {t(`rules.${rule.id}.bad`)}
-                            </div>
-                        </div>
-                    ) : null}
-                </div>
+            ) : null}
+            {found.now ? (
+                <span lang={language ?? 'fr'} dir="auto" className="text-sm leading-[1.55]">
+                    <span className="rounded-[3px] bg-lime px-[3px]">{found.now}</span>
+                </span>
+            ) : pending ? (
+                <span className="text-sm text-ink-3">{t('suggesting')}</span>
+            ) : limited ? (
+                <span role="alert" className="text-sm text-[#B42318]">
+                    {t(limited === 'used' ? 'rewriteUsed' : 'rewritePlan')}{' '}
+                    <Link href="/settings/billing" className="font-semibold underline">
+                        {t('seePlans')}
+                    </Link>
+                </span>
+            ) : (isBullet || isSummary) && suggestion.isFetched ? (
+                <span className="text-sm text-ink-3">{t(needsFigure ? 'noFigure' : 'noSuggestion')}</span>
+            ) : null}
+            {found.now
+                ? (suggestion.data?.warnings ?? []).map((k) => (
+                      <span key={k} role="status" className="rounded-lg bg-warn-bg px-3 py-2 text-[13px] leading-[1.5] text-warn-fg">
+                          {t(k)}
+                      </span>
+                  ))
+                : null}
+            <div className="flex flex-wrap gap-2">
+                {(isBullet || isSummary) && !asked ? (
+                    <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
+                        {lock.locked ? <LockMark /> : null}
+                        {t('askRewrite')}
+                    </Button>
+                ) : null}
+                {/* A line the AI can fix is changed here, without leaving the check: only a proposal applies. */}
+                {found.now || !aiFix ? (
+                    <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || pending} onClick={apply}>
+                        {found.action}
+                    </Button>
+                ) : null}
+                <Link href={editHref} className="inline-flex h-9 items-center px-3 text-[13.5px] font-medium no-underline">
+                    {t('fixYourself')}
+                </Link>
             </div>
-        </article>
-    )
+        </div>
+    ) : null
 }
