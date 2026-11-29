@@ -729,6 +729,7 @@
         "toastApplied": "Corrigé dans ton CV",
         "toastAppliedMark": "Corrigé dans ton CV : remplace [NOMBRE] par ton chiffre quand tu passeras sur la ligne.",
         "lineCount": "{count, plural, one {# ligne} other {# lignes}}",
+        "needHint": "{count, plural, one {Ajoute un chiffre à une seule de ces lignes, au choix : le point sera réglé.} other {Ajoute un chiffre à # de ces lignes, au choix : le point sera réglé.}}",
         "groups": {
             "all": "Tous",
             "contact": "Coordonnées",

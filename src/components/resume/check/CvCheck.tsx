@@ -17,7 +17,7 @@ import { quotaReason } from '@/utils/quota'
 import { normalize, type Finding, type ResumeContent, type RuleGroup, type RuleResult } from '@/types/resume'
 import { fileBase } from '../editor/fileBase'
 import { warningKeys } from './rewriteWarnings'
-import { usableSuggestion } from './usableSuggestion'
+import { GOALS, usableSuggestion } from './usableSuggestion'
 import { itemOfPath, sectionOfPath } from '../editor/sections'
 
 const GROUPS: (RuleGroup | 'all')[] = ['all', 'contact', 'summary', 'experience', 'education', 'skills', 'layout', 'file']
@@ -224,6 +224,11 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                         <span className="font-mono text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3">{t(`groups.${rule.group}`)}</span>
                     </div>
                     <p className="m-0 text-sm leading-[1.55] text-ink-3">{t(`rules.${rule.id}.why`)}</p>
+                    {rule.need && rule.need < findings.length ? (
+                        <p role="status" className="m-0 rounded-lg bg-warn-bg px-3 py-2 text-[13.5px] leading-[1.5] text-warn-fg">
+                            {t('needHint', { count: rule.need })}
+                        </p>
+                    ) : null}
                     {findings.length ? (
                         <ol className="m-0 flex list-none flex-col gap-2 p-0">
                             {findings.map((f, i) => (
@@ -288,7 +293,7 @@ function FindingBox({ rule: r, finding, number, resumeId, content, language, tit
                     section: isSummary ? 'summary' : 'bullet',
                     text: rule.was ?? '',
                     language: lang,
-                    ...(needsFigure ? { goal: 'quantify' as const } : {}),
+                    ...(GOALS[rule.id] ? { goal: GOALS[rule.id] } : {}),
                 })
             ).data
             return { text: usableSuggestion(suggestions, rule.was ?? '', rule.id, rule.where), warnings: warningKeys(warnings) }

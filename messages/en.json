@@ -729,6 +729,7 @@
         "toastApplied": "Fixed in your CV",
         "toastAppliedMark": "Fixed in your CV: replace [NUMBER] with your figure when you go over the line.",
         "lineCount": "{count, plural, one {# line} other {# lines}}",
+        "needHint": "{count, plural, one {Add a figure to just one of these lines, any one: the point is then fixed.} other {Add a figure to # of these lines, any of them: the point is then fixed.}}",
         "groups": {
             "all": "All",
             "contact": "Contact details",

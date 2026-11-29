@@ -1,9 +1,18 @@
+import type { RewriteGoal } from '@/types/resume'
+
 // The line rules of the CV check (resume-api core/ats.go), so a proposal that would break them again is never offered.
 const FIGURE = /[0-9]|\[NOMBRE\]|\[NUMBER\]/
 const FIRST_PERSON = /(^|[^\p{L}])(je|j'|j’|moi|mon|ma|mes|i|my|me)([^\p{L}]|$)/iu
-const SMALL_DIGIT = /(^|[\s(])([1-9])\s+\p{L}{3,}/u
+const SMALL_DIGIT = /(^|[\s(])[1-9]\s+(\p{L}{3,})/gu
 const BIG_WORDS =
-    /\b(dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|cent|mille|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|hundred|thousand)\b/i
+    /\b(dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|septante|nonante|cent|mille|million|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)s?\b/i
+// A word after a small figure that makes it a measure ("2 sec", "6 mois"): the figure stays in digits.
+const UNITS = new Set(
+    (
+        'sec secs second seconds seconde secondes min mins minute minutes hour hours heure heures day days jour jours week weeks semaine semaines ' +
+        'month months mois year years ans année années times fois percent pourcent points point stars étoiles'
+    ).split(' '),
+)
 export const MAX_BULLET = 200
 const IRREGULAR_PAST = new Set(
     (
@@ -22,11 +31,25 @@ export function startsWithPastVerb(s: string): boolean {
     return ['é', 'ée', 'és', 'ées', 'ed'].some((suf) => w.endsWith(suf) && runes(w) > runes(suf) + 1)
 }
 
+export function badNumberStyle(s: string): boolean {
+    if (BIG_WORDS.test(s)) return true
+    return [...s.matchAll(SMALL_DIGIT)].some((m) => !UNITS.has(m[2].toLowerCase()))
+}
+
 const LINE_CHECKS: Record<string, (s: string) => boolean> = {
     action_verbs: startsWithPastVerb,
     short_bullets: (s) => runes(s.trim()) <= MAX_BULLET,
     no_first_person: (s) => !FIRST_PERSON.test(s),
-    number_style: (s) => !SMALL_DIGIT.test(s) && !BIG_WORDS.test(s),
+    number_style: (s) => !badNumberStyle(s),
+}
+
+// The rewrite goal sent for each rule, so the AI fixes that rule rather than the line in general.
+export const GOALS: Record<string, RewriteGoal> = {
+    quantified_results: 'quantify',
+    short_bullets: 'shorten',
+    number_style: 'numbers',
+    action_verbs: 'verb',
+    no_first_person: 'person',
 }
 
 // passesRule says whether text no longer breaks the rule the check found on its line.
@@ -39,12 +62,28 @@ export function passesRule(rule: string, text: string, where?: string): boolean 
     return LINE_CHECKS[rule]?.(text) ?? true
 }
 
-// usableSuggestion is the AI proposal worth applying: not the line as it already is and passing the rule the check
-// found, preferring one that passes every line rule so the fix does not raise another point. Applying anything else
-// would leave the same finding.
+const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)?/g) ?? []
+
+// keepsFigures: every figure of the original is still there (a model may spell "99%" out or drop it). Fixing the
+// number style may turn a small count into words, so only figures of 10 and above must stay then.
+function keepsFigures(was: string, s: string, rule: string): boolean {
+    const have = new Set(numbers(s))
+    return numbers(was).every((n) => have.has(n) || (rule === 'number_style' && Number(n) < 10))
+}
+
+// usableSuggestion is the AI proposal worth applying: not the line as it already is, fixing the rule the check found,
+// keeping the original's figures and breaking no line rule the original passed. Anything else would bring the same
+// point back, or another one, after the fix.
 export function usableSuggestion(suggestions: string[], was: string, rule: string, where?: string): string {
     const same = was.trim()
-    const ok = suggestions.filter((s) => s.trim() !== '' && s.trim() !== same && passesRule(rule, s, where))
-    if (where === 'summary') return ok[0] ?? ''
-    return ok.find((s) => Object.values(LINE_CHECKS).every((check) => check(s))) ?? ok[0] ?? ''
+    return (
+        suggestions.find(
+            (s) =>
+                s.trim() !== '' &&
+                s.trim() !== same &&
+                passesRule(rule, s, where) &&
+                keepsFigures(was, s, rule) &&
+                (where === 'summary' || Object.values(LINE_CHECKS).every((check) => check(s) || !check(was))),
+        ) ?? ''
+    )
 }

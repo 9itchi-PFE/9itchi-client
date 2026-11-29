@@ -1,4 +1,16 @@
-import type { AdminTemplate, ATSCheck, Downloads, Resume, ResumeContent, ResumeFile, ResumeList, Template, Version, VersionWithContent } from '@/types/resume'
+import type {
+    AdminTemplate,
+    ATSCheck,
+    Downloads,
+    Resume,
+    ResumeContent,
+    ResumeFile,
+    ResumeList,
+    RewriteGoal,
+    Template,
+    Version,
+    VersionWithContent,
+} from '@/types/resume'
 import { api } from './ApiService'
 import type { LastUse, ResumeUsage, UserCV } from '@/types/user'
 
@@ -19,7 +31,7 @@ const ResumeService = {
     // userUsage is how much of the plan a student used here: CVs, downloads, AI rewrites (admin).
     userUsage: (userId: string) => r().get<ResumeUsage>(`/admin/users/${userId}/usage`),
     // rewrite asks the AI for a better version of one line (or the summary) of the student's CV, within the plan.
-    rewrite: (id: string, data: { section: 'bullet' | 'summary'; text: string; language: 'fr' | 'en' | 'ar'; job_title?: string; goal?: 'quantify' }) =>
+    rewrite: (id: string, data: { section: 'bullet' | 'summary'; text: string; language: 'fr' | 'en' | 'ar'; job_title?: string; goal?: RewriteGoal }) =>
         r().post<{ suggestions: string[]; warnings?: string[]; limit: number | null; used: number }>(`/resumes/${id}/rewrite`, data),
     userCV: (userId: string) => r().get<UserCV>(`/admin/users/${userId}/cv`),
     // chooseEditable keeps this CV editable beyond the plan's CV limit; the others become read-only.

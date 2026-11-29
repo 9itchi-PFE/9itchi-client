@@ -52,7 +52,12 @@ test('the CV rewrite proposes a line to use', async ({ page }) => {
     await expect(page.getByText('Développé en React le portail des marchands.')).toBeVisible()
     await expect(page.getByText('Vérifie les chiffres : la proposition contient un chiffre absent de ton texte')).toBeVisible()
     await expect(page.getByText('Proposition beaucoup plus longue que ton texte, raccourcis si besoin')).toBeVisible()
-    expect(seen.find((r) => r.path.endsWith('/rewrite'))?.body).toEqual({ section: 'bullet', text: 'j’ai fait le portail en React', language: 'fr' })
+    expect(seen.find((r) => r.path.endsWith('/rewrite'))?.body).toEqual({
+        section: 'bullet',
+        text: 'j’ai fait le portail en React',
+        language: 'fr',
+        goal: 'verb',
+    })
 })
 
 test('the CV check lists every line of a rule and fixes one without leaving the check', async ({ page }) => {
@@ -94,6 +99,7 @@ test('the CV check lists every line of a rule and fixes one without leaving the 
     await page.getByRole('button', { name: 'Utiliser ceci' }).click()
     await expect(page.getByText('Corrigé dans ton CV')).toBeVisible()
     await expect(page).toHaveURL(new RegExp(`/resumes/${RESUME_ID}/check$`))
+    expect((seen.find((r) => r.path.endsWith('/rewrite'))?.body as { goal?: string }).goal).toBe('shorten')
     const put = seen.find((r) => r.method === 'PUT' && r.path.endsWith(`/resumes/${RESUME_ID}`))?.body as { content: typeof lines.content }
     expect(put.content.experience[0].description).toEqual(['Développé le portail des marchands.', second])
 })
