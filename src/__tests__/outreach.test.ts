@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+    addGoalIdea,
     addKeyword,
     bookmarklet,
     buildSearch,
     companyInitial,
+    contactsMax,
     countryName,
     domainOf,
     faviconUrl,
@@ -86,6 +88,24 @@ describe('radar search', () => {
         expect(buildSearch({ ...form, contacts: NaN })!.contacts).toBe(5)
         const many = Array.from({ length: 12 }, (_, i) => `k${i}`)
         expect(buildSearch({ ...form, keywords: [...many, 'k1'] })!.keywords).toHaveLength(10)
+    })
+
+    it('asks no more contacts than are left today, and sends the city', () => {
+        expect(buildSearch({ ...form, contacts: 5, remaining: 1 })!.contacts).toBe(1)
+        expect(buildSearch({ ...form, contacts: 5, remaining: 0 })!.contacts).toBe(1)
+        expect(buildSearch({ ...form, contacts: 5, remaining: null })!.contacts).toBe(5)
+        expect(contactsMax(3)).toBe(3)
+        expect(contactsMax(40)).toBe(10)
+        expect(contactsMax(null)).toBe(10)
+        expect(buildSearch({ ...form, city: '  Sidi   Bouzid ' })!.city).toBe('Sidi Bouzid')
+        expect(buildSearch({ ...form, city: '   ' })!.city).toBeUndefined()
+    })
+
+    it('adds a goal idea once, after what was typed', () => {
+        expect(addGoalIdea('', 'PFE en data')).toBe('PFE en data')
+        expect(addGoalIdea('Stage à Sfax', 'PFE en data')).toBe('Stage à Sfax, PFE en data')
+        expect(addGoalIdea('pfe en data à Sfax', 'PFE en data')).toBe('pfe en data à Sfax')
+        expect(addGoalIdea('x'.repeat(299), 'PFE')).toHaveLength(300)
     })
 
     it('adds keywords once, trimmed and cut', () => {

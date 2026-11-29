@@ -11,30 +11,39 @@ import { cn } from '@/lib/cn'
 import type { Resume } from '@/types/resume'
 import type { RecruiterSearchInput } from '@/types/recruiter'
 import {
+    addGoalIdea,
     addKeyword,
     buildSearch,
+    CITY_MAX,
     CONTACTS_DEFAULT,
     CONTACTS_MAX,
+    contactsMax,
     CONTRACTS,
     COUNTRIES,
     countryName,
     GOAL_MAX,
+    KEYWORD_IDEAS,
     KEYWORD_MAX,
     KEYWORDS_MAX,
+    TN_CITIES,
     type Contract,
 } from './outreach'
 
 const label = 'flex min-w-0 flex-col gap-1.5 text-[13.5px] font-medium text-ink-2'
 const chip = 'hit inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border px-3 text-[13px] font-medium'
+const idea =
+    'hit inline-flex h-8 max-w-full cursor-pointer items-center rounded-full border border-dashed border-line-strong bg-white px-3 text-[12.5px] font-normal text-ink-2'
 
 // SearchPanel is the radar's search: the CV (its skills are searched too), what the student wants (goal, contract,
-// keywords), the country and how many people to find. email-api finds the companies and the people.
+// keywords, with ideas in one click), the country and city, and how many people to find (at most the contacts left
+// today: each person found takes one). email-api finds the companies and the people.
 export default function SearchPanel({
     resumes,
     resumeId,
     onResume,
     goal,
     onGoal,
+    remaining = null,
     busy,
     disabled,
     locked = false,
@@ -46,6 +55,8 @@ export default function SearchPanel({
     onResume: (id: string) => void
     goal: string
     onGoal: (goal: string) => void
+    // remaining: contacts left today (null: no daily limit).
+    remaining?: number | null
     busy: boolean
     disabled: boolean
     // locked: the plan does not open the radar; the button opens the subscription offer (onLocked).
@@ -59,7 +70,12 @@ export default function SearchPanel({
     const [keywords, setKeywords] = useState<string[]>([])
     const [typed, setTyped] = useState('')
     const [country, setCountry] = useState<string>('TN')
+    const [city, setCity] = useState('')
     const [contacts, setContacts] = useState(CONTACTS_DEFAULT)
+    const most = contactsMax(remaining)
+    const asked = Math.min(contacts, most)
+    const goalIdeas = (t.raw('goalIdeas') as string[]).filter((g) => !goal.toLowerCase().includes(g.toLowerCase()))
+    const keywordIdeas = KEYWORD_IDEAS.filter((k) => !keywords.some((x) => x.toLowerCase() === k.toLowerCase()))
 
     const take = () => {
         setKeywords((k) => addKeyword(k, typed))
@@ -73,7 +89,7 @@ export default function SearchPanel({
             setKeywords((k) => k.slice(0, -1))
         }
     }
-    const input = buildSearch({ resumeId, goal, contract, keywords: addKeyword(keywords, typed), country, contacts })
+    const input = buildSearch({ resumeId, goal, contract, keywords: addKeyword(keywords, typed), country, city, contacts, remaining })
 
     return (
         <form
@@ -118,6 +134,22 @@ export default function SearchPanel({
                     {goal.length}/{GOAL_MAX}
                 </span>
             </label>
+            {goalIdeas.length ? (
+                <div className="-mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('ideas')}>
+                    {goalIdeas.slice(0, 6).map((g) => (
+                        <button
+                            key={g}
+                            type="button"
+                            dir="auto"
+                            className={idea}
+                            aria-label={t('addIdea', { idea: g })}
+                            onClick={() => onGoal(addGoalIdea(goal, g))}
+                        >
+                            + {g}
+                        </button>
+                    ))}
+                </div>
+            ) : null}
 
             <div className={label}>
                 <span id="radar-contract">{t('contract')}</span>
@@ -170,9 +202,24 @@ export default function SearchPanel({
                     ) : null}
                 </div>
                 <span className="text-[12px] font-normal text-ink-3">{t('keywordsHint', { max: KEYWORDS_MAX })}</span>
+                {keywords.length < KEYWORDS_MAX && keywordIdeas.length ? (
+                    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('ideas')}>
+                        {keywordIdeas.slice(0, 12).map((k) => (
+                            <button
+                                key={k}
+                                type="button"
+                                className={idea}
+                                aria-label={t('addIdea', { idea: k })}
+                                onClick={() => setKeywords((all) => addKeyword(all, k))}
+                            >
+                                + {k}
+                            </button>
+                        ))}
+                    </div>
+                ) : null}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
                 <label className={label}>
                     {t('country')}
                     <Select className={inputClass} value={country} onChange={(e) => setCountry(e.target.value)}>
@@ -184,14 +231,34 @@ export default function SearchPanel({
                     </Select>
                 </label>
                 <label className={label}>
+                    {t('city')}
+                    <input
+                        className={inputClass}
+                        dir="auto"
+                        maxLength={CITY_MAX}
+                        list={country === 'TN' ? 'radar-cities' : undefined}
+                        placeholder={t('cityPlaceholder')}
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                    />
+                    <datalist id="radar-cities">
+                        {TN_CITIES.map((c) => (
+                            <option key={c} value={c} />
+                        ))}
+                    </datalist>
+                </label>
+                <label className={label}>
                     {t('contacts')}
-                    <Select className={inputClass} value={contacts} onChange={(e) => setContacts(Number(e.target.value))}>
-                        {Array.from({ length: CONTACTS_MAX }, (_, i) => i + 1).map((n) => (
+                    <Select className={inputClass} value={asked} onChange={(e) => setContacts(Number(e.target.value))}>
+                        {Array.from({ length: most }, (_, i) => i + 1).map((n) => (
                             <option key={n} value={n}>
                                 {t('contactsCount', { count: n })}
                             </option>
                         ))}
                     </Select>
+                    {remaining != null && remaining > 0 && remaining < CONTACTS_MAX ? (
+                        <span className="text-[12px] font-normal text-ink-3">{t('contactsLeft', { left: remaining })}</span>
+                    ) : null}
                 </label>
             </div>
 

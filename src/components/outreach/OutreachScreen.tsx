@@ -91,6 +91,7 @@ export default function OutreachScreen() {
                 onResume={setResumeId}
                 goal={goal}
                 onGoal={setGoal}
+                remaining={a ? (a.remaining ?? null) : null}
                 busy={search.isPending}
                 disabled={!!blocked}
                 locked={lock.locked}

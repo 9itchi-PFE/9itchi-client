@@ -31,10 +31,10 @@
         "pick": "Choisis un recruteur pour écrire ton e-mail.",
         "toHint": "Aucune adresse trouvée pour cette personne : tape-la si tu la connais.",
         "allowance": {
-            "title": "Recherches du jour",
+            "title": "Contacts du jour",
             "unlimited": "Pas de limite par jour dans ton offre.",
-            "left": "Il reste {left} recherches sur {limit} aujourd’hui",
-            "none": "Plus de recherches aujourd’hui",
+            "left": "Il reste {left} contacts sur {limit} aujourd’hui",
+            "none": "Plus de contacts aujourd’hui",
             "resets": "remise à zéro à minuit"
         },
         "paywall": {
@@ -42,8 +42,8 @@
             "search": {
                 "planTitle": "Le Radar recruteurs fait partie de l’abonnement",
                 "planText": "Abonne-toi pour trouver des recruteurs chaque jour et leur écrire depuis ton Gmail.",
-                "usedTitle": "Les recherches du jour sont utilisées",
-                "usedText": "Ta liste et tes e-mails restent ici. Nouvelles recherches demain, dès minuit."
+                "usedTitle": "Les contacts du jour sont utilisés",
+                "usedText": "Ta liste et tes e-mails restent ici. Nouveaux contacts demain, dès minuit."
             },
             "draft": {
                 "planTitle": "Les e-mails écrits par l’IA font partie de l’abonnement",
@@ -87,9 +87,26 @@
             "keywords": "Mots-clés (facultatif)",
             "keywordsPlaceholder": "React, finance, cybersécurité… puis Entrée",
             "keywordsHint": "Jusqu’à {max} mots-clés. Les compétences de ton CV sont ajoutées.",
+            "ideas": "Idées",
+            "addIdea": "Ajouter « {idea} »",
+            "goalIdeas": [
+                "PFE de 6 mois en développement web",
+                "PFE en data science et IA",
+                "PFE en cybersécurité",
+                "Stage d’été en développement logiciel",
+                "Alternance en marketing digital",
+                "PFE en systèmes embarqués et IoT",
+                "Stage en DevOps et cloud",
+                "PFE en développement mobile",
+                "Stage en finance et audit",
+                "PFE en business intelligence"
+            ],
             "country": "Pays",
+            "city": "Ville (facultatif)",
+            "cityPlaceholder": "Sfax, Sousse, Ariana…",
             "contacts": "Nombre de contacts",
             "contactsCount": "{count, plural, one {# contact} other {# contacts}}",
+            "contactsLeft": "{left, plural, one {Il ne reste que # contact aujourd’hui} other {Il ne reste que # contacts aujourd’hui}}",
             "searching": "Recherche en cours…",
             "find": "Lancer la recherche",
             "needResume": "Importe ou choisis un CV pour lancer la recherche.",
