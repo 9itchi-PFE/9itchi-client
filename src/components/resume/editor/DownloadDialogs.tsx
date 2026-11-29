@@ -138,31 +138,37 @@ export default function DownloadDialogs({
                             ['pdf', t('pdfName'), t('pdfDesc'), '#FEE4E2', '#B42318'],
                             ['docx', t('docxName'), t('docxDesc'), '#DCE8FF', '#1849A9'],
                         ] as const
-                    ).map(([f, name, desc, bg, fg]) => (
-                        <button
-                            key={f}
-                            type="button"
-                            role="radio"
-                            aria-checked={format === f}
-                            onClick={() => setFormat(f)}
-                            className={cn(
-                                'flex cursor-pointer items-center gap-3.5 rounded-[14px] bg-white px-3.5 py-3 text-start',
-                                format === f ? 'border-[1.5px] border-ink' : 'border border-line-strong',
-                            )}
-                        >
-                            <span
-                                className="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-[10px] text-[11.5px] font-extrabold"
-                                style={{ background: bg, color: fg }}
+                    )
+                        // the Word file is a right of the plan or of the student's grant (cv_word)
+                        .filter(([f]) => f === 'pdf' || downloads?.word !== false)
+                        .map(([f, name, desc, bg, fg]) => (
+                            <button
+                                key={f}
+                                type="button"
+                                role="radio"
+                                aria-checked={format === f}
+                                onClick={() => setFormat(f)}
+                                className={cn(
+                                    'flex cursor-pointer items-center gap-3.5 rounded-[14px] bg-white px-3.5 py-3 text-start',
+                                    format === f ? 'border-[1.5px] border-ink' : 'border border-line-strong',
+                                )}
                             >
-                                {f.toUpperCase()}
-                            </span>
-                            <span className="flex flex-col gap-0.5">
-                                <strong className="text-[15px]">{name}</strong>
-                                <span className="text-[13px] text-ink-3">{desc}</span>
-                            </span>
-                        </button>
-                    ))}
+                                <span
+                                    className="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-[10px] text-[11.5px] font-extrabold"
+                                    style={{ background: bg, color: fg }}
+                                >
+                                    {f.toUpperCase()}
+                                </span>
+                                <span className="flex flex-col gap-0.5">
+                                    <strong className="text-[15px]">{name}</strong>
+                                    <span className="text-[13px] text-ink-3">{desc}</span>
+                                </span>
+                            </button>
+                        ))}
                 </div>
+                {format === 'pdf' && downloads?.stamped ? (
+                    <span className="rounded-[10px] bg-fill-3 px-3 py-2.5 text-[13.5px] leading-normal text-ink-2">{t('stampNote')}</span>
+                ) : null}
                 {format === 'docx' ? (
                     <span className="rounded-[10px] bg-[#FFF6ED] px-3 py-2.5 text-[13.5px] leading-normal text-[#9A3412]">{t('docxWarn')}</span>
                 ) : null}

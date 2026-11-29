@@ -478,7 +478,8 @@ function Editor({ resume: initial }: { resume: Resume }) {
                     className="flex min-w-0 flex-[3_1_560px] flex-col items-center gap-2.5 rounded-[18px] bg-fill-3 p-3 sm:p-5 lg:sticky lg:top-4"
                 >
                     <div className="flex w-full items-center justify-between text-[13px] text-ink-3">
-                        <span>{t('previewLabel', { pages })}</span>
+                        {/* the page count of the PDF as it downloads (the check renders it); the browser preview only estimates it */}
+                        <span>{t('previewLabel', { pages: check.data?.pages || pages })}</span>
                         <span className="inline-flex items-center gap-1.5">
                             <span className="h-2.5 w-2.5 rounded-sm border-[1.5px] border-violet" />
                             {t('previewCurrent')}

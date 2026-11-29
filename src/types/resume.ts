@@ -192,11 +192,14 @@ export type Finding = { where?: string; was?: string; now?: string }
 export type RuleResult = { id: string; group: RuleGroup; status: RuleStatus; where?: string; was?: string; now?: string; findings?: Finding[]; need?: number }
 // The CV check rule a rewrite must fix (resume-api / ai-api `goal`).
 export type RewriteGoal = 'quantify' | 'shorten' | 'numbers' | 'verb' | 'person'
-// locked_groups are the groups the plan does not show; passed, total and to_fix still count the whole CV.
-export type ATSCheck = { passed: number; total: number; to_fix: number; rules: RuleResult[]; locked_groups?: RuleGroup[] }
+// locked_groups are the groups the plan does not show; passed, total and to_fix still count the whole CV. pages: the
+// pages of the CV as it downloads (resume-api renders the PDF), 0 when unknown.
+export type ATSCheck = { passed: number; total: number; to_fix: number; rules: RuleResult[]; locked_groups?: RuleGroup[]; pages?: number }
 
 // Downloads: how many downloads in the current period and what the plan allows (null: no limit, 0: none).
-export type Downloads = { used: number; limit?: number | null }
+// stamped: downloads carry the 9itchi stamp; word: the Word file is open. Both are rights the admin sets per plan or
+// per student (cv_unbranded, cv_word).
+export type Downloads = { used: number; limit?: number | null; stamped?: boolean; word?: boolean }
 
 export const emptyContent = (): ResumeContent => ({
     contact: { name: '', headline: '', email: '', phone: '', location: '', links: [] },
