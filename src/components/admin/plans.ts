@@ -135,9 +135,10 @@ export function renamedInput(plan: Plan, typed: { name: string; duration: string
 // switchedOn switches a plan back on: the whole plan is sent again with active true.
 export const switchedOn = (plan: Plan): PlanInput => ({ ...quotasInput(plan, plan.quotas ?? {}), active: true })
 
-// ALLOWED are rights a plan grants or not, as a box (cv_edit = 0: the CV stays read-only; app_<section> = 0: the
-// student cannot open that section of the app, see lib/sections.ts).
-export const ALLOWED = ['cv_edit', 'app_resumes', 'app_books', 'app_applications', 'app_outreach', 'app_alerts'] as const
+// ALLOWED are rights a plan grants or not, as a box (cv_edit = 0: the CV stays read-only; cv_unbranded = 0: downloads
+// carry the 9itchi stamp; cv_word = 0: no Word file; app_<section> = 0: the student cannot open that section of the
+// app, see lib/sections.ts).
+export const ALLOWED = ['cv_edit', 'cv_unbranded', 'cv_word', 'app_resumes', 'app_books', 'app_applications', 'app_outreach', 'app_alerts'] as const
 
 // COUNTS are the limits written as a number: empty sets no limit, 0 allows none.
 export const COUNTS = [
