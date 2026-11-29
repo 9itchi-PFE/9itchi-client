@@ -2,7 +2,7 @@ import type { NextAuthConfig, User } from 'next-auth'
 import { CredentialsSignin } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import { getServerBaseUrl } from '@/configs/services.config'
-import { refreshTokens } from '@/utils/refreshToken'
+import { isDefinitiveRefreshFailure, refreshTokens } from '@/utils/refreshToken'
 
 // The account-api access token lives 15 minutes; it is renewed a minute before.
 const ACCESS_TTL_MS = 14 * 60 * 1000
@@ -95,7 +95,9 @@ export default {
             try {
                 const t = await refreshTokens(String(token.refreshToken))
                 return { ...token, accessToken: t.access_token, refreshToken: t.refresh_token, accessExpires: Date.now() + ACCESS_TTL_MS, error: undefined }
-            } catch {
+            } catch (err) {
+                // Transient failure: keep the tokens and the session; accessExpires stays past, so the next call retries.
+                if (!isDefinitiveRefreshFailure(err)) return token
                 return { ...token, accessToken: undefined, error: 'RefreshFailed' }
             }
         },
