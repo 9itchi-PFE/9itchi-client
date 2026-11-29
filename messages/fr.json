@@ -710,6 +710,8 @@
         "warnNewNumbers": "Vérifie les chiffres : la proposition contient un chiffre absent de ton texte",
         "warnTooLong": "Proposition beaucoup plus longue que ton texte, raccourcis si besoin",
         "toastApplied": "Corrigé dans ton CV",
+        "toastAppliedMark": "Corrigé dans ton CV : remplace [NOMBRE] par ton chiffre quand tu passeras sur la ligne.",
+        "lineCount": "{count, plural, one {# ligne} other {# lignes}}",
         "groups": {
             "all": "Tous",
             "contact": "Coordonnées",

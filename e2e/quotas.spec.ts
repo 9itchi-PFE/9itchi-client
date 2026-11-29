@@ -55,6 +55,49 @@ test('the CV rewrite proposes a line to use', async ({ page }) => {
     expect(seen.find((r) => r.path.endsWith('/rewrite'))?.body).toEqual({ section: 'bullet', text: 'j’ai fait le portail en React', language: 'fr' })
 })
 
+test('the CV check lists every line of a rule and fixes one without leaving the check', async ({ page }) => {
+    const long = 'Développé ' + 'un portail '.repeat(20)
+    const second = 'Mis en place ' + 'une API '.repeat(25)
+    const lines = { ...RESUME, content: { ...withLine.content, experience: [{ ...withLine.content.experience[0], description: [long, second] }] } }
+    const seen = await mockServices(page, {
+        [`GET /resume/resumes/${RESUME_ID}`]: lines,
+        [`PUT /resume/resumes/${RESUME_ID}`]: lines,
+        [`POST /resume/resumes/${RESUME_ID}/versions`]: { id: 'v1' },
+        [`POST /resume/resumes/${RESUME_ID}/ats-check`]: {
+            passed: 23,
+            total: 24,
+            to_fix: 1,
+            rules: [
+                {
+                    id: 'short_bullets',
+                    group: 'experience',
+                    status: 'fix',
+                    where: 'experience[0].description[0]',
+                    was: long.trim(),
+                    findings: [
+                        { where: 'experience[0].description[0]', was: long.trim() },
+                        { where: 'experience[0].description[1]', was: second.trim() },
+                    ],
+                },
+            ],
+        },
+        // The first proposal is still longer than two lines: it is never offered.
+        [`POST /resume/resumes/${RESUME_ID}/rewrite`]: { suggestions: ['Développé ' + 'a'.repeat(200), 'Développé le portail des marchands.'], warnings: [] },
+    })
+    await signIn(page, STUDENT)
+    await page.goto(`/resumes/${RESUME_ID}/check`)
+    await expect(page.getByText('2 lignes')).toBeVisible()
+    await expect(page.getByText(long.trim())).toBeVisible()
+    await expect(page.getByText(second.trim())).toBeVisible()
+    await page.getByRole('button', { name: 'Proposer une version avec l’IA' }).first().click()
+    await expect(page.getByText('Développé le portail des marchands.')).toBeVisible()
+    await page.getByRole('button', { name: 'Utiliser ceci' }).click()
+    await expect(page.getByText('Corrigé dans ton CV')).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/resumes/${RESUME_ID}/check$`))
+    const put = seen.find((r) => r.method === 'PUT' && r.path.endsWith(`/resumes/${RESUME_ID}`))?.body as { content: typeof lines.content }
+    expect(put.content.experience[0].description).toEqual(['Développé le portail des marchands.', second])
+})
+
 test('without an AI letter left, the apply screen offers to write it and points to the plans', async ({ page }) => {
     const offer = JOBS[0]
     await mockServices(page, {

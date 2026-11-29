@@ -710,6 +710,8 @@
         "warnNewNumbers": "تحقق من الأرقام: الاقتراح يحتوي على رقم غير موجود في نصك",
         "warnTooLong": "الاقتراح أطول بكثير من نصك، اختصره عند الحاجة",
         "toastApplied": "صُحّحت في سيرتك",
+        "toastAppliedMark": "صُحّحت في سيرتك: ضع رقمك مكان [NOMBRE] عند مراجعة السطر.",
+        "lineCount": "{count, plural, one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}",
         "groups": {
             "all": "الكل",
             "contact": "بيانات الاتصال",

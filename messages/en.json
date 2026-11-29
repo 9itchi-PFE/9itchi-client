@@ -710,6 +710,8 @@
         "warnNewNumbers": "Check the numbers: the proposal contains a number that is not in your text",
         "warnTooLong": "Proposal much longer than your text, shorten it if needed",
         "toastApplied": "Fixed in your CV",
+        "toastAppliedMark": "Fixed in your CV: replace [NUMBER] with your figure when you go over the line.",
+        "lineCount": "{count, plural, one {# line} other {# lines}}",
         "groups": {
             "all": "All",
             "contact": "Contact details",
