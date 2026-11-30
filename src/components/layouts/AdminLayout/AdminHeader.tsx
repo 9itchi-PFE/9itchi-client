@@ -114,17 +114,18 @@ export default function AdminHeader() {
     }, [path])
     return (
         <header className="sticky top-0 z-20 bg-[rgba(242,243,245,.9)] backdrop-blur-[10px]">
-            <div className="mx-auto flex max-w-[1376px] flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-8">
-                <Link href="/admin" className="hit me-auto no-underline">
+            <div className="mx-auto flex max-w-[1376px] flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-8 xl:flex-nowrap 2xl:max-w-[1840px]">
+                <Link href="/admin" className="hit me-auto flex-none no-underline">
                     <Logo tag="ADMIN" />
                 </Link>
                 {/* Under 1280px the sections take their own line and scroll sideways; the language and the account stay
-                    beside the logo. */}
+                    beside the logo. From 1280px everything holds on one line: the sections shrink and scroll inside
+                    their bar, and from 1536px the header widens so the twelve sections show whole. */}
                 <div className="contents">
                     <nav
                         ref={bar}
                         aria-label={t('nav')}
-                        className="scroll-hint-x order-last flex basis-full gap-0.5 overflow-x-auto rounded-full border border-line bg-white p-[5px] shadow-nav xl:order-none xl:basis-auto"
+                        className="scroll-hint-x order-last flex basis-full gap-0.5 overflow-x-auto rounded-full border border-line bg-white p-[5px] shadow-nav xl:order-none xl:min-w-0 xl:flex-initial xl:basis-auto"
                     >
                         {nav.map((n) => {
                             const on = isActive(path, n)
@@ -134,7 +135,7 @@ export default function AdminHeader() {
                                     href={n.href}
                                     aria-current={on ? 'page' : undefined}
                                     className={cn(
-                                        'flex h-9 flex-none items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13.5px] no-underline',
+                                        'flex h-9 flex-none items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13.5px] no-underline 2xl:px-2.5',
                                         on ? 'bg-ink font-semibold text-white hover:text-white' : 'font-medium text-ink-2 hover:text-ink',
                                     )}
                                 >
@@ -147,8 +148,10 @@ export default function AdminHeader() {
                             )
                         })}
                     </nav>
-                    <LanguageSelect />
-                    <AdminAccount />
+                    <div className="flex flex-none items-center gap-x-4">
+                        <LanguageSelect />
+                        <AdminAccount />
+                    </div>
                 </div>
             </div>
         </header>
