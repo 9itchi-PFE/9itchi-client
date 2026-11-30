@@ -122,6 +122,8 @@ test('a city and a company each have their own indexed page, and an unknown one 
     await page.goto('/offres/entreprise/societe-exemple')
     await expect(page.getByRole('heading', { level: 1, name: 'Stage PFE chez Société Exemple' })).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres\/entreprise\/societe-exemple$/)
+    await expect(page.getByRole('heading', { name: 'Le sujet, tel que Société Exemple l’a écrit' })).toBeVisible()
+    await expect(page.getByText('Candidatures jusqu’au 31 mars 2027')).toBeVisible()
 
     expect((await request.get('/offres/ville/nulle-part')).status()).toBe(404)
 })

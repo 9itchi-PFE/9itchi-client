@@ -2915,6 +2915,34 @@
             "missingTitle": "Your company is not on the list?",
             "missingText": "Find the people to contact and send an open application from your Gmail.",
             "missingCta": "Find the recruiter"
+        },
+        "company": {
+            "crumbs": "Breadcrumb",
+            "companies": "Companies",
+            "bookTag": "PFE book",
+            "topics": "{count, plural, one {# PFE subject} other {# PFE subjects}}",
+            "deadline": "Applications until {date}",
+            "apply": "Apply to a subject",
+            "follow": "Follow {company}",
+            "bookKicker": "{company}’s PFE book",
+            "bookTitle": "{count, plural, one {The subject, as {company} wrote it} other {The # subjects, as {company} wrote them}}",
+            "bookText": "Each subject points to its page in the book: context, work asked and profile wanted. Create your account to read it page by page.",
+            "read": "Create your account to read it",
+            "signIn": "I already have an account",
+            "listTitle": "The subjects",
+            "mapLabel": "{city} on the map of Tunisia",
+            "cityOffers": "{count, plural, one {# offer in {city}} other {# offers in {city}}}",
+            "skills": "Skills asked most",
+            "skillsOf": "{count, plural, one {out of # subject} other {out of # subjects}}",
+            "brief": "In short",
+            "type": "Type",
+            "typePfe": "PFE internship",
+            "place": "Place",
+            "deadlineShort": "Deadline",
+            "source": "Source",
+            "sourceBook": "Official PFE book",
+            "sourceOther": "Careers pages",
+            "others": "Other companies with a PFE book"
         }
     }
 }
