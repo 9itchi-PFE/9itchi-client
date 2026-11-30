@@ -1,4 +1,4 @@
-import type { AutoPublishRun, BookCommon, BookEdit, BookTopic } from '@/types/job'
+import type { AutoPublishRun, BookCommon, BookEdit, BookStatus, BookTopic } from '@/types/job'
 import type { WorkMode } from '@/types/preferences'
 import { number } from './collect'
 
@@ -113,3 +113,18 @@ export function importFailure(status: number | undefined): QueueError {
 // sendable is what an import run sends: the files still waiting, and those that failed on the way (not those refused
 // before sending, which would fail again).
 export const sendable = <F>(q: QueueItem<F>) => q.state === 'waiting' || (q.state === 'failed' && (q.error === 'other' || q.error === undefined))
+
+// BookFilter is the status the admin's books list shows: every book, or one state.
+export type BookFilter = 'all' | BookStatus
+
+const filterOrder: BookStatus[] = ['published', 'draft', 'failed', 'importing', 'archived']
+
+// bookFilters is the filter above the list, from the count of books in each state: « Tous » first, then each state
+// that has books, in a fixed order; the state picked stays offered while it has none, so the bar never loses its choice.
+export function bookFilters(counts: Partial<Record<BookStatus, number>>, picked: BookFilter): { value: BookFilter; count: number }[] {
+    const count = (s: BookStatus) => counts[s] ?? 0
+    return [
+        { value: 'all' as BookFilter, count: filterOrder.reduce((n, s) => n + count(s), 0) },
+        ...filterOrder.filter((s) => count(s) > 0 || s === picked).map((s) => ({ value: s as BookFilter, count: count(s) })),
+    ]
+}

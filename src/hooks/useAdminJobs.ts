@@ -9,6 +9,9 @@ export const adminKeys = {
     job: (id: string) => ['admin', 'job', id] as const,
     books: ['admin', 'books'] as const,
     book: (id: string) => ['admin', 'books', id] as const,
+    // bookPages are the pages of the books list, by status (BooksScreen).
+    bookPages: ['admin', 'book-pages'] as const,
+    bookPage: (status: string, page: number) => ['admin', 'book-pages', status, page] as const,
     autoPublish: ['admin', 'autoPublish'] as const,
 }
 

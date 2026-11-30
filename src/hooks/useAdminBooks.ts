@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { autoPublishPoll, runFinished } from '@/components/admin/books'
 import JobService from '@/services/JobService'
-import type { AdminBook, BookEdit } from '@/types/job'
+import type { AdminBook, BookEdit, BookStatus } from '@/types/job'
 import { adminKeys } from './useAdminJobs'
 
 // useAdminBooks lists every book; while one is being read, it asks again every 3 seconds.
@@ -13,6 +13,20 @@ export function useAdminBooks() {
         refetchInterval: (q) => (q.state.data?.some((b) => b.status === 'importing') ? 3000 : false),
     })
 }
+
+// useAdminBookPage is one page of the books list in a status ('' = all), with the count of each status; while a book
+// is being read, it asks again every 3 seconds.
+export function useAdminBookPage(status: BookStatus | '', page: number) {
+    return useQuery({
+        queryKey: adminKeys.bookPage(status, page),
+        queryFn: async () => (await JobService.listAdminBookPage({ page, page_size: BOOKS_PAGE, ...(status ? { status } : {}) })).data,
+        placeholderData: keepPreviousData,
+        refetchInterval: (q) => ((q.state.data?.counts?.importing ?? 0) > 0 ? 3000 : false),
+    })
+}
+
+// BOOKS_PAGE is how many books a page of the admin list shows.
+export const BOOKS_PAGE = 20
 
 // useAdminBook is one book with its topics; it asks again every 3 seconds until its PDF is read.
 export function useAdminBook(id: string) {
@@ -28,6 +42,7 @@ export function useAdminBook(id: string) {
 function settle(qc: QueryClient, b: AdminBook) {
     qc.setQueryData(adminKeys.book(b.id), b)
     qc.invalidateQueries({ queryKey: adminKeys.books, exact: true })
+    qc.invalidateQueries({ queryKey: adminKeys.bookPages })
     qc.invalidateQueries({ queryKey: adminKeys.reviewAll })
     qc.invalidateQueries({ queryKey: adminKeys.sources })
     qc.invalidateQueries({ queryKey: ['jobs'] })
@@ -82,6 +97,7 @@ export function useDeleteBook() {
         onSuccess: (_r, id) => {
             qc.removeQueries({ queryKey: adminKeys.book(id) })
             qc.invalidateQueries({ queryKey: adminKeys.books, exact: true })
+            qc.invalidateQueries({ queryKey: adminKeys.bookPages })
             qc.invalidateQueries({ queryKey: adminKeys.reviewAll })
         },
     })
@@ -101,6 +117,7 @@ export function useAutoPublish() {
     useEffect(() => {
         if (runFinished(was.current, run.data?.running)) {
             qc.invalidateQueries({ queryKey: adminKeys.books })
+            qc.invalidateQueries({ queryKey: adminKeys.bookPages })
             qc.invalidateQueries({ queryKey: adminKeys.reviewAll })
             qc.invalidateQueries({ queryKey: ['jobs'] })
             qc.invalidateQueries({ queryKey: ['books'] })

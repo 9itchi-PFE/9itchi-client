@@ -2090,7 +2090,11 @@
         "bookRestoredToast": "Book republié",
         "bookArchivedNote": "Archivé : les étudiants ne le voient plus ({count, plural, =0 {aucun sujet} one {# sujet mis de côté} other {# sujets mis de côté}}).",
         "bookDeleteTitle": "Supprimer le book {company} ?",
-        "bookDeleteShownConfirm": "Le book, son PDF et tous ses sujets sont effacés définitivement. Les étudiants qui les ont enregistrés ou y ont postulé perdent l’offre. Pour seulement le retirer, archive-le."
+        "bookDeleteShownConfirm": "Le book, son PDF et tous ses sujets sont effacés définitivement. Les étudiants qui les ont enregistrés ou y ont postulé perdent l’offre. Pour seulement le retirer, archive-le.",
+        "booksFilter": "Filtrer par état",
+        "booksFilterCount": "{label} · {count}",
+        "noBooksFiltered": "Aucun book dans cet état.",
+        "booksPages": "Pages des books"
     },
     "apply": {
         "back": "Retour à l’offre",
