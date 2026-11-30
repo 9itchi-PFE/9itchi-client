@@ -9,7 +9,8 @@ export default function robots(): MetadataRoute.Robots {
     return {
         rules: {
             userAgent: '*',
-            allow: ['/', '/offres', '/privacy-policy', '/terms-conditions', '/cookies'],
+            // Company logos are read by Google for the offers' structured data, though the rest of /api/ is closed.
+            allow: ['/', '/offres', '/privacy-policy', '/terms-conditions', '/cookies', '/api/proxy/job/public/logos/'],
             disallow: [
                 '/api/',
                 '/auth/',

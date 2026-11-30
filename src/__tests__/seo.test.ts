@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { jobPosting, ldJson, plain } from '@/lib/publicJob'
+import { jobPosting, ldJson, offerCrumbs, plain } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
 import type { PublicJob } from '@/types/job'
 
@@ -66,6 +66,33 @@ describe('jobPosting', () => {
         expect(data.jobLocation).toBeUndefined()
         expect(data.baseSalary).toBeUndefined()
         expect(data.validThrough).toBeUndefined()
+    })
+})
+
+describe('the structured data of an offer', () => {
+    it('gives Google the company logo, the governorate and the skills', () => {
+        const data = jobPosting({ ...job, city: 'Sfax' }, 'u', 'https://9itchi-pfe.com/api/proxy/job/public/logos/atlas?v=1') as Record<string, unknown>
+        expect(data.hiringOrganization).toMatchObject({ logo: 'https://9itchi-pfe.com/api/proxy/job/public/logos/atlas?v=1' })
+        expect(data.jobLocation).toMatchObject({ address: { addressRegion: 'Sfax' } })
+        expect(data.skills).toBe('Go')
+    })
+
+    it('names no region for remote work or abroad', () => {
+        for (const city of ['Télétravail', "À l'étranger", undefined]) {
+            const data = jobPosting({ ...job, city }, 'u') as { jobLocation: { address: Record<string, unknown> } }
+            expect(data.jobLocation.address.addressRegion).toBeUndefined()
+        }
+    })
+
+    it('leads to the offer through its city page', () => {
+        const crumbs = offerCrumbs({ ...job, city: 'Ben Arous' }, 'https://9itchi-pfe.com', { home: 'Accueil', offers: 'Offres' })
+        expect(crumbs.itemListElement.map((c) => c.item)).toEqual([
+            'https://9itchi-pfe.com/',
+            'https://9itchi-pfe.com/offres',
+            'https://9itchi-pfe.com/offres/ville/ben-arous',
+            `https://9itchi-pfe.com/offres/${job.id}`,
+        ])
+        expect(offerCrumbs(job, 'b', { home: 'A', offers: 'O' }).itemListElement).toHaveLength(3)
     })
 })
 

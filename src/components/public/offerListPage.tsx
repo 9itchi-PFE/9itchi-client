@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { auth } from '@/auth'
-import { getPublicOffers, ldJson } from '@/lib/publicJob'
+import { breadcrumbs, getPublicOffers, ldJson } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
 import type { PublicFilters, PublicOffers } from '@/types/job'
 import { basePath, filtered, filtersOf, type ListKind, pageOf, pagePath, query, type SearchParams } from './listPaths'
@@ -86,11 +86,7 @@ export function listPage(
             ...(list.kind === 'all' ? [] : [{ name: list.facet.name, url: `${base}${basePath(list)}` }]),
         ]
         const structured = [
-            {
-                '@context': 'https://schema.org',
-                '@type': 'BreadcrumbList',
-                itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
-            },
+            breadcrumbs(crumbs),
             ...(data && data.items.length
                 ? [
                       {

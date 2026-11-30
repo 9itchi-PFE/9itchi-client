@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import PublicOffer from '@/components/public/PublicOffer'
-import { getPublicJob, jobPosting, ldJson, plain } from '@/lib/publicJob'
+import { getTranslations } from 'next-intl/server'
+import { getPublicJob, getPublicLogo, jobPosting, ldJson, offerCrumbs, plain } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
 
 // What search engines and shared previews show of the offer; a closed or unknown offer is not indexed.
@@ -29,11 +30,18 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     const session = await auth()
     if (session && !session.error && session.user?.role !== 'admin') redirect(`/jobs/${encodeURIComponent(id)}`)
     const job = await getPublicJob(id)
+    const base = siteUrl()
+    const t = await getTranslations('public.list')
+    // Google for Jobs reads the JobPosting of an open offer (with its company's logo); the way to it helps every offer.
+    const structured = job
+        ? [
+              offerCrumbs(job, base, { home: t('home'), offers: t('offers') }),
+              ...(job.closed ? [] : [jobPosting(job, `${base}/offres/${id}`, await getPublicLogo(job.company, base))]),
+          ]
+        : []
     return (
         <>
-            {job && !job.closed ? (
-                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jobPosting(job, `${siteUrl()}/offres/${id}`)) }} />
-            ) : null}
+            {structured.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(structured) }} /> : null}
             <PublicOffer id={id} />
         </>
     )

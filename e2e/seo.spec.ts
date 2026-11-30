@@ -52,7 +52,9 @@ test('a shared offer has its own title, description, canonical link and JobPosti
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/offres/${OFFER}$`))
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
 
-    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}')
+    const all = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]') as { '@type': string }[]
+    expect(all.map((d) => d['@type'])).toEqual(['BreadcrumbList', 'JobPosting'])
+    const data = all[1]
     expect(data).toMatchObject({
         '@type': 'JobPosting',
         title: 'Plateforme de réservation',
