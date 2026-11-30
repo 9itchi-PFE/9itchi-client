@@ -156,3 +156,17 @@ test('a shared offer leads to the other offers of its company and its city', asy
     await expect(page.getByRole('link', { name: 'Tous les sujets chez Société Exemple' })).toHaveAttribute('href', '/offres/entreprise/societe-exemple')
     await expect(page.getByRole('link', { name: 'Plus d’offres à Sousse' })).toHaveAttribute('href', '/offres/ville/sousse')
 })
+
+test('the cities page maps the offers and links every city', async ({ page, request }) => {
+    const html = await (await request.get('/offres/villes')).text()
+    expect(html).toContain('href="/offres/ville/sousse"')
+    expect(html).toContain('href="/offres/ville/teletravail"')
+
+    await mockServices(page)
+    await page.goto('/offres/villes')
+    await expect(page).toHaveTitle(/^Stages PFE par ville/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres\/villes$/)
+    await expect(page.getByRole('img', { name: 'Carte de la Tunisie : nombre d’offres PFE par gouvernorat' })).toBeVisible()
+    await page.getByPlaceholder('Chercher un gouvernorat').fill('sfa')
+    await expect(page.getByText('Aucun gouvernorat de ce nom n’a d’offre ouverte.')).toBeVisible()
+})
