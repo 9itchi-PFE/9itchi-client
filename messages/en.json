@@ -2706,6 +2706,7 @@
             "length": "Length",
             "start": "Start",
             "mode": "Mode",
+            "place": "Place",
             "unknown": "Not stated",
             "unpaid": "Unpaid",
             "perMonth": "{amount} DT / month",

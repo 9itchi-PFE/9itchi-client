@@ -2706,6 +2706,7 @@
             "length": "Durée",
             "start": "Début",
             "mode": "Mode",
+            "place": "Lieu",
             "unknown": "Non précisé",
             "unpaid": "Non rémunéré",
             "perMonth": "{amount} DT / mois",

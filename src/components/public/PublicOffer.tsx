@@ -68,7 +68,8 @@ export default function PublicOffer({ id }: { id: string }) {
         [t('pay'), o.stipend_tnd == null ? t('unknown') : o.stipend_tnd > 0 ? t('perMonth', { amount: format.number(o.stipend_tnd) }) : t('unpaid')],
         [t('length'), o.duration_months ? t('months', { count: o.duration_months }) : t('unknown')],
         [t('start'), start ? format.dateTime(start, { month: 'long', year: 'numeric' }) : t('unknown')],
-        [t('mode'), [o.work_mode ? tm(o.work_mode) : null, o.location].filter(Boolean).join(' · ') || t('unknown')],
+        // Without a work mode the box names the place, under « Lieu », never a city under « Mode ».
+        o.work_mode ? [t('mode'), [tm(o.work_mode), o.location].filter(Boolean).join(' · ')] : [t('place'), o.location || t('unknown')],
     ]
     const copy = async () => {
         try {
@@ -157,7 +158,9 @@ export default function PublicOffer({ id }: { id: string }) {
             <aside className="flex w-full flex-none flex-col gap-4 rounded-[20px] border-[1.5px] border-ink bg-white p-6 shadow-card lg:sticky lg:top-[92px] lg:w-[380px]">
                 {o.closed ? null : <span className="self-start rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold">{t('ctaTag')}</span>}
                 <h2 className="m-0 text-[22px] font-extrabold leading-tight">{o.closed ? t('ctaClosedTitle') : t('ctaTitle')}</h2>
-                <p className="m-0 text-[15px] leading-relaxed text-ink-2">{o.closed ? t('ctaClosedText') : count > 0 ? t('ctaText', { count }) : t('ctaTextNoFree')}</p>
+                <p className="m-0 text-[15px] leading-relaxed text-ink-2">
+                    {o.closed ? t('ctaClosedText') : count > 0 ? t('ctaText', { count }) : t('ctaTextNoFree')}
+                </p>
                 <ButtonLink href="/auth/signup" size="lg">
                     {t('signUp')}
                 </ButtonLink>
