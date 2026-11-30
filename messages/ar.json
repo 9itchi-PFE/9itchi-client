@@ -2868,6 +2868,26 @@
             "abroadText": "{count, plural, one {عرض واحد خارج تونس} other {# عروض خارج تونس}}",
             "alertTitle": "تلقَّ العروض الجديدة في مدينتك",
             "alertText": "أنشئ حسابك واختر مدنك: يراسلك 9itchi فور وصول عرض."
+        },
+        "city": {
+            "crumbs": "مسار التنقل",
+            "cities": "المدن",
+            "statOffers": "عرض مفتوح",
+            "rank": "{rank}",
+            "statRank": "ترتيب المدينة في تونس حسب العروض",
+            "statShare": "من عروض البلاد",
+            "alert": "تلقَّ العروض الجديدة في {city}",
+            "change": "تغيير المدينة",
+            "mapLabel": "{city} على خريطة تونس",
+            "hiring": "من يوظّف في {city}",
+            "skills": "المهارات المطلوبة هنا",
+            "scoreTitle": "نتيجتك لكل عرض",
+            "scoreText": "{count, plural, one {حمّل سيرتك الذاتية: يخبرك 9itchi إن كان عرض {city} يناسبك.} other {حمّل سيرتك الذاتية: يرتّب 9itchi عروض {city} البالغ عددها # حسب مهاراتك.}}",
+            "nearby": "مدن قريبة",
+            "offers": "{count, plural, one {عرض واحد} other {# عروض}}",
+            "aboutTitle": "إيجاد تربص PFE في {city}",
+            "aboutText": "في {city} {count, plural, one {عرض تربص PFE واحد مفتوح} other {# عروض تربص PFE مفتوحة}}، وهي في المرتبة {rank} بين مدن تونس. يعرض كل عرض نمط العمل والمدة وتاريخ البداية حين تذكرها الشركة.",
+            "aboutCompanies": "أكثر الشركات نشراً فيها: {companies}."
         }
     }
 }
