@@ -32,7 +32,7 @@ export default function PublicOffer({ id }: { id: string }) {
 
     const shell = (body: React.ReactNode) => (
         <div className="flex min-h-screen min-h-dvh flex-col bg-page">
-            <PublicHeader signInTo={inside} />
+            <PublicHeader signInTo={inside} active="offers" />
             {body}
             <PublicFooter />
         </div>

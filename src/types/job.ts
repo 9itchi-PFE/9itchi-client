@@ -266,19 +266,23 @@ export type PublicJob = {
     topic: string | null
     book_company: string
     book_title: string
+    // The book and its page the topic was read from (null when none; absent from an older job-api).
+    book_id?: string | null
+    pdf_page?: number | null
     closed: boolean
     // When it was first published (job-api fills it for search engines; absent from an older job-api).
     posted_at?: string
 }
 
-// PublicFacet is a city or a company with how many open offers it has (job-api GET /public/offers).
-export type PublicFacet = { slug: string; name: string; count: number }
+// PublicFacet is a city, a company, a country or a skill with how many open offers it has (job-api GET /public/offers);
+// books is how many of a company's offers are PFE book topics.
+export type PublicFacet = { slug: string; name: string; count: number; books?: number }
 
 // PublicOfferItem is an offer in a public list page: no recruiter address, no source link.
 export type PublicOfferItem = Pick<
     JobSummary,
     'id' | 'title' | 'company' | 'location' | 'snippet' | 'posted_at' | 'stipend_tnd' | 'duration_months' | 'work_mode' | 'closes_on' | 'skills' | 'easy_apply'
-> & { city?: string }
+> & { city?: string; country?: string; from_book?: boolean }
 
 // PublicOffers is a page of GET /public/offers, for the pages search engines index (all, a city, a company).
 export type PublicOffers = {
@@ -290,4 +294,21 @@ export type PublicOffers = {
     company?: PublicFacet
     cities: PublicFacet[]
     companies: PublicFacet[]
+    // What the new public pages show; absent from an older job-api.
+    countries?: PublicFacet[]
+    all_total?: number
+    books?: number
+    top_companies?: PublicFacet[]
+    skills?: PublicFacet[]
+    book?: { id: string; topics: number; closes_on: string | null }
+}
+
+// PublicFilters are the search and filters of the public list (job-api GET /public/offers).
+export type PublicFilters = {
+    q?: string
+    paid?: boolean
+    remote?: boolean
+    book?: boolean
+    months?: '1-3' | '4-6' | '7+'
+    sort?: 'recent' | 'closing'
 }
