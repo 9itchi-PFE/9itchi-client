@@ -2796,7 +2796,31 @@
             "signUp": "Create my account",
             "signIn": "Already have an account? Sign in",
             "moreAt": "More offers in {city}",
-            "moreFrom": "All topics at {company}"
+            "moreFrom": "All topics at {company}",
+            "searchLabel": "Subject, skill or company",
+            "searchPlaceholder": "e.g. predictive maintenance, SolidWorks, SOPAL",
+            "cityLabel": "City",
+            "anyCity": "All of Tunisia",
+            "searchButton": "Search",
+            "filterLabel": "Filter:",
+            "all": "All",
+            "allCount": "All · {count}",
+            "paid": "Paid",
+            "remoteFilter": "Remote possible",
+            "months46": "4 to 6 months",
+            "fromBook": "From a PFE book",
+            "sortLabel": "Sort:",
+            "sortRecent": "Newest",
+            "sortClosing": "Closing soon",
+            "bookTag": "PFE book",
+            "results": "{count, plural, =0 {No offer matches.} one {# offer matches your search.} other {# offers match your search.}}",
+            "noMatchTitle": "No offer matches",
+            "noMatchText": "Try other words or remove a filter.",
+            "clear": "Clear the search and filters",
+            "topCities": "Most wanted cities",
+            "topCompanies": "Companies hiring",
+            "allCities": "All cities",
+            "allCompanies": "All companies"
         }
     }
 }

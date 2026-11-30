@@ -2796,7 +2796,31 @@
             "signUp": "إنشاء حسابي",
             "signIn": "لديك حساب؟ تسجيل الدخول",
             "moreAt": "عروض أخرى في {city}",
-            "moreFrom": "كل المواضيع لدى {company}"
+            "moreFrom": "كل المواضيع لدى {company}",
+            "searchLabel": "الموضوع أو المهارة أو الشركة",
+            "searchPlaceholder": "مثلاً: الصيانة التنبؤية، SolidWorks، SOPAL",
+            "cityLabel": "المدينة",
+            "anyCity": "كل تونس",
+            "searchButton": "بحث",
+            "filterLabel": "تصفية:",
+            "all": "الكل",
+            "allCount": "الكل · {count}",
+            "paid": "مدفوعة الأجر",
+            "remoteFilter": "العمل عن بعد ممكن",
+            "months46": "من 4 إلى 6 أشهر",
+            "fromBook": "من PFE book",
+            "sortLabel": "ترتيب:",
+            "sortRecent": "الأحدث",
+            "sortClosing": "قريبة الإغلاق",
+            "bookTag": "PFE book",
+            "results": "{count, plural, =0 {لا يوجد عرض مطابق.} one {عرض واحد يطابق بحثك.} other {# عروض تطابق بحثك.}}",
+            "noMatchTitle": "لا يوجد عرض مطابق",
+            "noMatchText": "جرّب كلمات أخرى أو أزل أحد المرشحات.",
+            "clear": "مسح البحث والمرشحات",
+            "topCities": "المدن الأكثر طلباً",
+            "topCompanies": "شركات توظّف",
+            "allCities": "كل المدن",
+            "allCompanies": "كل الشركات"
         }
     }
 }

@@ -91,7 +91,7 @@ test('the list of every open offer is drawn on the server, page by page, with li
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Offres de stage PFE en Tunisie' })).toBeVisible()
     await expect(page.getByText('21 offres de stage PFE ouvertes', { exact: false })).toBeVisible()
-    await expect(page.getByText('Page 1 sur 2')).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Page 1 sur 2' })).toBeVisible()
     const list = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]')
     expect(list[1]).toMatchObject({ '@type': 'ItemList', numberOfItems: 21 })
 
@@ -100,6 +100,13 @@ test('the list of every open offer is drawn on the server, page by page, with li
     await expect(page).toHaveTitle(/page 2/)
     await expect(page.getByRole('link', { name: 'Sujet fictif 20' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Page précédente' })).toBeVisible()
+
+    // A filter narrows the list: the page is not indexed and points to the whole list.
+    await page.getByRole('link', { name: 'Rémunérés' }).click()
+    await expect(page).toHaveURL(/\/offres\?paid=1$/)
+    await expect(page.getByRole('link', { name: 'Rémunérés' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres$/)
 })
 
 test('a city and a company each have their own indexed page, and an unknown one is a 404', async ({ page, request }) => {
@@ -108,7 +115,10 @@ test('a city and a company each have their own indexed page, and an unknown one 
     await expect(page).toHaveTitle(/^Stage PFE à Sousse/)
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^1 offre de stage PFE ouverte à Sousse/)
     await expect(page.getByRole('link', { name: 'Plateforme de réservation' })).toHaveAttribute('href', `/offres/${OFFER}`)
-    await expect(page.getByRole('navigation', { name: 'Par ville' }).getByRole('link', { name: /Sousse/ })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('navigation', { name: 'Villes les plus demandées' }).getByRole('link', { name: /Sousse/ })).toHaveAttribute(
+        'aria-current',
+        'page',
+    )
 
     await page.goto('/offres/entreprise/societe-exemple')
     await expect(page.getByRole('heading', { level: 1, name: 'Stage PFE chez Société Exemple' })).toBeVisible()
