@@ -2090,7 +2090,11 @@
         "bookRestoredToast": "Book published again",
         "bookArchivedNote": "Archived: students no longer see it ({count, plural, =0 {no topic} one {# topic set aside} other {# topics set aside}}).",
         "bookDeleteTitle": "Delete the {company} book?",
-        "bookDeleteShownConfirm": "The book, its PDF and all its topics are erased for good. Students who saved them or applied lose the offer. To only take it down, archive it."
+        "bookDeleteShownConfirm": "The book, its PDF and all its topics are erased for good. Students who saved them or applied lose the offer. To only take it down, archive it.",
+        "booksFilter": "Filter by state",
+        "booksFilterCount": "{label} · {count}",
+        "noBooksFiltered": "No book in this state.",
+        "booksPages": "Book pages"
     },
     "apply": {
         "back": "Back to the offer",

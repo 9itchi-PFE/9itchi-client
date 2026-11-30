@@ -115,6 +115,9 @@ export type BookCommon = {
     work_mode: WorkMode | ''
 }
 
+// AdminBookPage is a page of GET /admin/books: the books of one status (or all), and how many books each status has.
+export type AdminBookPage = { items: AdminBook[]; total: number; page: number; page_size: number; counts: Partial<Record<BookStatus, number>> }
+
 export type AdminBook = Book & {
     status: BookStatus
     import_error: BookImportError

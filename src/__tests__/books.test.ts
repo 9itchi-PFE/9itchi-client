@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookInput, canPublish, defaultPicked, fileSize, MAX_PDF, pdfProblem, tally, topicState } from '@/components/admin/books'
+import { bookFilters, bookInput, canPublish, defaultPicked, fileSize, MAX_PDF, pdfProblem, tally, topicState } from '@/components/admin/books'
 import type { BookTopic } from '@/types/job'
 
 const topic = (id: string, review_status: BookTopic['review_status'], ready: boolean): BookTopic => ({
@@ -80,5 +80,20 @@ describe('« Informations communes »', () => {
             topics: { location: '', starts_on: '2027-02-03', closes_on: '', duration_months: 6, stipend_tnd: null, work_mode: 'hybrid' },
         })
         expect(bookInput(new FormData(), 2026).year).toBe(2026)
+    })
+})
+
+describe('the state filter of the books list', () => {
+    it('counts every book, then each state that has books, in a fixed order', () => {
+        expect(bookFilters({ published: 2, failed: 1, draft: 1, importing: 0 }, 'all')).toEqual([
+            { value: 'all', count: 4 },
+            { value: 'published', count: 2 },
+            { value: 'draft', count: 1 },
+            { value: 'failed', count: 1 },
+        ])
+    })
+    it('keeps the state picked even when it has no book left', () => {
+        expect(bookFilters({ published: 2 }, 'archived').map((f) => f.value)).toEqual(['all', 'published', 'archived'])
+        expect(bookFilters({}, 'all')).toEqual([{ value: 'all', count: 0 }])
     })
 })

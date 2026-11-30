@@ -6,12 +6,14 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
+import { Segmented } from '@/components/ui/Segmented'
 import { useToast } from '@/components/ui/Toast'
-import { useAdminBooks, useAutoPublish, useImportBook, useStartAutoPublish } from '@/hooks/useAdminBooks'
+import { BOOKS_PAGE, useAdminBookPage, useAutoPublish, useImportBook, useStartAutoPublish } from '@/hooks/useAdminBooks'
 import { cn } from '@/lib/cn'
 import type { AdminBook, AutoPublishRun, BookStatus } from '@/types/job'
 import { apiError, WhenText } from './SourcesScreen'
-import { addToQueue, fileSize, importFailure, MAX_BATCH, sendable, type QueueItem } from './books'
+import { pages } from './students'
+import { addToQueue, bookFilters, fileSize, importFailure, MAX_BATCH, sendable, type BookFilter, type QueueItem } from './books'
 import { when } from './collect'
 
 const pill: Record<BookStatus, string> = {
@@ -292,7 +294,14 @@ function AutoPublishCard() {
 // BooksScreen is « PFE books » of the admin: drop the PDF of a book, then open it to check its topics and publish.
 export default function BooksScreen() {
     const t = useTranslations('admin')
-    const { data, isLoading, isError } = useAdminBooks()
+    const [filter, setFilter] = useState<BookFilter>('all')
+    const [page, setPage] = useState(1)
+    const { data: list, isLoading, isError, isPlaceholderData } = useAdminBookPage(filter === 'all' ? '' : filter, page)
+    const filters = bookFilters(list?.counts ?? {}, filter)
+    // The items count too: a job-api without counts (before admin/books-pages) still lists its books.
+    const anyBook = filters[0].count > 0 || (list?.items.length ?? 0) > 0
+    const data = list?.items
+    const last = pages(list?.total ?? 0, BOOKS_PAGE)
     const cols = 'grid grid-cols-[1.6fr_1.2fr_1fr_1fr_110px] items-center gap-3 px-4'
     return (
         <div className="mx-auto flex max-w-[1376px] flex-col gap-6 px-8 pb-16 pt-6 md:px-[60px]">
@@ -306,6 +315,24 @@ export default function BooksScreen() {
                 <h2 id="books-h" className="m-0 text-xl font-extrabold">
                     {t('booksList')}
                 </h2>
+                {anyBook ? (
+                    <div className="scroll-hint-x overflow-x-auto">
+                        <Segmented<BookFilter>
+                            label={t('booksFilter')}
+                            value={filter}
+                            onChange={(v) => {
+                                setFilter(v)
+                                setPage(1)
+                            }}
+                            className="w-max"
+                            itemClassName="px-4 h-10 text-[15px] whitespace-nowrap"
+                            options={filters.map((f) => ({
+                                value: f.value,
+                                label: t('booksFilterCount', { label: f.value === 'all' ? t('studentsAll') : t(pillKey[f.value]), count: f.count }),
+                            }))}
+                        />
+                    </div>
+                ) : null}
                 <div role="table" aria-labelledby="books-h" className="overflow-x-auto">
                     <div role="row" className={cn(cols, 'min-w-[820px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
                         <span role="columnheader">{t('colBook')}</span>
@@ -322,7 +349,8 @@ export default function BooksScreen() {
                             {t('booksError')}
                         </p>
                     ) : null}
-                    {data && data.length === 0 ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noBooks')}</p> : null}
+                    {list && !anyBook ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noBooks')}</p> : null}
+                    {list && anyBook && data?.length === 0 ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noBooksFiltered')}</p> : null}
                     {data?.map((b) => (
                         <div role="row" key={b.id} className={cn(cols, 'min-w-[820px] border-b border-line-soft py-3.5 text-[14.5px] last:border-b-0')}>
                             <span role="cell" className="min-w-0">
@@ -353,6 +381,17 @@ export default function BooksScreen() {
                         </div>
                     ))}
                 </div>
+                {list && last > 1 ? (
+                    <nav aria-label={t('booksPages')} className={cn('flex items-center justify-end gap-3', isPlaceholderData && 'opacity-60')}>
+                        <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                            {t('pagePrev')}
+                        </Button>
+                        <span className="text-[13.5px] tabular-nums text-ink-3">{t('pageOf', { page, pages: last })}</span>
+                        <Button variant="secondary" size="sm" disabled={page >= last} onClick={() => setPage(page + 1)}>
+                            {t('pageNext')}
+                        </Button>
+                    </nav>
+                ) : null}
             </section>
         </div>
     )

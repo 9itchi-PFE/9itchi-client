@@ -1,9 +1,11 @@
 import type { CompanyLogo } from '@/types/logo'
 import type {
     AdminBook,
+    AdminBookPage,
     AutoPublishRun,
     Book,
     BookEdit,
+    BookStatus,
     BookList,
     Job,
     JobCounts,
@@ -72,6 +74,7 @@ const JobService = {
     importPost: (p: PostImport) => api('job').post<ReviewJob>(`/admin/jobs/import`, p),
     // Admin: PFE books imported from their PDF. bookPdf reads the PDF 9itchi keeps (the admin's copy for any book).
     listAdminBooks: () => api('job').get<{ items: AdminBook[] }>(`/admin/books`),
+    listAdminBookPage: (params: { status?: BookStatus; page: number; page_size: number }) => api('job').get<AdminBookPage>(`/admin/books`, { params }),
     getAdminBook: (id: string) => api('job').get<AdminBook>(`/admin/books/${id}`),
     importBook: (file: File, company: string) => {
         const form = new FormData()

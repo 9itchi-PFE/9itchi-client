@@ -2090,7 +2090,11 @@
         "bookRestoredToast": "أُعيد نشر الكتاب",
         "bookArchivedNote": "مؤرشف: لم يعد الطلبة يرونه ({count, plural, =0 {لا موضوع} one {موضوع واحد جانبًا} other {# مواضيع جانبًا}}).",
         "bookDeleteTitle": "حذف كتاب {company}؟",
-        "bookDeleteShownConfirm": "يُحذف الكتاب وملفه PDF وكل مواضيعه نهائيًا. يفقد الطلبة الذين حفظوها أو ترشحوا لها العرض. لسحبه فقط، قم بأرشفته."
+        "bookDeleteShownConfirm": "يُحذف الكتاب وملفه PDF وكل مواضيعه نهائيًا. يفقد الطلبة الذين حفظوها أو ترشحوا لها العرض. لسحبه فقط، قم بأرشفته.",
+        "booksFilter": "تصفية حسب الحالة",
+        "booksFilterCount": "{label} · {count}",
+        "noBooksFiltered": "لا يوجد كتاب في هذه الحالة.",
+        "booksPages": "صفحات الكتب"
     },
     "apply": {
         "back": "العودة إلى العرض",
