@@ -149,7 +149,7 @@ export default function PublicOffer({ id }: { id: string }) {
                 {o.closed ? null : (
                     <MoreOffers
                         company={o.company}
-                        city={cityOf(o.location)}
+                        city={o.city ?? cityOf(o.location)}
                         at={(city) => tl('moreAt', { city })}
                         from={(company) => tl('moreFrom', { company })}
                     />

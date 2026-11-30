@@ -249,6 +249,9 @@ export type PublicJob = {
     title: string
     company: string
     location: string
+    // city is the city job-api lists the offer under (governorate, « Télétravail », « À l'étranger » or ""); absent from
+    // an older job-api.
+    city?: string
     contract_type: string
     source: string
     description: string
@@ -275,7 +278,7 @@ export type PublicFacet = { slug: string; name: string; count: number }
 export type PublicOfferItem = Pick<
     JobSummary,
     'id' | 'title' | 'company' | 'location' | 'snippet' | 'posted_at' | 'stipend_tnd' | 'duration_months' | 'work_mode' | 'closes_on' | 'skills' | 'easy_apply'
->
+> & { city?: string }
 
 // PublicOffers is a page of GET /public/offers, for the pages search engines index (all, a city, a company).
 export type PublicOffers = {

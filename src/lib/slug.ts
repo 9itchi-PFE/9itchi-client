@@ -13,7 +13,7 @@ export function slug(name: string): string {
 
 const NOT_CITIES = new Set(['tunisie', 'tunisia', 'tn', 'remote', 'teletravail', 'a-distance', 'hybride', 'hybrid', 'full-remote'])
 
-// cityOf is the city of an offer's location, as job-api groups offers by city: the part before the first comma,
+// cityOf is the fallback for a job-api that does not send `city` yet (it now groups by governorate): the part before the first comma,
 // or '' when it names the country or remote work.
 export function cityOf(location: string): string {
     const first = (location.split(',')[0] ?? '').trim().split(/\s+/).join(' ')
