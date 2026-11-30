@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 import type { PublicFacet } from '@/types/job'
-import { COUNTRIES, GOVERNORATES, TUNISIA, WORLD } from './points'
+import { GOVERNORATES, TUNISIA } from './points'
 
 const LABELS = 10
 // Labels drawn to the start of their bubble, where the coast or the border leaves no room on the end side.
@@ -64,36 +64,6 @@ export function TunisiaMap({ cities, focus, label, className }: { cities: Public
                             </text>
                         )
                     })}
-            </svg>
-        </figure>
-    )
-}
-
-// WorldMap draws the offers of each country as a bubble on a map of the world, Tunisia in ink.
-export function WorldMap({ countries, label }: { countries: PublicFacet[]; label: string }) {
-    const placed = countries.filter((c) => COUNTRIES[c.slug]).sort((a, b) => b.count - a.count)
-    return (
-        <figure className="relative m-0 w-full overflow-hidden rounded-2xl bg-[#F7F8FA]" style={{ aspectRatio: `${WORLD.w} / ${WORLD.h}` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a static map drawn once for every page */}
-            <img src={WORLD.src} alt="" className="absolute inset-0 h-full w-full" />
-            <svg viewBox={`0 0 ${WORLD.w} ${WORLD.h}`} role="img" aria-label={label} className="absolute inset-0 h-full w-full">
-                {placed.map((c) => {
-                    const [x, y] = COUNTRIES[c.slug]
-                    return (
-                        <circle
-                            key={c.slug}
-                            cx={x}
-                            cy={y}
-                            r={Math.max(3.5, Math.sqrt(c.count) * 1.25)}
-                            fill={c.slug === 'tunisie' ? '#101218' : '#4B32E0'}
-                            fillOpacity={0.75}
-                            stroke="#FFFFFF"
-                            strokeWidth={1}
-                        >
-                            <title>{`${c.name} · ${c.count}`}</title>
-                        </circle>
-                    )
-                })}
             </svg>
         </figure>
     )

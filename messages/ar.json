@@ -2867,7 +2867,12 @@
             "remoteText": "{count, plural, one {عرض واحد من المنزل} other {# عروض من المنزل}}",
             "abroadText": "{count, plural, one {عرض واحد خارج تونس} other {# عروض خارج تونس}}",
             "alertTitle": "تلقَّ العروض الجديدة في مدينتك",
-            "alertText": "أنشئ حسابك واختر مدنك: يراسلك 9itchi فور وصول عرض."
+            "alertText": "أنشئ حسابك واختر مدنك: يراسلك 9itchi فور وصول عرض.",
+            "offersCount": "{count, plural, one {عرض مفتوح واحد} other {# عروض مفتوحة}}",
+            "tipShare": "{share}% من عروض تونس",
+            "tipWorldShare": "{share}% من العروض",
+            "seeAbroad": "عرض العروض في الخارج",
+            "hoverHint": "مرّر الفأرة على مدينة"
         },
         "city": {
             "crumbs": "مسار التنقل",

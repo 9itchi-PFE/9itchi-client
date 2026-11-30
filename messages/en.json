@@ -2867,7 +2867,12 @@
             "remoteText": "{count, plural, one {# offer to do from home} other {# offers to do from home}}",
             "abroadText": "{count, plural, one {# offer outside Tunisia} other {# offers outside Tunisia}}",
             "alertTitle": "Get the new offers in your city",
-            "alertText": "Create your account and pick your cities: 9itchi writes to you as soon as an offer comes in."
+            "alertText": "Create your account and pick your cities: 9itchi writes to you as soon as an offer comes in.",
+            "offersCount": "{count, plural, one {# open offer} other {# open offers}}",
+            "tipShare": "{share}% of the offers in Tunisia",
+            "tipWorldShare": "{share}% of the offers",
+            "seeAbroad": "See the offers abroad",
+            "hoverHint": "Hover over a city"
         },
         "city": {
             "crumbs": "Breadcrumb",
