@@ -12,15 +12,21 @@ const topic = (id: string, review_status: BookTopic['review_status'], ready: boo
     review_status,
     ready,
 })
-const topics = [topic('a', 'pending', true), topic('b', 'pending', false), topic('c', 'published', true), topic('d', 'hidden', true)]
+const topics = [
+    topic('a', 'pending', true),
+    topic('b', 'pending', false),
+    topic('c', 'published', true),
+    topic('d', 'hidden', true),
+    topic('e', 'archived', true),
+]
 
 describe('the topics of an imported book', () => {
     it('says ready or to check only for a topic that waits', () => {
-        expect(topics.map(topicState)).toEqual(['ready', 'check', 'published', 'hidden'])
+        expect(topics.map(topicState)).toEqual(['ready', 'check', 'published', 'hidden', 'archived'])
     })
-    it('ticks the ready topics, never one to check, published or hidden', () => {
+    it('ticks the ready topics, never one to check, published, hidden or archived', () => {
         expect(defaultPicked(topics)).toEqual(['a'])
-        expect(topics.map(canPublish)).toEqual([true, true, false, false])
+        expect(topics.map(canPublish)).toEqual([true, true, false, false, false])
     })
     it('counts the topics that wait', () => {
         expect(tally(topics)).toEqual({ waiting: 2, ready: 1, check: 1 })

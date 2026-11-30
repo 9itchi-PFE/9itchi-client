@@ -2079,7 +2079,18 @@
         "noGrants": "Aucun accès gratuit pour l’instant.",
         "colGrantEmail": "E-mail",
         "colGrantQuotas": "Limites données",
-        "colGrantDate": "Date"
+        "colGrantDate": "Date",
+        "bookArchived": "Archivé",
+        "statusArchived": "Archivée",
+        "bookArchive": "Archiver",
+        "bookArchiveTitle": "Archiver le book {company} ?",
+        "bookArchiveConfirm": "Le book et ses sujets publiés disparaissent pour les étudiants. Rien n’est effacé : les candidatures restent, et tu peux le republier quand tu veux.",
+        "bookArchivedToast": "Book archivé",
+        "bookRestore": "Republier",
+        "bookRestoredToast": "Book republié",
+        "bookArchivedNote": "Archivé : les étudiants ne le voient plus ({count, plural, =0 {aucun sujet} one {# sujet mis de côté} other {# sujets mis de côté}}).",
+        "bookDeleteTitle": "Supprimer le book {company} ?",
+        "bookDeleteShownConfirm": "Le book, son PDF et tous ses sujets sont effacés définitivement. Les étudiants qui les ont enregistrés ou y ont postulé perdent l’offre. Pour seulement le retirer, archive-le."
     },
     "apply": {
         "back": "Retour à l’offre",
