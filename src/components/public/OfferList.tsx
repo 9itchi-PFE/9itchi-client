@@ -131,7 +131,7 @@ export default async function OfferList({ list, data }: { list: ListKind; data: 
 // OfferRow is one offer of a public list: the same reading order as the student's offer card (company and place,
 // title, facts, how to apply, deadline), its title a link to the shared offer page.
 function OfferRow({ offer: o, remote, isNew, easyApply }: { offer: PublicOfferItem; remote: string; isNew: string; easyApply: string }) {
-    const place = o.work_mode === 'remote' ? remote : cityOf(o.location) || o.location
+    const place = o.work_mode === 'remote' ? remote : (o.city ?? cityOf(o.location)) || o.location
     return (
         <article className="flex gap-4 rounded-2xl border-[1.5px] border-line-soft bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
             <CompanyBadge company={o.company} />
