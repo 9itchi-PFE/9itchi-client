@@ -2797,7 +2797,31 @@
             "signUp": "Créer mon compte",
             "signIn": "Déjà un compte ? Se connecter",
             "moreAt": "Plus d’offres à {city}",
-            "moreFrom": "Tous les sujets chez {company}"
+            "moreFrom": "Tous les sujets chez {company}",
+            "searchLabel": "Sujet, compétence ou entreprise",
+            "searchPlaceholder": "ex. maintenance prédictive, SolidWorks, SOPAL",
+            "cityLabel": "Ville",
+            "anyCity": "Toute la Tunisie",
+            "searchButton": "Rechercher",
+            "filterLabel": "Filtrer :",
+            "all": "Toutes",
+            "allCount": "Toutes · {count}",
+            "paid": "Rémunérés",
+            "remoteFilter": "Télétravail possible",
+            "months46": "4 à 6 mois",
+            "fromBook": "Depuis un PFE book",
+            "sortLabel": "Trier :",
+            "sortRecent": "Plus récents",
+            "sortClosing": "Clôture proche",
+            "bookTag": "PFE book",
+            "results": "{count, plural, =0 {Aucune offre ne correspond.} one {# offre correspond à ta recherche.} other {# offres correspondent à ta recherche.}}",
+            "noMatchTitle": "Aucune offre ne correspond",
+            "noMatchText": "Essaie d’autres mots ou retire un filtre.",
+            "clear": "Effacer la recherche et les filtres",
+            "topCities": "Villes les plus demandées",
+            "topCompanies": "Entreprises qui recrutent",
+            "allCities": "Toutes les villes",
+            "allCompanies": "Toutes les entreprises"
         }
     }
 }

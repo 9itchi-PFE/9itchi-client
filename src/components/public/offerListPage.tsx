@@ -5,21 +5,23 @@ import { auth } from '@/auth'
 import { getPublicOffers, ldJson } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
 import type { PublicOffers } from '@/types/job'
-import { basePath, type ListKind, pageOf, pagePath } from './listPaths'
+import { basePath, filtered, filtersOf, type ListKind, pageOf, pagePath, query, type SearchParams } from './listPaths'
 import OfferList from './OfferList'
 
 // What the three public list routes share: the address params read, job-api asked, the metadata and the
 // structured data (an ItemList of the offers, a BreadcrumbList), the page drawn by OfferList.
 
 type Filter = { city?: string; company?: string }
-export type ListProps = { params?: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }
+export type ListProps = { params?: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }
 
 async function load(filter: (slug: string) => Filter, props: ListProps) {
     const slug = props.params ? (await props.params).slug : ''
-    const page = pageOf((await props.searchParams).page)
-    const data = await getPublicOffers({ ...(slug ? filter(slug) : {}), page })
+    const sp = await props.searchParams
+    const page = pageOf(Array.isArray(sp.page) ? sp.page[0] : sp.page)
+    const filters = filtersOf(sp)
+    const data = await getPublicOffers({ ...(slug ? filter(slug) : {}), page, ...filters })
     if (data === 'missing') notFound()
-    return { slug, page, data }
+    return { slug, page, filters, data }
 }
 
 function kindOf(slug: string, f: Filter, data: PublicOffers | null): ListKind | null {
@@ -35,7 +37,7 @@ export function listPage(filter: ((slug: string) => Filter) | null) {
 
     async function generateMetadata(props: ListProps): Promise<Metadata> {
         const t = await getTranslations('public.list')
-        const { slug, page, data } = await load(pick, props)
+        const { slug, page, filters, data } = await load(pick, props)
         const list = kindOf(slug, pick(slug), data)
         if (!data || !list) return { title: t('allTitle'), robots: { index: false } }
         const count = data.total
@@ -49,13 +51,15 @@ export function listPage(filter: ((slug: string) => Filter) | null) {
             description = t('companyDescription', { count, company: list.facet.name })
         }
         if (page > 1) title = `${title} · ${t('pageSuffix', { page })}`
-        const url = pagePath(list, page)
+        // A search or a filter narrows a list already indexed: such a page points to the list and is not indexed.
+        const narrowed = filtered(filters)
+        const url = narrowed ? basePath(list) : pagePath(list, page)
         return {
             title,
             description,
             alternates: { canonical: url },
             // A list with nothing open is not worth a search result; its links are still followed.
-            robots: count === 0 ? { index: false, follow: true } : undefined,
+            robots: count === 0 || narrowed ? { index: false, follow: true } : undefined,
             openGraph: { type: 'website', title, description, url },
             twitter: { card: 'summary', title, description },
         }
@@ -64,7 +68,11 @@ export function listPage(filter: ((slug: string) => Filter) | null) {
     async function Page(props: ListProps) {
         const session = await auth()
         if (session && !session.error && session.user?.role !== 'admin') redirect('/jobs')
-        const { slug, data } = await load(pick, props)
+        const sp = await props.searchParams
+        // The city picked in the search form of the list of all offers has its own page.
+        const ville = typeof sp.ville === 'string' ? sp.ville : ''
+        if (!filter && /^[a-z0-9-]{1,100}$/.test(ville)) redirect(`/offres/ville/${ville}${query(filtersOf(sp))}`)
+        const { slug, filters, data } = await load(pick, props)
         const list = kindOf(slug, pick(slug), data) ?? { kind: 'all' as const }
         const t = await getTranslations('public.list')
         const base = siteUrl()
@@ -98,7 +106,7 @@ export function listPage(filter: ((slug: string) => Filter) | null) {
         return (
             <>
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(structured) }} />
-                <OfferList list={list} data={data} />
+                <OfferList list={list} data={data} filters={filters} />
             </>
         )
     }
