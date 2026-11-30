@@ -94,3 +94,15 @@ test('a signed-in student opening a shared link sees the offer inside 9itchi, an
     await expect(page.getByText('Lien de l’offre copié : tu peux le partager')).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`/offres/${OFFER}$`))
 })
+
+test('how it works opens to everyone, with the four steps and the questions', async ({ page }) => {
+    await mockServices(page, { 'GET /payments/plans': PLANS })
+    await page.goto('/comment-ca-marche')
+    await expect(page).toHaveTitle(/^Comment ça marche/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/comment-ca-marche$/)
+    for (const step of ['Crée ton compte et importe ton CV', 'Dis ce que tu cherches', 'Postule en un clic', 'Suis tes candidatures'])
+        await expect(page.getByRole('heading', { name: step })).toBeVisible()
+    await expect(page.getByText('Est-ce que 9itchi envoie des candidatures sans moi ?')).toBeVisible()
+    await expect(page.getByText('Abonnement · à partir de 35 DT')).toBeVisible()
+    await expect(page.getByText('4 candidatures envoyées avec ton CV tel quel')).toBeVisible()
+})
