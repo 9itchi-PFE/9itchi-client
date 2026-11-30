@@ -5,22 +5,23 @@ import type {
     AutoPublishRun,
     Book,
     BookEdit,
-    BookStatus,
     BookList,
+    BookStatus,
     Job,
     JobCounts,
     JobEdit,
     JobList,
     JobQuery,
     PostImport,
-    ReviewJob,
+    PublicJob,
+    PublicOffers,
     ReviewFilter,
+    ReviewJob,
     ReviewList,
     ReviewTab,
     Source,
     SourceInput,
     SourceList,
-    PublicJob,
 } from '@/types/job'
 import type { Preferences, SavedPreferences } from '@/types/preferences'
 import { api } from './ApiService'
@@ -51,6 +52,9 @@ const JobService = {
     deleteLogo: (company: string) => api('job').delete(`/admin/logos`, { params: { company } }),
     // publicJob needs no account: the page of an offer shared by link.
     publicJob: (id: string) => api('job').get<PublicJob>(`/public/jobs/${id}`),
+    // publicOffers needs no account: a page of the open offers of one company or city (the shared offer page shows
+    // the others of its company).
+    publicOffers: (params: { company?: string; city?: string }) => api('job').get<PublicOffers>(`/public/offers`, { params }),
     getJob: (id: string) => api('job').get<Job>(`/jobs/${id}`),
     similarJobs: (id: string, limit = 3) => api('job').get<JobList>(`/jobs/${id}/similar`, { params: { limit } }),
     saveJob: (id: string) => api('job').put(`/jobs/${id}/save`),
