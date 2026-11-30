@@ -168,6 +168,14 @@ test('the cities page maps the offers and links every city', async ({ page, requ
     await expect(page).toHaveTitle(/^Stages PFE par ville/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres\/villes$/)
     await expect(page.getByRole('img', { name: 'Carte de la Tunisie : nombre d’offres PFE par gouvernorat' })).toBeVisible()
+
+    // Hovering a bubble shows its card; hovering away hides it; focusing its row lights it too.
+    await page.locator('[data-place="sousse"]').hover()
+    await expect(page.getByRole('status').filter({ hasText: '100 % des offres de Tunisie' })).toBeVisible()
+    await page.getByRole('heading', { name: 'La carte des offres en Tunisie' }).hover()
+    await expect(page.getByRole('status').filter({ hasText: '100 % des offres de Tunisie' })).toBeHidden()
+    await page.locator('a[href="/offres/ville/sousse"]').filter({ hasText: /^01/ }).focus()
+    await expect(page.getByRole('status').filter({ hasText: '1 offre ouverte' })).toBeVisible()
     await page.getByPlaceholder('Chercher un gouvernorat').fill('sfa')
     await expect(page.getByText('Aucun gouvernorat de ce nom n’a d’offre ouverte.')).toBeVisible()
 })

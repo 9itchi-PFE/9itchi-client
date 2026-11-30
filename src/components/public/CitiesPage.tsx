@@ -4,8 +4,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { PublicFacet, PublicOffers } from '@/types/job'
-import CityFinder from './CityFinder'
-import { TunisiaMap, WorldMap } from './maps/OfferMaps'
+import { TunisiaExplorer, WorldExplorer } from './maps/Explorers'
 import { GOVERNORATES } from './maps/points'
 import PublicHeader, { PublicFooter } from './PublicHeader'
 
@@ -72,30 +71,7 @@ export default async function CitiesPage({ data }: { data: PublicOffers | null }
                                     {govs[0] ? t('mapText', { city: govs[0].name, share: share(govs[0].count) }) : null}
                                 </p>
                             </div>
-                            <div className="grid gap-5 rounded-[20px] border border-line-soft bg-white p-4 sm:p-5 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
-                                <div className="relative mx-auto w-full max-w-[440px]">
-                                    <TunisiaMap cities={govs} label={t('mapLabel')} className="rounded-2xl" />
-                                    <div
-                                        aria-hidden
-                                        className="absolute bottom-3 start-3 flex items-center gap-3 rounded-lg border border-line-soft bg-white/95 px-3 py-2 text-xs text-ink-3"
-                                    >
-                                        {[10, 150, 1000].map((n) => (
-                                            <span key={n} className="flex items-center gap-1.5">
-                                                <span
-                                                    className="rounded-full bg-violet"
-                                                    style={{ width: Math.max(8, Math.sqrt(n) * 1.55 * 0.6), height: Math.max(8, Math.sqrt(n) * 1.55 * 0.6) }}
-                                                />
-                                                {format.number(n)}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                                <CityFinder
-                                    items={govs}
-                                    max={govs[0]?.count ?? 1}
-                                    labels={{ search: t('search'), head: t('headGov'), offers: t('headOffers'), none: t('noCity') }}
-                                />
-                            </div>
+                            <TunisiaExplorer items={govs} total={inTunisia} />
                         </section>
 
                         <section className="flex flex-col gap-4">
@@ -130,25 +106,7 @@ export default async function CitiesPage({ data }: { data: PublicOffers | null }
                                     <h2 className="m-0 font-display text-[24px] font-extrabold sm:text-[28px]">{t('worldTitle')}</h2>
                                     <p className="m-0 text-[14.5px] text-ink-3">{t('worldText')}</p>
                                 </div>
-                                <div className="flex flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-4 sm:p-5">
-                                    <WorldMap countries={countries} label={t('worldLabel')} />
-                                    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                                        {countries.map((c) => (
-                                            <li key={c.slug}>
-                                                <Link
-                                                    href={c.slug === 'tunisie' ? '/offres' : abroad ? `/offres/ville/${ABROAD}` : '/offres'}
-                                                    className={cn(
-                                                        'hit inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[14px] font-semibold text-ink no-underline',
-                                                        c.slug === 'tunisie' ? 'border-ink bg-lime' : 'border-line bg-white hover:border-ink',
-                                                    )}
-                                                >
-                                                    {c.name}
-                                                    <span className="font-medium text-ink-3">{format.number(c.count)}</span>
-                                                </Link>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                <WorldExplorer countries={countries} abroad={abroad ? ABROAD : null} />
                             </section>
                         ) : null}
 

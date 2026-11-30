@@ -2867,7 +2867,12 @@
             "remoteText": "{count, plural, one {# offre à faire depuis chez toi} other {# offres à faire depuis chez toi}}",
             "abroadText": "{count, plural, one {# offre hors de Tunisie} other {# offres hors de Tunisie}}",
             "alertTitle": "Reçois les nouvelles offres de ta ville",
-            "alertText": "Crée ton compte, choisis tes villes : 9itchi t’écrit dès qu’une offre arrive."
+            "alertText": "Crée ton compte, choisis tes villes : 9itchi t’écrit dès qu’une offre arrive.",
+            "offersCount": "{count, plural, one {# offre ouverte} other {# offres ouvertes}}",
+            "tipShare": "{share} % des offres de Tunisie",
+            "tipWorldShare": "{share} % des offres",
+            "seeAbroad": "Voir les offres à l’étranger",
+            "hoverHint": "Survole une ville"
         },
         "city": {
             "crumbs": "Fil d’Ariane",
