@@ -2868,6 +2868,26 @@
             "abroadText": "{count, plural, one {# offer outside Tunisia} other {# offers outside Tunisia}}",
             "alertTitle": "Get the new offers in your city",
             "alertText": "Create your account and pick your cities: 9itchi writes to you as soon as an offer comes in."
+        },
+        "city": {
+            "crumbs": "Breadcrumb",
+            "cities": "Cities",
+            "statOffers": "open offers",
+            "rank": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+            "statRank": "city in Tunisia by offers",
+            "statShare": "of the country’s offers",
+            "alert": "Get the new offers in {city}",
+            "change": "Change city",
+            "mapLabel": "{city} on the map of Tunisia",
+            "hiring": "Who hires in {city}",
+            "skills": "Skills asked here",
+            "scoreTitle": "Your score for each offer",
+            "scoreText": "{count, plural, one {Import your CV: 9itchi tells you whether the offer in {city} fits you.} other {Import your CV: 9itchi ranks the # offers in {city} by your skills.}}",
+            "nearby": "Nearby cities",
+            "offers": "{count, plural, one {# offer} other {# offers}}",
+            "aboutTitle": "Finding a PFE internship in {city}",
+            "aboutText": "{city} has {count, plural, one {# open PFE offer} other {# open PFE offers}}, which makes it the {rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} city in Tunisia. Each offer shows its work mode, length and start date when the company gives them.",
+            "aboutCompanies": "The companies posting most there: {companies}."
         }
     }
 }

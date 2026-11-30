@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { auth } from '@/auth'
 import { getPublicOffers, ldJson } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
-import type { PublicOffers } from '@/types/job'
+import type { PublicFilters, PublicOffers } from '@/types/job'
 import { basePath, filtered, filtersOf, type ListKind, pageOf, pagePath, query, type SearchParams } from './listPaths'
 import OfferList from './OfferList'
 
@@ -31,8 +31,12 @@ function kindOf(slug: string, f: Filter, data: PublicOffers | null): ListKind | 
     return f.city ? { kind: 'city', facet } : { kind: 'company', facet }
 }
 
-// listPage builds the metadata and the page of one public list route (all offers when filter is null).
-export function listPage(filter: ((slug: string) => Filter) | null) {
+// listPage builds the metadata and the page of one public list route (all offers when filter is null);
+// view draws the page (OfferList unless the city or company page has its own).
+export function listPage(
+    filter: ((slug: string) => Filter) | null,
+    View: (p: { list: ListKind; data: PublicOffers | null; filters: PublicFilters }) => Promise<React.JSX.Element> = OfferList,
+) {
     const pick = filter ?? (() => ({}))
 
     async function generateMetadata(props: ListProps): Promise<Metadata> {
@@ -106,7 +110,7 @@ export function listPage(filter: ((slug: string) => Filter) | null) {
         return (
             <>
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(structured) }} />
-                <OfferList list={list} data={data} filters={filters} />
+                <View list={list} data={data} filters={filters} />
             </>
         )
     }

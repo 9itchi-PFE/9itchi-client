@@ -2868,6 +2868,26 @@
             "abroadText": "{count, plural, one {# offre hors de Tunisie} other {# offres hors de Tunisie}}",
             "alertTitle": "Reçois les nouvelles offres de ta ville",
             "alertText": "Crée ton compte, choisis tes villes : 9itchi t’écrit dès qu’une offre arrive."
+        },
+        "city": {
+            "crumbs": "Fil d’Ariane",
+            "cities": "Villes",
+            "statOffers": "offres ouvertes",
+            "rank": "{rank, selectordinal, one {#re} other {#e}}",
+            "statRank": "ville de Tunisie en offres",
+            "statShare": "des offres du pays",
+            "alert": "Recevoir les nouvelles offres à {city}",
+            "change": "Changer de ville",
+            "mapLabel": "{city} sur la carte de la Tunisie",
+            "hiring": "Qui recrute à {city}",
+            "skills": "Compétences demandées ici",
+            "scoreTitle": "Ton score pour chaque offre",
+            "scoreText": "{count, plural, one {Importe ton CV : 9itchi te dit si l’offre de {city} te correspond.} other {Importe ton CV : 9itchi classe les # offres de {city} selon tes compétences.}}",
+            "nearby": "Villes proches",
+            "offers": "{count, plural, one {# offre} other {# offres}}",
+            "aboutTitle": "Trouver un stage PFE à {city}",
+            "aboutText": "{city} compte {count, plural, one {# offre de stage PFE ouverte} other {# offres de stage PFE ouvertes}}, ce qui en fait la {rank, selectordinal, one {#re} other {#e}} ville de Tunisie. Chaque offre affiche son mode de travail, sa durée et sa date de début quand l’entreprise les donne.",
+            "aboutCompanies": "Les entreprises qui y publient le plus : {companies}."
         }
     }
 }

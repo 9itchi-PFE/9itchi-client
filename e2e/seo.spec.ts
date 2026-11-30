@@ -115,10 +115,9 @@ test('a city and a company each have their own indexed page, and an unknown one 
     await expect(page).toHaveTitle(/^Stage PFE à Sousse/)
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^1 offre de stage PFE ouverte à Sousse/)
     await expect(page.getByRole('link', { name: 'Plateforme de réservation' })).toHaveAttribute('href', `/offres/${OFFER}`)
-    await expect(page.getByRole('navigation', { name: 'Villes les plus demandées' }).getByRole('link', { name: /Sousse/ })).toHaveAttribute(
-        'aria-current',
-        'page',
-    )
+    await expect(page.getByRole('img', { name: 'Sousse sur la carte de la Tunisie' })).toBeAttached()
+    await expect(page.getByRole('heading', { name: 'Qui recrute à Sousse' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Atelier Fictif/ })).toHaveAttribute('href', '/offres/entreprise/atelier-fictif')
 
     await page.goto('/offres/entreprise/societe-exemple')
     await expect(page.getByRole('heading', { level: 1, name: 'Stage PFE chez Société Exemple' })).toBeVisible()
