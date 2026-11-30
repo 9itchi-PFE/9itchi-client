@@ -125,7 +125,7 @@ export default function AdminHeader() {
                     <nav
                         ref={bar}
                         aria-label={t('nav')}
-                        className="scroll-hint-x order-last flex basis-full gap-0.5 overflow-x-auto rounded-full border border-line bg-white p-[5px] shadow-nav xl:order-none xl:min-w-0 xl:flex-initial xl:basis-auto"
+                        className="scroll-hint-x no-scrollbar order-last flex basis-full gap-0.5 overflow-x-auto rounded-full border border-line bg-white p-[5px] shadow-nav xl:order-none xl:min-w-0 xl:flex-initial xl:basis-auto"
                     >
                         {nav.map((n) => {
                             const on = isActive(path, n)
