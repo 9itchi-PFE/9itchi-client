@@ -100,7 +100,11 @@ function publicOffers(q) {
     const res = (items, extra) => ({ status: 200, body: { ...base, ...extra, items, total: items.length } })
     let r
     if (q.get('city')) r = q.get('city') === 'sousse' ? res([item(SEO_OFFER)], { city: SOUSSE }) : null
-    else if (q.get('company')) r = q.get('company') === 'societe-exemple' ? res([item(SEO_OFFER)], { company: EXEMPLE }) : null
+    else if (q.get('company'))
+        r =
+            q.get('company') === 'societe-exemple'
+                ? res([item(SEO_OFFER)], { company: { ...EXEMPLE, books: 1 }, book: { id: 'b1', topics: 1, closes_on: '2027-03-31' } })
+                : null
     else r = res([item(SEO_OFFER), ...others])
     if (!r) return { status: 404, body: { error: 'not found' } }
     const all = r.body.items

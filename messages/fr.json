@@ -2915,6 +2915,34 @@
             "missingTitle": "Ton entreprise n’est pas dans la liste ?",
             "missingText": "Trouve les personnes à contacter et envoie une candidature spontanée depuis ton Gmail.",
             "missingCta": "Trouver le recruteur"
+        },
+        "company": {
+            "crumbs": "Fil d’Ariane",
+            "companies": "Entreprises",
+            "bookTag": "PFE book",
+            "topics": "{count, plural, one {# sujet de PFE} other {# sujets de PFE}}",
+            "deadline": "Candidatures jusqu’au {date}",
+            "apply": "Postuler à un sujet",
+            "follow": "Suivre {company}",
+            "bookKicker": "Le PFE book de {company}",
+            "bookTitle": "{count, plural, one {Le sujet, tel que {company} l’a écrit} other {Les # sujets, tels que {company} les a écrits}}",
+            "bookText": "Chaque sujet renvoie à sa page dans le book : contexte, travail demandé et profil recherché. Crée ton compte pour le lire page par page.",
+            "read": "Crée ton compte pour le lire",
+            "signIn": "J’ai déjà un compte",
+            "listTitle": "Les sujets",
+            "mapLabel": "{city} sur la carte de la Tunisie",
+            "cityOffers": "{count, plural, one {# offre à {city}} other {# offres à {city}}}",
+            "skills": "Compétences les plus demandées",
+            "skillsOf": "{count, plural, one {sur # sujet} other {sur # sujets}}",
+            "brief": "En bref",
+            "type": "Type",
+            "typePfe": "Stage PFE",
+            "place": "Lieu",
+            "deadlineShort": "Date limite",
+            "source": "Source",
+            "sourceBook": "PFE book officiel",
+            "sourceOther": "Pages carrières",
+            "others": "D’autres entreprises avec un PFE book"
         }
     }
 }

@@ -2915,6 +2915,34 @@
             "missingTitle": "شركتك ليست في القائمة؟",
             "missingText": "اعثر على الأشخاص الذين تتصل بهم وأرسل ترشحاً تلقائياً من Gmail الخاص بك.",
             "missingCta": "اعثر على المسؤول عن التوظيف"
+        },
+        "company": {
+            "crumbs": "مسار التنقل",
+            "companies": "الشركات",
+            "bookTag": "PFE book",
+            "topics": "{count, plural, one {موضوع PFE واحد} other {# مواضيع PFE}}",
+            "deadline": "الترشحات حتى {date}",
+            "apply": "الترشح لموضوع",
+            "follow": "متابعة {company}",
+            "bookKicker": "الـ PFE book لـ {company}",
+            "bookTitle": "{count, plural, one {الموضوع كما كتبته {company}} other {المواضيع الـ # كما كتبتها {company}}}",
+            "bookText": "يحيل كل موضوع إلى صفحته في الكتيّب: السياق والعمل المطلوب والملف المنشود. أنشئ حسابك لقراءته صفحة بصفحة.",
+            "read": "أنشئ حسابك لقراءته",
+            "signIn": "لدي حساب",
+            "listTitle": "المواضيع",
+            "mapLabel": "{city} على خريطة تونس",
+            "cityOffers": "{count, plural, one {عرض واحد في {city}} other {# عروض في {city}}}",
+            "skills": "المهارات الأكثر طلباً",
+            "skillsOf": "{count, plural, one {من أصل موضوع واحد} other {من أصل # مواضيع}}",
+            "brief": "باختصار",
+            "type": "النوع",
+            "typePfe": "تربص PFE",
+            "place": "المكان",
+            "deadlineShort": "الموعد النهائي",
+            "source": "المصدر",
+            "sourceBook": "PFE book رسمي",
+            "sourceOther": "صفحات التوظيف",
+            "others": "شركات أخرى لديها PFE book"
         }
     }
 }
