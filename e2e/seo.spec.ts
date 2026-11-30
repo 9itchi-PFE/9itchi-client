@@ -169,3 +169,17 @@ test('the cities page maps the offers and links every city', async ({ page, requ
     await page.getByPlaceholder('Chercher un gouvernorat').fill('sfa')
     await expect(page.getByText('Aucun gouvernorat de ce nom n’a d’offre ouverte.')).toBeVisible()
 })
+
+test('the companies page lists every company, those with a PFE book first', async ({ page, request }) => {
+    const html = await (await request.get('/offres/entreprises')).text()
+    expect(html).toContain('href="/offres/entreprise/atelier-fictif"')
+    expect(html).toContain('href="/offres/entreprise/societe-exemple"')
+
+    await mockServices(page)
+    await page.goto('/offres/entreprises')
+    await expect(page).toHaveTitle(/^Entreprises qui proposent des stages PFE/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres\/entreprises$/)
+    await page.getByRole('button', { name: 'Avec un PFE book' }).click()
+    await expect(page.getByRole('link', { name: /Atelier Fictif/ })).toBeHidden()
+    await expect(page.getByRole('link', { name: /Société Exemple/ }).first()).toBeVisible()
+})
