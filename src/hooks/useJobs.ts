@@ -109,12 +109,23 @@ export function logoUrl(logos: Map<string, CompanyLogo> | undefined, company: st
     return logo ? `${getServiceBaseUrl('job')}/public/logos/${encodeURIComponent(logo.key)}?v=${logo.version}` : undefined
 }
 
+// withLogo and withoutLogo change the cached list of logos after the team sets or removes one.
+export function withLogo(items: CompanyLogo[] | undefined, logo: CompanyLogo): CompanyLogo[] {
+    return [...(items ?? []).filter((l) => l.key !== logo.key), logo]
+}
+
+export function withoutLogo(items: CompanyLogo[] | undefined, company: string): CompanyLogo[] | undefined {
+    return items?.filter((l) => l.key !== companyKey(company))
+}
+
 // useUploadLogo and useDeleteLogo let the team set a company's logo; every offer of that company shows it.
 export function useUploadLogo() {
     const qc = useQueryClient()
     return useMutation({
         mutationFn: async ({ company, file }: { company: string; file: Blob }) => (await JobService.uploadLogo(company, file)).data,
-        onSuccess: () => qc.invalidateQueries({ queryKey: jobKeys.logos }),
+        // The list is cached by the browser for 5 minutes: a refetch would bring the old logo back, so the answer is
+        // written into it instead.
+        onSuccess: (logo) => qc.setQueryData<CompanyLogo[]>(jobKeys.logos, (items) => withLogo(items, logo)),
     })
 }
 
@@ -122,6 +133,6 @@ export function useDeleteLogo() {
     const qc = useQueryClient()
     return useMutation({
         mutationFn: (company: string) => JobService.deleteLogo(company),
-        onSuccess: () => qc.invalidateQueries({ queryKey: jobKeys.logos }),
+        onSuccess: (_, company) => qc.setQueryData<CompanyLogo[]>(jobKeys.logos, (items) => withoutLogo(items, company)),
     })
 }
