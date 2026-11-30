@@ -276,7 +276,8 @@ export type PublicJob = {
 
 // PublicFacet is a city, a company, a country or a skill with how many open offers it has (job-api GET /public/offers);
 // books is how many of a company's offers are PFE book topics.
-export type PublicFacet = { slug: string; name: string; count: number; books?: number }
+// latest: when its newest open offer was published (cities and companies; absent from an older job-api).
+export type PublicFacet = { slug: string; name: string; count: number; books?: number; latest?: string }
 
 // PublicOfferItem is an offer in a public list page: no recruiter address, no source link.
 export type PublicOfferItem = Pick<
