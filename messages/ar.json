@@ -2672,7 +2672,20 @@
             "signIn": "تسجيل الدخول",
             "signUp": "إنشاء حساب",
             "label": "الصفحات",
-            "offers": "عروض PFE"
+            "offers": "عروض PFE",
+            "cities": "المدن",
+            "companies": "الشركات",
+            "how": "كيف يعمل",
+            "faq": "الأسئلة الشائعة",
+            "search": "ابحث عن عرض",
+            "free": "مجاني",
+            "menu": "فتح القائمة",
+            "close": "إغلاق القائمة",
+            "citiesTitle": "تربصات PFE حسب المدينة",
+            "companiesTitle": "تربصات PFE حسب الشركة",
+            "allCities": "كل المدن",
+            "allCompanies": "كل الشركات",
+            "signUpFree": "إنشاء حساب مجاني"
         },
         "heroTitle": "اعثر على تربّص ختم الدروس. ترشّح",
         "heroTitleEnd": "بنقرة واحدة.",
@@ -2747,7 +2760,10 @@
             "contactTitle": "اتصل بنا",
             "place": "صفاقس، تونس",
             "copyright": "© {year} Lakhal Technologies · 9itchi PFE",
-            "offers": "عروض تربص PFE"
+            "offers": "عروض تربص PFE",
+            "cities": "المدن",
+            "companies": "الشركات",
+            "how": "كيف يعمل"
         },
         "list": {
             "allTitle": "عروض تربص ختم الدروس (PFE) في تونس",

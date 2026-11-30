@@ -2672,7 +2672,20 @@
             "signIn": "Sign in",
             "signUp": "Create an account",
             "label": "Pages",
-            "offers": "PFE offers"
+            "offers": "PFE offers",
+            "cities": "Cities",
+            "companies": "Companies",
+            "how": "How it works",
+            "faq": "FAQ",
+            "search": "Search offers",
+            "free": "Free",
+            "menu": "Open the menu",
+            "close": "Close the menu",
+            "citiesTitle": "PFE internships by city",
+            "companiesTitle": "PFE internships by company",
+            "allCities": "All cities",
+            "allCompanies": "All companies",
+            "signUpFree": "Create a free account"
         },
         "heroTitle": "Find your PFE. Apply in",
         "heroTitleEnd": "one click.",
@@ -2747,7 +2760,10 @@
             "contactTitle": "Contact",
             "place": "Sfax, Tunisia",
             "copyright": "© {year} Lakhal Technologies · 9itchi PFE",
-            "offers": "Final-year internships"
+            "offers": "Final-year internships",
+            "cities": "Cities",
+            "companies": "Companies",
+            "how": "How it works"
         },
         "list": {
             "allTitle": "Final-year internships (PFE) in Tunisia",

@@ -2672,7 +2672,20 @@
             "signIn": "Se connecter",
             "signUp": "Créer un compte",
             "label": "Pages",
-            "offers": "Offres PFE"
+            "offers": "Offres PFE",
+            "cities": "Villes",
+            "companies": "Entreprises",
+            "how": "Comment ça marche",
+            "faq": "FAQ",
+            "search": "Rechercher une offre",
+            "free": "Gratuit",
+            "menu": "Ouvrir le menu",
+            "close": "Fermer le menu",
+            "citiesTitle": "Stages PFE par ville",
+            "companiesTitle": "Stages PFE par entreprise",
+            "allCities": "Toutes les villes",
+            "allCompanies": "Toutes les entreprises",
+            "signUpFree": "Créer un compte gratuit"
         },
         "heroTitle": "Trouve ton PFE. Postule en",
         "heroTitleEnd": "un clic.",
@@ -2747,7 +2760,10 @@
             "contactTitle": "Contact",
             "place": "Sfax, Tunisie",
             "copyright": "© {year} Lakhal Technologies · 9itchi PFE",
-            "offers": "Offres de stage PFE"
+            "offers": "Offres de stage PFE",
+            "cities": "Villes",
+            "companies": "Entreprises",
+            "how": "Comment ça marche"
         },
         "list": {
             "allTitle": "Offres de stage PFE en Tunisie",

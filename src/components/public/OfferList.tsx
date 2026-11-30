@@ -30,7 +30,11 @@ export default async function OfferList({ list, data }: { list: ListKind; data: 
 
     return (
         <div className="flex min-h-screen min-h-dvh flex-col bg-page">
-            <PublicHeader />
+            <PublicHeader
+                active={list.kind === 'city' ? 'cities' : list.kind === 'company' ? 'companies' : 'offers'}
+                cities={data?.cities}
+                companies={data?.companies}
+            />
             <main className={main}>
                 <div className="flex min-w-0 flex-1 flex-col gap-6">
                     <nav aria-label={t('offers')} className="text-sm font-semibold leading-relaxed text-ink-3">
