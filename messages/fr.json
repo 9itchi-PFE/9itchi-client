@@ -2888,6 +2888,33 @@
             "aboutTitle": "Trouver un stage PFE à {city}",
             "aboutText": "{city} compte {count, plural, one {# offre de stage PFE ouverte} other {# offres de stage PFE ouvertes}}, ce qui en fait la {rank, selectordinal, one {#re} other {#e}} ville de Tunisie. Chaque offre affiche son mode de travail, sa durée et sa date de début quand l’entreprise les donne.",
             "aboutCompanies": "Les entreprises qui y publient le plus : {companies}."
+        },
+        "companies": {
+            "metaTitle": "Entreprises qui proposent des stages PFE en Tunisie",
+            "metaDescription": "Toutes les entreprises qui ont des stages PFE ouverts, avec leur PFE book : leurs sujets, leur nombre et la date limite.",
+            "crumbs": "Fil d’Ariane",
+            "crumb": "Entreprises",
+            "title": "Les entreprises qui recrutent en PFE",
+            "intro": "Toutes les entreprises qui ont des sujets ouverts, avec leur PFE book quand elles en publient un : tous leurs sujets, la page d’origine et la date limite.",
+            "statCompanies": "entreprises",
+            "statBooks": "PFE books",
+            "statTopics": "sujets ouverts",
+            "booksTitle": "Les PFE books les plus fournis",
+            "booksText": "Les entreprises qui publient le plus de sujets dans leur PFE book.",
+            "bookTopics": "{count, plural, one {# sujet dans son PFE book} other {# sujets dans son PFE book}}",
+            "allTitle": "Toutes les entreprises",
+            "search": "Chercher une entreprise",
+            "all": "Toutes",
+            "withBook": "Avec un PFE book",
+            "everyLetter": "Tout",
+            "book": "PFE book",
+            "topics": "{count, plural, one {# sujet} other {# sujets}}",
+            "see": "Voir les sujets",
+            "more": "Voir plus d’entreprises",
+            "none": "Aucune entreprise ne correspond.",
+            "missingTitle": "Ton entreprise n’est pas dans la liste ?",
+            "missingText": "Trouve les personnes à contacter et envoie une candidature spontanée depuis ton Gmail.",
+            "missingCta": "Trouver le recruteur"
         }
     }
 }

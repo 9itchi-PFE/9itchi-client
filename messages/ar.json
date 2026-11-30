@@ -2888,6 +2888,33 @@
             "aboutTitle": "إيجاد تربص PFE في {city}",
             "aboutText": "في {city} {count, plural, one {عرض تربص PFE واحد مفتوح} other {# عروض تربص PFE مفتوحة}}، وهي في المرتبة {rank} بين مدن تونس. يعرض كل عرض نمط العمل والمدة وتاريخ البداية حين تذكرها الشركة.",
             "aboutCompanies": "أكثر الشركات نشراً فيها: {companies}."
+        },
+        "companies": {
+            "metaTitle": "الشركات التي تقترح تربصات PFE في تونس",
+            "metaDescription": "كل الشركات التي لديها تربصات PFE مفتوحة، مع الـ PFE book الخاص بها: مواضيعها وعددها والموعد النهائي.",
+            "crumbs": "مسار التنقل",
+            "crumb": "الشركات",
+            "title": "الشركات التي توظّف في PFE",
+            "intro": "كل الشركات التي لديها مواضيع مفتوحة، مع الـ PFE book حين تنشره: كل مواضيعها والصفحة الأصلية والموعد النهائي.",
+            "statCompanies": "شركة",
+            "statBooks": "PFE book",
+            "statTopics": "موضوع مفتوح",
+            "booksTitle": "أغنى الـ PFE books",
+            "booksText": "الشركات التي تنشر أكثر المواضيع في الـ PFE book الخاص بها.",
+            "bookTopics": "{count, plural, one {موضوع واحد في الـ PFE book} other {# مواضيع في الـ PFE book}}",
+            "allTitle": "كل الشركات",
+            "search": "ابحث عن شركة",
+            "all": "الكل",
+            "withBook": "مع PFE book",
+            "everyLetter": "الكل",
+            "book": "PFE book",
+            "topics": "{count, plural, one {موضوع واحد} other {# مواضيع}}",
+            "see": "عرض المواضيع",
+            "more": "عرض شركات أخرى",
+            "none": "لا توجد شركة مطابقة.",
+            "missingTitle": "شركتك ليست في القائمة؟",
+            "missingText": "اعثر على الأشخاص الذين تتصل بهم وأرسل ترشحاً تلقائياً من Gmail الخاص بك.",
+            "missingCta": "اعثر على المسؤول عن التوظيف"
         }
     }
 }

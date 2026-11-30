@@ -2888,6 +2888,33 @@
             "aboutTitle": "Finding a PFE internship in {city}",
             "aboutText": "{city} has {count, plural, one {# open PFE offer} other {# open PFE offers}}, which makes it the {rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} city in Tunisia. Each offer shows its work mode, length and start date when the company gives them.",
             "aboutCompanies": "The companies posting most there: {companies}."
+        },
+        "companies": {
+            "metaTitle": "Companies offering PFE internships in Tunisia",
+            "metaDescription": "Every company with open PFE internships, with its PFE book: its subjects, how many and the deadline.",
+            "crumbs": "Breadcrumb",
+            "crumb": "Companies",
+            "title": "The companies hiring PFE interns",
+            "intro": "Every company with open subjects, with its PFE book when it publishes one: all its subjects, the page they come from and the deadline.",
+            "statCompanies": "companies",
+            "statBooks": "PFE books",
+            "statTopics": "open subjects",
+            "booksTitle": "The fullest PFE books",
+            "booksText": "The companies with the most subjects in their PFE book.",
+            "bookTopics": "{count, plural, one {# subject in its PFE book} other {# subjects in its PFE book}}",
+            "allTitle": "All companies",
+            "search": "Find a company",
+            "all": "All",
+            "withBook": "With a PFE book",
+            "everyLetter": "All",
+            "book": "PFE book",
+            "topics": "{count, plural, one {# subject} other {# subjects}}",
+            "see": "See the subjects",
+            "more": "See more companies",
+            "none": "No company matches.",
+            "missingTitle": "Your company is not on the list?",
+            "missingText": "Find the people to contact and send an open application from your Gmail.",
+            "missingCta": "Find the recruiter"
         }
     }
 }
