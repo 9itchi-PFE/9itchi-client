@@ -82,6 +82,13 @@
             radial-gradient(farthest-side at 0 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) left center / 10px 100% no-repeat scroll,
             radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) right center / 10px 100% no-repeat scroll;
     }
+    /* A row that scrolls sideways without showing its scrollbar (the scroll-hint-x shadows say there is more). */
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
     /* Shimmering loading placeholder. */
     .sk {
         background: linear-gradient(90deg, #eceef1 0%, #f7f8f9 45%, #eceef1 90%);
