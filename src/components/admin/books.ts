@@ -2,12 +2,13 @@ import type { AutoPublishRun, BookCommon, BookEdit, BookTopic } from '@/types/jo
 import type { WorkMode } from '@/types/preferences'
 import { number } from './collect'
 
-// topicState is the « État » of a topic on the check screen: published and hidden topics say so, the others are
-// ready or still to check.
-export type TopicState = 'published' | 'hidden' | 'ready' | 'check'
+// topicState is the « État » of a topic on the check screen: published, hidden and archived topics say so, the others
+// are ready or still to check.
+export type TopicState = 'published' | 'hidden' | 'archived' | 'ready' | 'check'
 export function topicState(t: Pick<BookTopic, 'review_status' | 'ready'>): TopicState {
     if (t.review_status === 'published') return 'published'
     if (t.review_status === 'hidden') return 'hidden'
+    if (t.review_status === 'archived') return 'archived'
     return t.ready ? 'ready' : 'check'
 }
 

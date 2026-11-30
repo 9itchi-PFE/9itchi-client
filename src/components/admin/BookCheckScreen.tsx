@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button, ButtonLink } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, TextArea, inputClass } from '@/components/ui/Field'
 import { useToast } from '@/components/ui/Toast'
 import { Select } from '@/components/ui/Select'
-import { useAdminBook, useBookPdf, useDeleteBook, useEditBook, usePublishBook, useRetryBook } from '@/hooks/useAdminBooks'
+import { useAdminBook, useArchiveBook, useBookPdf, useDeleteBook, useEditBook, usePublishBook, useRetryBook } from '@/hooks/useAdminBooks'
 import { useReviewJob } from '@/hooks/useAdminJobs'
 import { cn } from '@/lib/cn'
 import type { AdminBook, BookTopic } from '@/types/job'
@@ -25,8 +26,9 @@ const statePill: Record<TopicState, string> = {
     check: 'bg-warn-bg text-warn-fg',
     published: 'bg-violet-soft text-violet-hover',
     hidden: 'bg-fill text-ink-3',
+    archived: 'bg-fill text-ink-3',
 }
-const stateKey = { ready: 'topicReady', check: 'topicCheck', published: 'statusPublished', hidden: 'statusHidden' } as const
+const stateKey = { ready: 'topicReady', check: 'topicCheck', published: 'statusPublished', hidden: 'statusHidden', archived: 'statusArchived' } as const
 const errorKey = {
     ai_unavailable: 'bookErrAi',
     no_topics: 'bookErrNoTopics',
@@ -38,13 +40,14 @@ const errorKey = {
 // Steps shows where the book stands: imported, being checked, published.
 function Steps({ book }: { book: AdminBook }) {
     const t = useTranslations('admin')
-    const at = book.status === 'published' ? 3 : book.status === 'draft' ? 2 : 1
+    const shown = book.status === 'published' || book.status === 'archived'
+    const at = shown ? 3 : book.status === 'draft' ? 2 : 1
     const steps = [t('stepImport'), t('stepCheck'), t('stepPublish')]
     return (
         <ol aria-label={t('steps')} className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0 text-[14px] font-semibold">
             {steps.map((label, i) => {
                 const n = i + 1
-                const done = n < at || book.status === 'published'
+                const done = n < at || shown
                 const current = n === at && !done
                 return (
                     <li
@@ -304,6 +307,9 @@ export default function BookCheckScreen({ id }: { id: string }) {
     const publish = usePublishBook(id)
     const retry = useRetryBook(id)
     const remove = useDeleteBook()
+    const archive = useArchiveBook(id)
+    // asking is the confirmation open: archiving or deleting the book.
+    const [asking, setAsking] = useState<'archive' | 'delete'>()
     const [picked, setPicked] = useState<Set<string> | null>(null)
     const [editing, setEditing] = useState<string>()
     const [problem, setProblem] = useState('')
@@ -366,17 +372,34 @@ export default function BookCheckScreen({ id }: { id: string }) {
         })
     }
     const doDelete = () => {
-        if (!window.confirm(t('bookDeleteConfirm', { company: book.company }))) return
         setProblem('')
         remove.mutate(book.id, {
             onSuccess: () => {
+                setAsking(undefined)
                 toast(t('bookDeleted'))
                 router.push('/admin/books')
             },
-            onError: (e) => setProblem(apiError(e) ?? t('stateError')),
+            onError: (e) => {
+                setAsking(undefined)
+                setProblem(apiError(e) ?? t('stateError'))
+            },
         })
     }
-    const read = book.status === 'draft' || book.status === 'published'
+    // doArchive archives a published book, or publishes an archived one again (no confirmation: nothing is lost).
+    const doArchive = (on: boolean) => {
+        setProblem('')
+        archive.mutate(on, {
+            onSuccess: () => {
+                setAsking(undefined)
+                toast(t(on ? 'bookArchivedToast' : 'bookRestoredToast'))
+            },
+            onError: (e) => {
+                setAsking(undefined)
+                setProblem(apiError(e) ?? t('stateError'))
+            },
+        })
+    }
+    const read = book.status === 'draft' || book.status === 'published' || book.status === 'archived'
     return (
         <div className={wrap}>
             <Steps book={book} />
@@ -428,7 +451,9 @@ export default function BookCheckScreen({ id }: { id: string }) {
             <div className="flex flex-wrap items-center gap-3 rounded-[18px] border border-line bg-white px-5 py-4">
                 {read ? (
                     <span className="me-auto text-[15px] text-ink-2">
-                        {waiting ? (
+                        {book.status === 'archived' ? (
+                            t('bookArchivedNote', { count: book.counts.archived })
+                        ) : waiting ? (
                             <>
                                 <strong className="text-ink">{t('bookSelected', { selected: selected.length, total: waiting })}</strong> {t('bookSelectedHint')}
                             </>
@@ -439,22 +464,53 @@ export default function BookCheckScreen({ id }: { id: string }) {
                 ) : (
                     <span className="me-auto" />
                 )}
-                {book.status !== 'published' ? (
-                    <Button variant="link" className="text-[#B42318] hover:text-[#912018]" onClick={doDelete} disabled={remove.isPending}>
+                {book.status !== 'importing' ? (
+                    <Button variant="link" className="text-[#B42318] hover:text-[#912018]" onClick={() => setAsking('delete')} disabled={remove.isPending}>
                         {t('bookDelete')}
                     </Button>
-                ) : (
-                    <ButtonLink href={`/books/${book.id}`} variant="secondary">
-                        {t('bookPreview')}
-                    </ButtonLink>
-                )}
-                {read && waiting ? (
+                ) : null}
+                {book.status === 'published' ? (
+                    <>
+                        <Button variant="secondary" onClick={() => setAsking('archive')} disabled={archive.isPending}>
+                            {t('bookArchive')}
+                        </Button>
+                        <ButtonLink href={`/books/${book.id}`} variant="secondary">
+                            {t('bookPreview')}
+                        </ButtonLink>
+                    </>
+                ) : null}
+                {book.status === 'archived' ? (
+                    <Button onClick={() => doArchive(false)} disabled={archive.isPending}>
+                        {t('bookRestore')}
+                    </Button>
+                ) : null}
+                {book.status !== 'archived' && read && waiting ? (
                     <Button onClick={doPublish} disabled={publish.isPending || selected.length === 0}>
                         {t('bookPublish', { count: selected.length })}
                     </Button>
                 ) : null}
             </div>
             {editing ? <TopicEditor id={editing} onClose={() => setEditing(undefined)} /> : null}
+            <ConfirmDialog
+                open={asking === 'archive'}
+                title={t('bookArchiveTitle', { company: book.company })}
+                confirmLabel={t('bookArchive')}
+                busy={archive.isPending}
+                onConfirm={() => doArchive(true)}
+                onClose={() => setAsking(undefined)}
+            >
+                {t('bookArchiveConfirm')}
+            </ConfirmDialog>
+            <ConfirmDialog
+                open={asking === 'delete'}
+                title={t('bookDeleteTitle', { company: book.company })}
+                confirmLabel={t('bookDelete')}
+                busy={remove.isPending}
+                onConfirm={doDelete}
+                onClose={() => setAsking(undefined)}
+            >
+                {book.status === 'published' || book.status === 'archived' ? t('bookDeleteShownConfirm') : t('bookDeleteConfirm', { company: book.company })}
+            </ConfirmDialog>
         </div>
     )
 }

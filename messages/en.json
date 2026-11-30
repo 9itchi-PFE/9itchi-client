@@ -2079,7 +2079,18 @@
         "noGrants": "No free usage yet.",
         "colGrantEmail": "Email",
         "colGrantQuotas": "Limits given",
-        "colGrantDate": "Date"
+        "colGrantDate": "Date",
+        "bookArchived": "Archived",
+        "statusArchived": "Archived",
+        "bookArchive": "Archive",
+        "bookArchiveTitle": "Archive the {company} book?",
+        "bookArchiveConfirm": "The book and its published topics disappear for students. Nothing is erased: applications stay, and you can publish it again at any time.",
+        "bookArchivedToast": "Book archived",
+        "bookRestore": "Publish again",
+        "bookRestoredToast": "Book published again",
+        "bookArchivedNote": "Archived: students no longer see it ({count, plural, =0 {no topic} one {# topic set aside} other {# topics set aside}}).",
+        "bookDeleteTitle": "Delete the {company} book?",
+        "bookDeleteShownConfirm": "The book, its PDF and all its topics are erased for good. Students who saved them or applied lose the offer. To only take it down, archive it."
     },
     "apply": {
         "back": "Back to the offer",
