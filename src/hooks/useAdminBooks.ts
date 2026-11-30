@@ -21,7 +21,7 @@ export function useAdminBookPage(status: BookStatus | '', page: number) {
         queryKey: adminKeys.bookPage(status, page),
         queryFn: async () => (await JobService.listAdminBookPage({ page, page_size: BOOKS_PAGE, ...(status ? { status } : {}) })).data,
         placeholderData: keepPreviousData,
-        refetchInterval: (q) => ((q.state.data?.counts.importing ?? 0) > 0 ? 3000 : false),
+        refetchInterval: (q) => ((q.state.data?.counts?.importing ?? 0) > 0 ? 3000 : false),
     })
 }
 
