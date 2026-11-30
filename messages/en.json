@@ -2839,6 +2839,35 @@
             "topCompanies": "Companies hiring",
             "allCities": "All cities",
             "allCompanies": "All companies"
+        },
+        "cities": {
+            "metaTitle": "PFE internships by city and governorate",
+            "metaDescription": "Where PFE internships are in Tunisia: the map of open offers by governorate, the cities hiring most, remote work and abroad.",
+            "crumbs": "Breadcrumb",
+            "crumb": "Cities",
+            "title": "Where are the PFE internships?",
+            "intro": "Offers are grouped by governorate: La Marsa and Le Lac count for Tunis, Enfidha and Hammam Sousse for Sousse. Click a city to see its offers and the companies hiring there.",
+            "statTunisia": "offers in Tunisia",
+            "statGovs": "governorates with offers",
+            "statRemote": "remote offers",
+            "statCountries": "other countries",
+            "mapTitle": "The map of offers in Tunisia",
+            "mapText": "The bigger the circle, the more offers. {city} has {share}% of the country’s offers.",
+            "mapLabel": "Map of Tunisia: number of PFE offers by governorate",
+            "search": "Find a governorate",
+            "headGov": "Governorate",
+            "headOffers": "Offers",
+            "noCity": "No governorate of that name has an open offer.",
+            "topTitle": "The cities hiring most",
+            "cardCount": "{count, plural, one {# offer} other {# offers}} · {share}% of the country",
+            "seeOffers": "See the offers",
+            "worldTitle": "And elsewhere in the world",
+            "worldText": "Internships at companies abroad, or to do remotely for them.",
+            "worldLabel": "World map: number of PFE offers by country",
+            "remoteText": "{count, plural, one {# offer to do from home} other {# offers to do from home}}",
+            "abroadText": "{count, plural, one {# offer outside Tunisia} other {# offers outside Tunisia}}",
+            "alertTitle": "Get the new offers in your city",
+            "alertText": "Create your account and pick your cities: 9itchi writes to you as soon as an offer comes in."
         }
     }
 }

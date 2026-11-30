@@ -2839,6 +2839,35 @@
             "topCompanies": "Entreprises qui recrutent",
             "allCities": "Toutes les villes",
             "allCompanies": "Toutes les entreprises"
+        },
+        "cities": {
+            "metaTitle": "Stages PFE par ville et par gouvernorat",
+            "metaDescription": "Où sont les stages PFE en Tunisie : la carte des offres ouvertes par gouvernorat, les villes qui recrutent le plus, le télétravail et l’étranger.",
+            "crumbs": "Fil d’Ariane",
+            "crumb": "Villes",
+            "title": "Où sont les stages PFE ?",
+            "intro": "Les offres sont rangées par gouvernorat : La Marsa et le Lac comptent pour Tunis, Enfidha et Hammam Sousse pour Sousse. Clique sur une ville pour voir ses offres et les entreprises qui y recrutent.",
+            "statTunisia": "offres en Tunisie",
+            "statGovs": "gouvernorats avec des offres",
+            "statRemote": "offres en télétravail",
+            "statCountries": "autres pays",
+            "mapTitle": "La carte des offres en Tunisie",
+            "mapText": "Plus le cercle est grand, plus il y a d’offres. {city} réunit {share} % des offres du pays.",
+            "mapLabel": "Carte de la Tunisie : nombre d’offres PFE par gouvernorat",
+            "search": "Chercher un gouvernorat",
+            "headGov": "Gouvernorat",
+            "headOffers": "Offres",
+            "noCity": "Aucun gouvernorat de ce nom n’a d’offre ouverte.",
+            "topTitle": "Les villes qui recrutent le plus",
+            "cardCount": "{count, plural, one {# offre} other {# offres}} · {share} % du pays",
+            "seeOffers": "Voir les offres",
+            "worldTitle": "Et ailleurs dans le monde",
+            "worldText": "Des stages chez des entreprises à l’étranger, ou à faire à distance pour elles.",
+            "worldLabel": "Carte du monde : nombre d’offres PFE par pays",
+            "remoteText": "{count, plural, one {# offre à faire depuis chez toi} other {# offres à faire depuis chez toi}}",
+            "abroadText": "{count, plural, one {# offre hors de Tunisie} other {# offres hors de Tunisie}}",
+            "alertTitle": "Reçois les nouvelles offres de ta ville",
+            "alertText": "Crée ton compte, choisis tes villes : 9itchi t’écrit dès qu’une offre arrive."
         }
     }
 }

@@ -61,6 +61,8 @@ export const SEO_OFFER = {
 const SOUSSE = { slug: 'sousse', name: 'Sousse', count: 1 }
 const EXEMPLE = { slug: 'societe-exemple', name: 'Société Exemple', count: 1 }
 const OTHER = { slug: 'atelier-fictif', name: 'Atelier Fictif', count: 20 }
+const REMOTE = { slug: 'teletravail', name: 'Télétravail', count: 20 }
+const COUNTRIES = [{ slug: 'tunisie', name: 'Tunisie', count: 1 }]
 const item = (o) => ({
     id: o.id,
     title: o.title,
@@ -84,7 +86,16 @@ const others = Array.from({ length: 20 }, (_, i) => ({
     work_mode: 'remote',
 }))
 function publicOffers(q) {
-    const base = { page_size: 20, cities: [SOUSSE], companies: [OTHER, EXEMPLE] }
+    const base = {
+        page_size: 20,
+        cities: [REMOTE, SOUSSE],
+        companies: [OTHER, { ...EXEMPLE, books: 1 }],
+        countries: COUNTRIES,
+        all_total: 21,
+        books: 1,
+        top_companies: [OTHER, EXEMPLE],
+        skills: [{ slug: 'react', name: 'React', count: 21 }],
+    }
     const page = Number(q.get('page') || 1)
     const res = (items, extra) => ({ status: 200, body: { ...base, ...extra, items, total: items.length } })
     let r
