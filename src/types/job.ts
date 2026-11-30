@@ -87,7 +87,7 @@ export type Book = {
 
 // Admin: a PFE book imported from its PDF (job-api /admin/books). importing: the PDF is being read; draft: to
 // check; failed: import_error says why; published: students see it.
-export type BookStatus = 'importing' | 'draft' | 'failed' | 'published'
+export type BookStatus = 'importing' | 'draft' | 'failed' | 'published' | 'archived'
 export type BookImportError = '' | 'ai_unavailable' | 'no_topics' | 'storage_error' | 'already_known' | 'partial'
 
 // BookTopic is one topic on the check screen; ready is false when the subject is short or names no skill.
@@ -98,7 +98,8 @@ export type BookTopic = {
     topic: string | null
     skills: string[]
     pdf_page: number | null
-    review_status: ReviewStatus
+    // archived: a topic of an archived book, published again with it.
+    review_status: ReviewStatus | 'archived'
     ready: boolean
     // review_note says why the automatic run left it pending (French text from job-api).
     review_note?: string
@@ -119,7 +120,7 @@ export type AdminBook = Book & {
     import_error: BookImportError
     file_name: string | null
     file_size: number | null
-    counts: { pending: number; published: number; hidden: number }
+    counts: { pending: number; published: number; hidden: number; archived: number }
     topics?: BookTopic[]
     common?: BookCommon | null
 }

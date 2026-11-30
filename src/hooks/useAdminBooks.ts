@@ -66,6 +66,15 @@ export function useRetryBook(id: string) {
     })
 }
 
+// useArchiveBook archives a published book (archive) or publishes an archived one again (restore).
+export function useArchiveBook(id: string) {
+    const qc = useQueryClient()
+    return useMutation({
+        mutationFn: async (archive: boolean) => (await (archive ? JobService.archiveBook(id) : JobService.unarchiveBook(id))).data,
+        onSuccess: (b) => settle(qc, b),
+    })
+}
+
 export function useDeleteBook() {
     const qc = useQueryClient()
     return useMutation({

@@ -19,8 +19,9 @@ const pill: Record<BookStatus, string> = {
     draft: 'bg-warn-bg text-warn-fg',
     failed: 'bg-[#FEF3F2] text-[#B42318]',
     published: 'bg-ok-bg text-ok-fg',
+    archived: 'bg-fill text-ink-3',
 }
-const pillKey = { importing: 'bookImporting', draft: 'bookDraft', failed: 'bookFailed', published: 'bookPublished' } as const
+const pillKey = { importing: 'bookImporting', draft: 'bookDraft', failed: 'bookFailed', published: 'bookPublished', archived: 'bookArchived' } as const
 
 // BookPill says where a book stands (also on its check screen).
 export function BookPill({ status }: { status: BookStatus }) {

@@ -84,6 +84,8 @@ const JobService = {
     publishBook: (id: string, jobIds: string[]) => api('job').post<AdminBook>(`/admin/books/${id}/publish`, { job_ids: jobIds }),
     retryBook: (id: string) => api('job').post<AdminBook>(`/admin/books/${id}/retry`),
     deleteBook: (id: string) => api('job').delete(`/admin/books/${id}`),
+    archiveBook: (id: string) => api('job').post<AdminBook>(`/admin/books/${id}/archive`),
+    unarchiveBook: (id: string) => api('job').post<AdminBook>(`/admin/books/${id}/unarchive`),
     // Publishes the read books in the background; started is false when a run is already going.
     startAutoPublish: () => api('job').post<{ started: boolean }>(`/admin/books/auto-publish`),
     getAutoPublish: () => api('job').get<AutoPublishRun>(`/admin/books/auto-publish`),
