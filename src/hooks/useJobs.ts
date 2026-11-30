@@ -45,6 +45,16 @@ export function usePublicJob(id: string) {
     })
 }
 
+// usePublicCompanyOffers reads the first page of a company's open offers, for someone with no account.
+export function usePublicCompanyOffers(company: string) {
+    return useQuery({
+        queryKey: [...jobKeys.all, 'public', 'company', company],
+        queryFn: async () => (await JobService.publicOffers({ company })).data,
+        enabled: company !== '',
+        retry: false,
+    })
+}
+
 export function useSimilarJobs(id: string, enabled: boolean) {
     return useQuery({ queryKey: jobKeys.similar(id), queryFn: async () => (await JobService.similarJobs(id)).data, enabled })
 }
