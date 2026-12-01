@@ -132,7 +132,9 @@ export function visibleEntries<T extends Pick<ResumeContent, 'experience' | 'edu
         experience: keep(c.experience).map(withDates),
         education: keep(c.education).map(withDates),
         projects: keep(c.projects).map((p) => {
-            const range = metaText(p.start, p.end, p.location, c.style)
+            // An imported project keeps its date in year only: it stays the date when a location is folded beside it.
+            const start = p.start?.trim() || p.end?.trim() ? p.start : p.year
+            const range = metaText(start, p.end, p.location, c.style)
             return range ? { ...p, year: range } : p
         }),
         certifications: keep(c.certifications),

@@ -74,6 +74,11 @@ describe('visibleEntries', () => {
         expect(v.experience).toHaveLength(1)
         expect(v.projects).toHaveLength(1)
     })
+    it('keeps an imported project year when a location is written beside the dates', () => {
+        const c = { experience: [], education: [], certifications: [], projects: [{ year: '2023', location: 'Sfax' }], style: { location_position: 'date' } } as never
+        const v = __ve(c) as { projects: { year: string }[] }
+        expect(v.projects[0].year.replaceAll('⁣', '')).toBe('2023 · Sfax')
+    })
 })
 
 describe('accent spots', () => {
