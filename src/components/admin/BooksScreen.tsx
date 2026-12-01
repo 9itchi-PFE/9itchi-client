@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
@@ -15,6 +15,8 @@ import { apiError, WhenText } from './SourcesScreen'
 import { pages } from './students'
 import { addToQueue, bookFilters, fileSize, importFailure, MAX_BATCH, sendable, type BookFilter, type QueueItem } from './books'
 import { when } from './collect'
+import AdminSearch from './AdminSearch'
+import { useDebounced } from './search'
 
 const pill: Record<BookStatus, string> = {
     importing: 'bg-violet-soft text-violet-hover',
@@ -296,7 +298,11 @@ export default function BooksScreen() {
     const t = useTranslations('admin')
     const [filter, setFilter] = useState<BookFilter>('all')
     const [page, setPage] = useState(1)
-    const { data: list, isLoading, isError, isPlaceholderData } = useAdminBookPage(filter === 'all' ? '' : filter, page)
+    const [typed, setTyped] = useState('')
+    const search = useDebounced(typed)
+    // A new search starts again at the first page.
+    useEffect(() => setPage(1), [search])
+    const { data: list, isLoading, isError, isPlaceholderData } = useAdminBookPage(filter === 'all' ? '' : filter, page, search)
     const filters = bookFilters(list?.counts ?? {}, filter)
     // The items count too: a job-api without counts (before admin/books-pages) still lists its books.
     const anyBook = filters[0].count > 0 || (list?.items.length ?? 0) > 0
@@ -315,6 +321,7 @@ export default function BooksScreen() {
                 <h2 id="books-h" className="m-0 text-xl font-extrabold">
                     {t('booksList')}
                 </h2>
+                {anyBook ? <AdminSearch value={typed} onChange={setTyped} hint={t('booksSearchHint')} /> : null}
                 {anyBook ? (
                     <div className="scroll-hint-x overflow-x-auto">
                         <Segmented<BookFilter>
@@ -350,7 +357,9 @@ export default function BooksScreen() {
                         </p>
                     ) : null}
                     {list && !anyBook ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noBooks')}</p> : null}
-                    {list && anyBook && data?.length === 0 ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noBooksFiltered')}</p> : null}
+                    {list && anyBook && data?.length === 0 ? (
+                        <p className="m-0 px-4 py-6 text-sm text-ink-3">{search.trim() ? t('noMatch', { search: search.trim() }) : t('noBooksFiltered')}</p>
+                    ) : null}
                     {data?.map((b) => (
                         <div role="row" key={b.id} className={cn(cols, 'min-w-[820px] border-b border-line-soft py-3.5 text-[14.5px] last:border-b-0')}>
                             <span role="cell" className="min-w-0">

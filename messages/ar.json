@@ -2094,7 +2094,15 @@
         "booksFilter": "تصفية حسب الحالة",
         "booksFilterCount": "{label} · {count}",
         "noBooksFiltered": "لا يوجد كتاب في هذه الحالة.",
-        "booksPages": "صفحات الكتب"
+        "booksPages": "صفحات الكتب",
+        "search": "بحث",
+        "noMatch": "لا شيء يطابق « {search} ».",
+        "offersSearchHint": "العنوان أو الشركة",
+        "booksSearchHint": "الشركة أو العنوان أو الملف",
+        "sourcesSearchHint": "الشركة أو الرابط أو النوع",
+        "schSearchHint": "الرمز أو الاسم",
+        "promosSearchHint": "الرمز",
+        "supportSearchHint": "الاسم أو البريد أو الرسالة"
     },
     "apply": {
         "back": "العودة إلى العرض",

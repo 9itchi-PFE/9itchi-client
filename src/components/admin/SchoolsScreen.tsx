@@ -13,6 +13,8 @@ import { schoolName } from '@/lib/schools'
 import type { School } from '@/types/school'
 import { SCHOOL_NAME_MAX, schoolInput, schoolNames } from './schools'
 import { apiError } from './SourcesScreen'
+import AdminSearch from './AdminSearch'
+import { matches } from './search'
 
 // SchoolModal adds a school (a code that stays, and its name in the three languages) or renames one: the code of a
 // school is what students' profiles keep, so it is fixed once the school exists.
@@ -100,6 +102,8 @@ export default function SchoolsScreen() {
     const [editing, setEditing] = useState<School | null>(null)
     const [adding, setAdding] = useState(false)
     const [removing, setRemoving] = useState<School | null>(null)
+    const [search, setSearch] = useState('')
+    const shown = (data ?? []).filter((s) => matches(search, s.code, s.name_fr, s.name_en, s.name_ar))
 
     const confirmRemove = () => {
         if (!removing) return
@@ -137,9 +141,10 @@ export default function SchoolsScreen() {
                         </Button>
                     </div>
                 ) : null}
+                {data?.length ? <AdminSearch value={search} onChange={setSearch} hint={t('schSearchHint')} className="mb-2" /> : null}
                 <ul aria-busy={isLoading} className="m-0 flex list-none flex-col p-0">
                     {isLoading ? <li className="sk my-2 h-14 rounded-lg" /> : null}
-                    {data?.map((s) => (
+                    {shown.map((s) => (
                         <li key={s.code} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-soft py-3.5 first:border-t-0">
                             <span dir="ltr" className="w-[140px] flex-none truncate font-mono text-[13.5px] font-bold">
                                 {s.code}
@@ -167,6 +172,7 @@ export default function SchoolsScreen() {
                     ))}
                 </ul>
                 {data && data.length === 0 ? <p className="m-0 py-4 text-sm text-ink-3">{t('schEmpty')}</p> : null}
+                {data?.length && !shown.length ? <p className="m-0 py-4 text-sm text-ink-3">{t('noMatch', { search: search.trim() })}</p> : null}
             </section>
             <p className="m-0 max-w-[760px] text-[13.5px] leading-[1.55] text-ink-3">{t('schNote')}</p>
             {adding ? <SchoolModal onClose={() => setAdding(false)} /> : null}

@@ -12,6 +12,8 @@ import { useDeleteSource, useRunSource, useSaveSource, useSources } from '@/hook
 import { cn } from '@/lib/cn'
 import { BOARD_KINDS, type Source, type SourceKind } from '@/types/job'
 import { boardKind, cap, health, KIND_NAMES, places, sourceLook, when, type SourceLook, type When } from './collect'
+import AdminSearch from './AdminSearch'
+import { matches } from './search'
 
 const EVERY = [6, 12, 24, 168]
 
@@ -190,6 +192,8 @@ export default function SourcesScreen() {
     const run = useRunSource()
     // undefined: closed; null: a new source; a source: editing it.
     const [editing, setEditing] = useState<Source | null | undefined>(undefined)
+    const [search, setSearch] = useState('')
+    const shown = (data?.items ?? []).filter((src) => matches(search, src.company, src.careers_url, src.kind))
     const s = data?.stats
     const now = new Date()
     const cols = 'grid grid-cols-[1.3fr_1fr_1fr_1fr_1.3fr_90px] items-center gap-3 px-4'
@@ -214,6 +218,7 @@ export default function SourcesScreen() {
                         {t('addSource')}
                     </Button>
                 </div>
+                {data?.items.length ? <AdminSearch value={search} onChange={setSearch} hint={t('sourcesSearchHint')} /> : null}
                 <div role="table" aria-labelledby="sources-h" className="overflow-x-auto">
                     <div role="row" className={cn(cols, 'min-w-[860px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
                         <span role="columnheader">{t('colSource')}</span>
@@ -227,7 +232,8 @@ export default function SourcesScreen() {
                     </div>
                     {isLoading ? <div className="sk m-4 h-12 rounded-lg" /> : null}
                     {data && data.items.length === 0 ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noSources')}</p> : null}
-                    {data?.items.map((src) => {
+                    {data?.items.length && !shown.length ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noMatch', { search: search.trim() })}</p> : null}
+                    {shown.map((src) => {
                         const look = sourceLook(src)
                         const h = health(src, now)
                         return (

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -8,10 +9,12 @@ import { Thread } from '@/components/chat/Thread'
 import { useLiveChat } from '@/components/chat/useLiveChat'
 import { Button } from '@/components/ui/Button'
 import { initials } from '@/components/layouts/StudentLayout/AccountMenu'
-import { useAdminUser } from '@/hooks/useAdminUsers'
+import { useAdminUser, useAdminUserMap } from '@/hooks/useAdminUsers'
 import { useConversations, useSetResolved } from '@/hooks/useChat'
 import { cn } from '@/lib/cn'
 import type { Conversation } from '@/types/chat'
+import AdminSearch from './AdminSearch'
+import { matches } from './search'
 
 // Who is the name of the student of a conversation, read from account-api (kept for the visit).
 function useWho(userId: string) {
@@ -105,11 +108,16 @@ function Open({ conversation }: { conversation: Conversation }) {
 // first; any admin reads and answers.
 export default function SupportScreen() {
     const t = useTranslations('chat')
+    const ta = useTranslations('admin')
     const router = useRouter()
     const params = useSearchParams()
     const { data, isLoading, isError } = useConversations()
-    const items = data?.items ?? []
-    useLiveChat(items.map((c) => c.id))
+    const all = data?.items ?? []
+    useLiveChat(all.map((c) => c.id))
+    // The search reads the student's name and email, and the last message.
+    const [search, setSearch] = useState('')
+    const users = useAdminUserMap(search.trim() ? all.map((c) => c.user_id) : [])
+    const items = all.filter((c) => matches(search, users.get(c.user_id)?.name, users.get(c.user_id)?.email, c.last_message?.content))
     const id = picked(params.get('c'), items) || items[0]?.id || ''
     const open = items.find((c) => c.id === id)
     return (
@@ -124,9 +132,11 @@ export default function SupportScreen() {
                 </p>
             ) : null}
             <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)_280px]">
-                <nav aria-label={t('conversations')} className="rounded-[22px] border border-line bg-white p-2.5">
+                <nav aria-label={t('conversations')} className="flex flex-col gap-2 rounded-[22px] border border-line bg-white p-2.5">
+                    {all.length ? <AdminSearch value={search} onChange={setSearch} hint={ta('supportSearchHint')} className="sm:w-full" /> : null}
                     {isLoading ? <div className="sk m-2 h-12 rounded-lg" /> : null}
-                    {data && items.length === 0 ? <p className="m-0 p-3 text-sm text-ink-3">{t('inboxEmpty')}</p> : null}
+                    {data && all.length === 0 ? <p className="m-0 p-3 text-sm text-ink-3">{t('inboxEmpty')}</p> : null}
+                    {all.length && !items.length ? <p className="m-0 p-3 text-sm text-ink-3">{ta('noMatch', { search: search.trim() })}</p> : null}
                     <ul className="m-0 flex list-none flex-col gap-1 p-0">
                         {items.map((c) => (
                             <InboxRow

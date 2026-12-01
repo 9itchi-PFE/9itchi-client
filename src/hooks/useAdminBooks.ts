@@ -14,12 +14,14 @@ export function useAdminBooks() {
     })
 }
 
-// useAdminBookPage is one page of the books list in a status ('' = all), with the count of each status; while a book
+// useAdminBookPage is one page of the books list in a status ('' = all) whose company, title or file contains q, with the count of each status; while a book
 // is being read, it asks again every 3 seconds.
-export function useAdminBookPage(status: BookStatus | '', page: number) {
+export function useAdminBookPage(status: BookStatus | '', page: number, q = '') {
+    const search = q.trim()
     return useQuery({
-        queryKey: adminKeys.bookPage(status, page),
-        queryFn: async () => (await JobService.listAdminBookPage({ page, page_size: BOOKS_PAGE, ...(status ? { status } : {}) })).data,
+        queryKey: [...adminKeys.bookPage(status, page), search],
+        queryFn: async () =>
+            (await JobService.listAdminBookPage({ page, page_size: BOOKS_PAGE, ...(status ? { status } : {}), ...(search ? { q: search } : {}) })).data,
         placeholderData: keepPreviousData,
         refetchInterval: (q) => ((q.state.data?.counts?.importing ?? 0) > 0 ? 3000 : false),
     })

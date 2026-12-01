@@ -17,6 +17,8 @@ import { TOPICS, type WorkMode } from '@/types/preferences'
 import LogoField from './LogoField'
 import { apiError, WhenText } from './SourcesScreen'
 import { checks, number, places, status, toEdit, when, type Status } from './collect'
+import AdminSearch from './AdminSearch'
+import { useDebounced } from './search'
 
 const badge: Record<Status, string> = {
     pending: 'bg-violet-soft text-violet-hover',
@@ -320,9 +322,13 @@ export default function ReviewScreen() {
     const [importing, setImporting] = useState(false)
     // The source and origin filters narrow the queue and its tab counts.
     const [filter, setFilter] = useState<ReviewFilter>({})
+    // The search narrows the queue and its tab counts too, once the admin stops typing.
+    const [typed, setTyped] = useState('')
+    const search = useDebounced(typed).trim()
+    useEffect(() => setPicked(undefined), [search])
     const sources = useSources()
     const origin = useOrigin()
-    const list = useReviewList(tab, filter)
+    const list = useReviewList(tab, search ? { ...filter, q: search } : filter)
     const items = list.data?.items ?? []
     const counts = list.data?.counts
     // The picked offer stays shown after an action moves it to another queue; otherwise the first of the queue.
@@ -361,6 +367,7 @@ export default function ReviewScreen() {
                         { value: 'hidden', label: t('tabHidden', { count: counts?.hidden ?? 0 }) },
                     ]}
                 />
+                <AdminSearch value={typed} onChange={setTyped} hint={t('offersSearchHint')} className="sm:w-[300px]" />
                 <label className="flex w-full max-w-[240px] flex-col gap-1 text-[13px] font-medium text-ink-3">
                     {t('filterSource')}
                     <Select
@@ -403,7 +410,9 @@ export default function ReviewScreen() {
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
                 <div className="overflow-hidden rounded-[18px] border border-line bg-white">
                     {list.isLoading ? <div className="sk m-4 h-14 rounded-lg" /> : null}
-                    {list.data && items.length === 0 ? <p className="m-0 px-5 py-8 text-[15px] text-ink-3">{t('emptyQueue')}</p> : null}
+                    {list.data && items.length === 0 ? (
+                        <p className="m-0 px-5 py-8 text-[15px] text-ink-3">{search ? t('noMatch', { search }) : t('emptyQueue')}</p>
+                    ) : null}
                     {items.map((it) => (
                         <Row key={it.id} item={it} on={it.id === id} onPick={() => setPicked(it.id)} />
                     ))}

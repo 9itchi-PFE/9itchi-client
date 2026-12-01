@@ -70,7 +70,9 @@ const JobService = {
     deleteSource: (id: string) => api('job').delete(`/admin/sources/${id}`),
     runSource: (id: string) => api('job').post<Source>(`/admin/sources/${id}/run`),
     listReview: (tab: ReviewTab, f: ReviewFilter = {}, page = 1) =>
-        api('job').get<ReviewList>(`/admin/jobs`, { params: { tab, page, page_size: 50, source_id: f.source_id || undefined, origin: f.origin || undefined } }),
+        api('job').get<ReviewList>(`/admin/jobs`, {
+            params: { tab, page, page_size: 50, source_id: f.source_id || undefined, origin: f.origin || undefined, q: f.q?.trim() || undefined },
+        }),
     getReview: (id: string) => api('job').get<ReviewJob>(`/admin/jobs/${id}`),
     editReview: (id: string, e: JobEdit) => api('job').patch<ReviewJob>(`/admin/jobs/${id}`, e),
     publishJob: (id: string) => api('job').post<ReviewJob>(`/admin/jobs/${id}/publish`),
@@ -78,7 +80,8 @@ const JobService = {
     importPost: (p: PostImport) => api('job').post<ReviewJob>(`/admin/jobs/import`, p),
     // Admin: PFE books imported from their PDF. bookPdf reads the PDF 9itchi keeps (the admin's copy for any book).
     listAdminBooks: () => api('job').get<{ items: AdminBook[] }>(`/admin/books`),
-    listAdminBookPage: (params: { status?: BookStatus; page: number; page_size: number }) => api('job').get<AdminBookPage>(`/admin/books`, { params }),
+    listAdminBookPage: (params: { status?: BookStatus; q?: string; page: number; page_size: number }) =>
+        api('job').get<AdminBookPage>(`/admin/books`, { params }),
     getAdminBook: (id: string) => api('job').get<AdminBook>(`/admin/books/${id}`),
     importBook: (file: File, company: string) => {
         const form = new FormData()

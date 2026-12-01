@@ -2094,7 +2094,15 @@
         "booksFilter": "Filtrer par état",
         "booksFilterCount": "{label} · {count}",
         "noBooksFiltered": "Aucun book dans cet état.",
-        "booksPages": "Pages des books"
+        "booksPages": "Pages des books",
+        "search": "Chercher",
+        "noMatch": "Rien ne correspond à « {search} ».",
+        "offersSearchHint": "Titre ou entreprise",
+        "booksSearchHint": "Entreprise, titre ou fichier",
+        "sourcesSearchHint": "Entreprise, lien ou type",
+        "schSearchHint": "Code ou nom",
+        "promosSearchHint": "Code",
+        "supportSearchHint": "Nom, email ou message"
     },
     "apply": {
         "back": "Retour à l’offre",
