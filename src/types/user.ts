@@ -9,6 +9,8 @@ export type AdminUser = {
     language: string
     created_at: string
     updated_at: string
+    // last_login_at is the last sign-in or refresh; null if the student never signed in.
+    last_login_at?: string | null
 }
 
 export type UserStatus = '' | 'active' | 'suspended'

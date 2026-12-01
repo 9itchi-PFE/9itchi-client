@@ -31,7 +31,7 @@ export default function StudentsScreen() {
 
     const { data, isLoading, isError, isPlaceholderData } = useAdminUsers(studentsQuery(search, status, page))
     const last = pages(data?.total ?? 0)
-    const cols = 'grid grid-cols-[1.6fr_1.2fr_1fr_.8fr_100px] items-center gap-3 px-4'
+    const cols = 'grid grid-cols-[1.6fr_1.2fr_1.3fr_.8fr_100px] items-center gap-3 px-4'
     return (
         <div className="mx-auto flex max-w-[1376px] flex-col gap-6 px-8 pb-16 pt-6 md:px-[60px]">
             <div className="flex flex-col gap-2">
@@ -77,7 +77,7 @@ export default function StudentsScreen() {
                     <div role="row" className={cn(cols, 'min-w-[820px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
                         <span role="columnheader">{t('colStudent')}</span>
                         <span role="columnheader">{t('colSchool')}</span>
-                        <span role="columnheader">{t('colJoined')}</span>
+                        <span role="columnheader">{t('colLastLogin')}</span>
                         <span role="columnheader">{t('colState')}</span>
                         <span role="columnheader" className="sr-only">
                             {t('studentOpen')}
@@ -99,7 +99,17 @@ export default function StudentsScreen() {
                             <span role="cell" className="min-w-0 truncate">
                                 {u.school || '–'}
                             </span>
-                            <span role="cell">{format.dateTime(new Date(u.created_at), { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                            <span role="cell">
+                                {u.last_login_at
+                                    ? format.dateTime(new Date(u.last_login_at), {
+                                          day: 'numeric',
+                                          month: 'short',
+                                          year: 'numeric',
+                                          hour: '2-digit',
+                                          minute: '2-digit',
+                                      })
+                                    : '–'}
+                            </span>
                             <span role="cell">
                                 <span className={cn('inline-block rounded-full px-2.5 py-[3px] text-[13px] font-semibold', statusPill(u.status))}>
                                     {u.status === 'active' ? t('studentActive') : t('studentSuspended')}

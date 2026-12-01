@@ -1471,6 +1471,7 @@
         "colStudent": "الطالب",
         "colSchool": "المؤسسة",
         "colJoined": "تاريخ التسجيل",
+        "colLastLogin": "آخر اتصال",
         "studentOpen": "فتح",
         "studentOpenNamed": "فتح ملف {name}",
         "studentActive": "نشط",

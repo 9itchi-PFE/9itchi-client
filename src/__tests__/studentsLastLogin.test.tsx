@@ -1,0 +1,51 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { describe, expect, it, vi } from 'vitest'
+import StudentsScreen from '@/components/admin/StudentsScreen'
+import type { AdminUser } from '@/types/user'
+import fr from '../../messages/fr.json'
+
+const list = vi.hoisted(() => ({ items: [] as unknown[] }))
+vi.mock('@/hooks/useAdminUsers', () => ({
+    useAdminUsers: () => ({
+        data: { items: list.items, total: list.items.length, page: 1, page_size: 20 },
+        isLoading: false,
+        isError: false,
+        isPlaceholderData: false,
+    }),
+}))
+
+const student = (over: Partial<AdminUser>): AdminUser => ({
+    id: 'u1',
+    name: 'Ann',
+    email: 'ann@example.com',
+    role: 'candidate',
+    status: 'active',
+    language: 'fr',
+    created_at: '2026-01-05T09:00:00Z',
+    updated_at: '2026-01-05T09:00:00Z',
+    ...over,
+})
+
+const render = () =>
+    renderToStaticMarkup(
+        <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Tunis">
+            <StudentsScreen />
+        </NextIntlClientProvider>,
+    )
+
+describe('the students list', () => {
+    it('shows the last connection with its day and hour, in Tunis time, instead of the sign-up day', () => {
+        list.items = [student({ last_login_at: '2026-03-02T10:30:00Z' })]
+        const html = render()
+        expect(html).toContain('Dernière connexion')
+        expect(html).not.toContain('Inscrit le')
+        expect(html).toContain('2 mars 2026')
+        expect(html).toMatch(/11:30/)
+        expect(html).not.toContain('5 janv. 2026')
+    })
+    it('shows a dash for a student who never signed in', () => {
+        list.items = [student({ last_login_at: null })]
+        expect(render()).toContain('<span role="cell">–</span>')
+    })
+})
