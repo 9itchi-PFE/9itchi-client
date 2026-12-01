@@ -89,7 +89,7 @@ test('the list of every open offer is drawn on the server, page by page, with li
 
     await mockServices(page)
     await page.goto('/offres')
-    await expect(page).toHaveTitle(/^Offres de stage PFE en Tunisie/)
+    await expect(page).toHaveTitle(/^Stage PFE Tunisie 20\d\d : 21 offres ouvertes/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Offres de stage PFE en Tunisie' })).toBeVisible()
     await expect(page.getByText('21 offres de stage PFE ouvertes', { exact: false })).toBeVisible()
@@ -114,8 +114,8 @@ test('the list of every open offer is drawn on the server, page by page, with li
 test('a city and a company each have their own indexed page, and an unknown one is a 404', async ({ page, request }) => {
     await mockServices(page)
     await page.goto('/offres/ville/sousse')
-    await expect(page).toHaveTitle(/^Stage PFE à Sousse/)
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^1 offre de stage PFE ouverte à Sousse/)
+    await expect(page).toHaveTitle(/^Stage PFE à Sousse 20\d\d : 1 offre ·/)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^1 stage PFE ouvert à Sousse : Atelier Fictif/)
     await expect(page.getByRole('link', { name: 'Plateforme de réservation' })).toHaveAttribute('href', `/offres/${OFFER}`)
     await expect(page.getByRole('img', { name: 'Sousse sur la carte de la Tunisie' })).toBeAttached()
     await expect(page.getByRole('heading', { name: 'Qui recrute à Sousse' })).toBeVisible()

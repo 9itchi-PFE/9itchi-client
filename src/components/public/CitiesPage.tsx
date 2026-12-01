@@ -7,9 +7,10 @@ import type { PublicFacet, PublicOffers } from '@/types/job'
 import { TunisiaExplorer, WorldExplorer } from './maps/Explorers'
 import { GOVERNORATES } from './maps/points'
 import PublicHeader, { PublicFooter } from './PublicHeader'
+import { ABROAD, REMOTE } from './listSeo'
 
-export const REMOTE = 'teletravail'
-export const ABROAD = 'a-l-etranger'
+export { ABROAD, REMOTE }
+
 const TOP = 4
 
 // CitiesPage is /offres/villes: where the open offers are, on a map of Tunisia (bubbles per governorate) beside the

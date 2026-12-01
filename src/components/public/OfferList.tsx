@@ -7,6 +7,7 @@ import { type ListKind, filtered } from './listPaths'
 import PublicHeader, { PublicFooter } from './PublicHeader'
 import { FilterBar, Results } from './listParts'
 import SearchForm from './SearchForm'
+import { placeOf } from './listSeo'
 
 // OfferList is a public list of open offers (all, one city, one company), drawn on the server so search engines
 // read every offer: the search and filters on top, the offers, the pager, and on the end side the way to sign up and
@@ -14,7 +15,11 @@ import SearchForm from './SearchForm'
 export default async function OfferList({ list, data, filters = {} }: { list: ListKind; data: PublicOffers | null; filters?: PublicFilters }) {
     const t = await getTranslations('public.list')
     const title =
-        list.kind === 'all' ? t('allTitle') : list.kind === 'city' ? t('cityTitle', { city: list.facet.name }) : t('companyTitle', { company: list.facet.name })
+        list.kind === 'all'
+            ? t('allTitle')
+            : list.kind === 'city'
+              ? t('cityTitle', { city: list.facet.name, place: placeOf(list.facet.slug) })
+              : t('companyTitle', { company: list.facet.name })
     const narrowed = filtered(filters)
     const intro = !data
         ? null
@@ -23,7 +28,7 @@ export default async function OfferList({ list, data, filters = {} }: { list: Li
           : list.kind === 'all'
             ? t('allIntro', { count: data.total })
             : list.kind === 'city'
-              ? t('cityIntro', { count: data.total, city: list.facet.name })
+              ? t('cityIntro', { count: data.total, city: list.facet.name, place: placeOf(list.facet.slug) })
               : t('companyIntro', { count: data.total, company: list.facet.name })
 
     return (

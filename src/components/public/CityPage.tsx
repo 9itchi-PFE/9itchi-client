@@ -11,6 +11,7 @@ import { GOVERNORATES } from './maps/points'
 import OfferList from './OfferList'
 import PublicHeader, { PublicFooter } from './PublicHeader'
 import SearchForm from './SearchForm'
+import { placeOf } from './listSeo'
 
 const NEARBY = 4
 
@@ -64,9 +65,11 @@ export default async function CityPage({ list, data, filters }: { list: ListKind
                             </span>
                         </nav>
                         <h1 className="m-0 font-display text-[34px] font-extrabold leading-none tracking-[-0.02em] sm:text-[52px]">
-                            {tl('cityTitle', { city: city.name })}
+                            {tl('cityTitle', { city: city.name, place: placeOf(city.slug) })}
                         </h1>
-                        <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-2">{tl('cityIntro', { count: city.count, city: city.name })}</p>
+                        <p className="m-0 max-w-[620px] text-[16px] leading-relaxed text-ink-2">
+                            {tl('cityIntro', { count: city.count, city: city.name, place: placeOf(city.slug) })}
+                        </p>
                         <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3">
                             <Stat value={format.number(city.count)} label={t('statOffers')} accent />
                             {onMap && rank ? <Stat value={t('rank', { rank })} label={t('statRank')} /> : null}
