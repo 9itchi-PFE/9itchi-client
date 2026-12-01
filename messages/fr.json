@@ -1471,6 +1471,7 @@
         "colStudent": "Étudiant",
         "colSchool": "École",
         "colJoined": "Inscrit le",
+        "colLastLogin": "Dernière connexion",
         "studentOpen": "Ouvrir",
         "studentOpenNamed": "Ouvrir la fiche de {name}",
         "studentActive": "Actif",

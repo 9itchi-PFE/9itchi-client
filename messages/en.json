@@ -1471,6 +1471,7 @@
         "colStudent": "Student",
         "colSchool": "School",
         "colJoined": "Joined",
+        "colLastLogin": "Last connection",
         "studentOpen": "Open",
         "studentOpenNamed": "Open the file of {name}",
         "studentActive": "Active",
