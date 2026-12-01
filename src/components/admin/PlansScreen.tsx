@@ -32,6 +32,8 @@ import { cn } from '@/lib/cn'
 import type { Locale, Plan, PromoCode, Sale } from '@/types/plan'
 import FreeGrants from './FreeGrants'
 import { apiError } from './SourcesScreen'
+import AdminSearch from './AdminSearch'
+import { matches } from './search'
 import {
     ALLOWED,
     COUNTS,
@@ -747,7 +749,12 @@ function StudentCard() {
                     {t('studentTitle')}
                 </h2>
                 {data ? (
-                    <span className={cn('rounded-full px-2.5 py-[3px] text-[13px] font-semibold', data.percent > 0 ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3')}>
+                    <span
+                        className={cn(
+                            'rounded-full px-2.5 py-[3px] text-[13px] font-semibold',
+                            data.percent > 0 ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3',
+                        )}
+                    >
                         {data.percent > 0 ? t('studentOn', { percent: data.percent }) : t('studentOff')}
                     </span>
                 ) : null}
@@ -918,6 +925,8 @@ export default function PlansScreen() {
     const [editing, setEditing] = useState<PromoCode | null | undefined>(undefined)
     // The same for plans: undefined closed, null a new plan, a plan its name and period.
     const [planEditing, setPlanEditing] = useState<Plan | null | undefined>(undefined)
+    const [codeSearch, setCodeSearch] = useState('')
+    const codes = (promos.data ?? []).filter((p) => matches(codeSearch, p.code))
 
     const all = plans.data ?? []
     const free = all.find((p) => p.name === FREE_PLAN)
@@ -971,6 +980,7 @@ export default function PlansScreen() {
                     </h2>
                     <Button onClick={() => setEditing(null)}>{t('promoNew')}</Button>
                 </div>
+                {promos.data?.length ? <AdminSearch value={codeSearch} onChange={setCodeSearch} hint={t('promosSearchHint')} /> : null}
                 <div role="table" aria-labelledby="promos-h" className="overflow-x-auto">
                     <div role="row" className={cn(promoCols, 'min-w-[860px]', head)}>
                         <span role="columnheader">{t('colCode')}</span>
@@ -985,7 +995,10 @@ export default function PlansScreen() {
                     {promos.isLoading ? <div className="sk m-4 h-12 rounded-lg" /> : null}
                     {promos.isError ? <p className="m-0 px-4 py-6 text-sm text-[#B42318]">{t('promosError')}</p> : null}
                     {promos.data && promos.data.length === 0 ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noPromos')}</p> : null}
-                    {promos.data?.map((p) => {
+                    {promos.data?.length && !codes.length ? (
+                        <p className="m-0 px-4 py-6 text-sm text-ink-3">{t('noMatch', { search: codeSearch.trim() })}</p>
+                    ) : null}
+                    {codes.map((p) => {
                         const state = promoState(p, now)
                         return (
                             <div role="row" key={p.id} className={cn(promoCols, 'min-w-[860px]', line)}>

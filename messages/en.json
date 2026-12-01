@@ -2094,7 +2094,15 @@
         "booksFilter": "Filter by state",
         "booksFilterCount": "{label} · {count}",
         "noBooksFiltered": "No book in this state.",
-        "booksPages": "Book pages"
+        "booksPages": "Book pages",
+        "search": "Search",
+        "noMatch": "Nothing matches “{search}”.",
+        "offersSearchHint": "Title or company",
+        "booksSearchHint": "Company, title or file",
+        "sourcesSearchHint": "Company, link or kind",
+        "schSearchHint": "Code or name",
+        "promosSearchHint": "Code",
+        "supportSearchHint": "Name, email or message"
     },
     "apply": {
         "back": "Back to the offer",

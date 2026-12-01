@@ -197,8 +197,9 @@ export type SourceList = { stats: CollectStats; items: Source[] }
 
 export type Origin = 'feed' | 'site' | 'link' | 'book' | 'board'
 export const ORIGINS: Origin[] = ['feed', 'site', 'link', 'book', 'board']
-// ReviewFilter narrows the review queue, and its tab counts, to one source or one origin.
-export type ReviewFilter = { source_id?: string; origin?: Origin }
+// ReviewFilter narrows the review queue, and its tab counts, to one source, one origin, or a title or company
+// containing q.
+export type ReviewFilter = { source_id?: string; origin?: Origin; q?: string }
 export type ReviewStatus = 'pending' | 'published' | 'hidden'
 export type ReviewTab = 'pending' | 'expired' | 'hidden'
 

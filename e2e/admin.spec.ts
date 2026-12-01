@@ -87,3 +87,27 @@ test('the overview and the statistics show the replies the students marked', asy
     await page.goto('/admin/stats')
     await expect(page.getByText('Réponses reçues')).toBeVisible()
 })
+
+test('the team searches the schools, and the PFE books through job-api', async ({ page }) => {
+    const asked: string[] = []
+    await mockServices(page, {
+        'GET /job/admin/books': (_req: Request, url: URL) => {
+            const q = url.searchParams.get('q') ?? ''
+            asked.push(q)
+            return { items: [], total: 0, page: 1, page_size: 20, counts: { published: 3 } }
+        },
+    })
+    await signIn(page, ADMIN)
+    await page.getByRole('link', { name: 'Écoles' }).click()
+    await expect(page.getByText('ENET’Com — École Nationale d’Électronique et des Télécommunications de Sfax')).toBeVisible()
+    await page.getByLabel('Chercher').fill('electronique')
+    await expect(page.getByText('ENET’Com — École Nationale d’Électronique et des Télécommunications de Sfax')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Modifier ENSI' })).toHaveCount(0)
+    await page.getByLabel('Chercher').fill('nulle part')
+    await expect(page.getByText('Rien ne correspond à « nulle part ».')).toBeVisible()
+
+    await page.goto('/admin/books')
+    await page.getByLabel('Chercher').fill('  Société  ')
+    await expect.poll(() => asked.at(-1)).toBe('Société')
+    await expect(page.getByText('Rien ne correspond à « Société ».')).toBeVisible()
+})

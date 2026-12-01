@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import AccountService from '@/services/AccountService'
 import EmailService from '@/services/EmailService'
 import PaymentService from '@/services/PaymentService'
@@ -25,8 +25,20 @@ export function useAdminUsers(query: UserQuery) {
     })
 }
 
+const adminUserQuery = (id: string) => ({
+    queryKey: adminUserKeys.one(id),
+    queryFn: async () => (await AccountService.getUser(id)).data,
+    enabled: !!id,
+})
+
 export function useAdminUser(id: string) {
-    return useQuery({ queryKey: adminUserKeys.one(id), queryFn: async () => (await AccountService.getUser(id)).data, enabled: !!id })
+    return useQuery(adminUserQuery(id))
+}
+
+// useAdminUserMap is the accounts of these ids, by id, as far as they are read (the same cache as useAdminUser).
+export function useAdminUserMap(ids: string[]): Map<string, AdminUser> {
+    const users = useQueries({ queries: ids.map(adminUserQuery) })
+    return new Map(users.flatMap((u) => (u.data ? [[u.data.id, u.data] as const] : [])))
 }
 
 // useSuspendUser suspends an account or lets it in again; the lists are read again.
