@@ -2848,7 +2848,7 @@
             }
         },
         "cities": {
-            "metaTitle": "PFE internships by city and governorate",
+            "metaTitle": "PFE internships by city and governorate {year}",
             "metaDescription": "Where PFE internships are in Tunisia: the map of open offers by governorate, the cities hiring most, remote work and abroad.",
             "crumbs": "Breadcrumb",
             "crumb": "Cities",
@@ -2902,7 +2902,7 @@
             "aboutCompanies": "The companies posting most there: {companies}."
         },
         "companies": {
-            "metaTitle": "Companies offering PFE internships in Tunisia",
+            "metaTitle": "PFE books {year}: the companies hiring PFE interns",
             "metaDescription": "Every company with open PFE internships, with its PFE book: its subjects, how many and the deadline.",
             "crumbs": "Breadcrumb",
             "crumb": "Companies",
@@ -2957,7 +2957,7 @@
             "others": "Other companies with a PFE book"
         },
         "how": {
-            "metaTitle": "How it works · 9itchi PFE",
+            "metaTitle": "How it works",
             "metaDescription": "Import your CV, pick your PFE offers, apply from your Gmail with a letter written for each offer, and follow your applications.",
             "crumbs": "Breadcrumb",
             "home": "Home",
@@ -3041,6 +3041,10 @@
             "endTitle": "Ready to find your PFE?",
             "endOffers": "See the offers",
             "signUp": "Create my account"
+        },
+        "meta": {
+            "homeTitle": "9itchi PFE · PFE internships in Tunisia {year} and PFE books",
+            "homeDescription": "{count, plural, =0 {The PFE internships of Tunisia} one {# open PFE internship in Tunisia} other {# open PFE internships in Tunisia}}: company PFE books, a CV fixed to recruiters' rules and a letter for each offer, sent from your Gmail."
         }
     }
 }

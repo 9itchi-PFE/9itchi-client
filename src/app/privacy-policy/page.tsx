@@ -2,7 +2,12 @@
 import type { Metadata } from 'next'
 import LegalPage, { LEGAL, LegalList } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: `Privacy Policy | ${LEGAL.app}` }
+// The site name comes from the root layout's title template.
+export const metadata: Metadata = {
+    title: 'Privacy Policy',
+    description: 'How 9itchi PFE collects, uses and protects your data, including your Gmail and CV.',
+    alternates: { canonical: '/privacy-policy' },
+}
 
 const link = (href: string, label: string) => (
     <a href={href} className="underline" target="_blank" rel="noreferrer">
@@ -81,9 +86,9 @@ export default function Page() {
                                 the request.
                             </p>
                             <p>
-                                Google user data from your Gmail connection is never part of these requests. We do not use your resume content to train our
-                                own models, and we do not take decisions with legal effect about you based solely
-                                on automated processing; results are suggestions you review.
+                                Google user data from your Gmail connection is never part of these requests. We do not use your resume content to train our own
+                                models, and we do not take decisions with legal effect about you based solely on automated processing; results are suggestions
+                                you review.
                             </p>
                         </>
                     ),

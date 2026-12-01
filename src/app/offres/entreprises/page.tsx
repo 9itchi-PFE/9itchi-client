@@ -3,11 +3,13 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { auth } from '@/auth'
 import CompaniesPage from '@/components/public/CompaniesPage'
-import { getPublicOffers } from '@/lib/publicJob'
+import { seasonYear } from '@/components/public/listSeo'
+import { breadcrumbs, getPublicOffers, ldJson } from '@/lib/publicJob'
+import { siteUrl } from '@/lib/site'
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('public.companies')
-    const title = t('metaTitle')
+    const title = t('metaTitle', { year: seasonYear() })
     const description = t('metaDescription')
     return {
         title,
@@ -23,5 +25,18 @@ export default async function Page() {
     const session = await auth()
     if (session && !session.error && session.user?.role !== 'admin') redirect('/jobs')
     const data = await getPublicOffers({})
-    return <CompaniesPage data={data === 'missing' ? null : data} />
+    const t = await getTranslations('public.list')
+    const tp = await getTranslations('public.nav')
+    const base = siteUrl()
+    const crumbs = breadcrumbs([
+        { name: t('home'), url: `${base}/` },
+        { name: t('offers'), url: `${base}/offres` },
+        { name: tp('companiesTitle'), url: `${base}/offres/entreprises` },
+    ])
+    return (
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
+            <CompaniesPage data={data === 'missing' ? null : data} />
+        </>
+    )
 }
