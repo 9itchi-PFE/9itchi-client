@@ -448,9 +448,9 @@ export default function StudentScreen({ id }: { id: string }) {
                                     value={days}
                                     onChange={(e) => setDays(e.target.value)}
                                     aria-label={t('giftDays')}
-                                    className={`${inputClass} w-20 shrink-0`}
+                                    className={cn(inputClass, 'w-24 shrink-0 text-center')}
                                 />
-                                <Button variant="secondary" className="flex-1" disabled={give.isPending || !giftValid} onClick={gift}>
+                                <Button variant="secondary" className="min-w-0 flex-1 whitespace-nowrap" disabled={give.isPending || !giftValid} onClick={gift}>
                                     {t('gift', { days: giftValid ? giftDays : 0 })}
                                 </Button>
                             </div>
