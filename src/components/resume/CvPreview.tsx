@@ -133,7 +133,12 @@ function Mark({ k, children, className, head }: { k: string; children: ReactNode
         <div
             data-sec={k}
             data-cv={head ? 'head' : undefined}
-            className={cn(className, on && 'rounded-sm bg-[#FBFAFF] outline outline-[1.5px] outline-offset-4 outline-violet [[data-fill]_&]:bg-white/10')}
+            // The frame stands out on the sides only: above and below, the next section is closer than any offset.
+            className={cn(
+                className,
+                on &&
+                    'relative rounded-sm bg-[#FBFAFF] before:pointer-events-none before:absolute before:-inset-x-1 before:inset-y-0 before:rounded-sm before:border-[1.5px] before:border-solid before:border-violet before:content-[""] [[data-fill]_&]:bg-white/10',
+            )}
             data-current={on || undefined}
         >
             {children}

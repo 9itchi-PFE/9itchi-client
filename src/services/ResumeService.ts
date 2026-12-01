@@ -31,7 +31,7 @@ const ResumeService = {
     // userUsage is how much of the plan a student used here: CVs, downloads, AI rewrites (admin).
     userUsage: (userId: string) => r().get<ResumeUsage>(`/admin/users/${userId}/usage`),
     // rewrite asks the AI for a better version of one line (or the summary) of the student's CV, within the plan.
-    rewrite: (id: string, data: { section: 'bullet' | 'summary'; text: string; language: 'fr' | 'en' | 'ar'; job_title?: string; goal?: RewriteGoal }) =>
+    rewrite: (id: string, data: { section: 'bullet' | 'summary'; text: string; language: 'fr' | 'en' | 'ar'; job_title?: string; goal?: RewriteGoal; avoid_verbs?: string[]; avoid_measures?: string[] }) =>
         r().post<{ suggestions: string[]; warnings?: string[]; limit: number | null; used: number }>(`/resumes/${id}/rewrite`, data),
     // rewriteUsage is the plan's monthly limit of AI rewrites (null: no limit) and how many the student made.
     rewriteUsage: () => r().get<{ limit: number | null; used: number }>('/me/rewrites'),
