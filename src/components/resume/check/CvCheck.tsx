@@ -332,25 +332,8 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                             {t('needHint', { count: rule.need })}
                         </p>
                     ) : null}
-                    {findings.length ? (
-                        <ol className="m-0 flex list-none flex-col gap-2 p-0">
-                            {findings.map((f, i) => (
-                                <li key={`${f.where ?? ''}|${f.was ?? ''}`}>
-                                    <FindingBox
-                                        rule={rule}
-                                        finding={f}
-                                        number={findings.length > 1 ? i + 1 : 0}
-                                        resumeId={resumeId}
-                                        content={content}
-                                        language={language}
-                                        title={title}
-                                    />
-                                </li>
-                            ))}
-                        </ol>
-                    ) : null}
                     {many && (todo.length || ready.length) ? (
-                        <div className="mt-1 flex flex-col gap-2 border-t border-line-soft pt-3">
+                        <div className="flex flex-col gap-2 rounded-lg bg-fill-3 px-3 py-2.5">
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="me-auto text-[13px] tabular-nums text-ink-3">
                                     {usage.data && limit !== 0
@@ -382,6 +365,23 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                 </p>
                             ) : null}
                         </div>
+                    ) : null}
+                    {findings.length ? (
+                        <ol className="m-0 flex list-none flex-col gap-2 p-0">
+                            {findings.map((f, i) => (
+                                <li key={`${f.where ?? ''}|${f.was ?? ''}`}>
+                                    <FindingBox
+                                        rule={rule}
+                                        finding={f}
+                                        number={findings.length > 1 ? i + 1 : 0}
+                                        resumeId={resumeId}
+                                        content={content}
+                                        language={language}
+                                        title={title}
+                                    />
+                                </li>
+                            ))}
+                        </ol>
                     ) : null}
                     {WITH_EXAMPLE.has(rule.id) ? (
                         <div className="mt-1 grid grid-cols-2 gap-2 text-[13.5px]">
