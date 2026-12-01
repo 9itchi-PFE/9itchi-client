@@ -30,16 +30,16 @@ const PLANS = {
     ],
 }
 
-test('the home page says what 9itchi does, without the steps or the prices, which students find once signed in', async ({ page }) => {
+test('the home page says what 9itchi does, the board in numbers and the lowest price, with a link to the plans', async ({ page }) => {
     await mockServices(page, { 'GET /payments/plans': PLANS })
     await page.goto('/')
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('heading', { name: /Trouve ton PFE/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Questions', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Comment ça marche' })).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: 'Tarifs' })).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Tarifs' })).toHaveCount(0)
-    await expect(page.getByText('35 DT', { exact: true })).toHaveCount(0)
+    // The board the mock job-api serves: 21 open offers.
+    await expect(page.getByRole('list', { name: 'Le site en chiffres' }).getByText('21 offres PFE ouvertes')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Abonnement dès 35 DT.' })).toHaveAttribute('href', '/comment-ca-marche#prix')
     // The free applications the admin set still answer the first question.
     await page.getByText('Est-ce que je peux postuler sans payer ?').click()
     await expect(page.getByText(/Oui, 4 fois, avec le CV que tu as importé/)).toBeVisible()
@@ -105,4 +105,15 @@ test('how it works opens to everyone, with the four steps and the questions', as
     await expect(page.getByText('Est-ce que 9itchi envoie des candidatures sans moi ?')).toBeVisible()
     await expect(page.getByText('Abonnement · à partir de 35 DT')).toBeVisible()
     await expect(page.getByText('4 candidatures envoyées avec ton CV tel quel')).toBeVisible()
+    await page.getByText('Puis-je postuler sans abonnement ?').click()
+    await expect(page.getByText(/tes 4 premières candidatures avec ton CV/)).toBeVisible()
+})
+
+test('when the Free plan sends no application, how it works says so with the price', async ({ page }) => {
+    const none = { items: [{ ...PLANS.items[0], quotas: { free_applications: 0 } }, PLANS.items[1]] }
+    await mockServices(page, { 'GET /payments/plans': none })
+    await page.goto('/comment-ca-marche')
+    await page.getByText('Puis-je postuler sans abonnement ?').click()
+    await expect(page.getByText(/il faut l’abonnement, à partir de 35 DT/)).toBeVisible()
+    await expect(page.getByText(/candidatures envoyées avec ton CV tel quel/)).toHaveCount(0)
 })

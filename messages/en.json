@@ -3045,16 +3045,23 @@
             "q2": "Where do the offers come from?",
             "a2": "From the PFE books companies publish and from their careers pages. The team checks every book before publishing it.",
             "q3": "Can I apply without a subscription?",
-            "a3": "Yes: with the free account you send your first applications with your CV as you imported it.",
+            "a3": "Yes: with the free account you send {count, plural, one {your first application} other {your first # applications}} with your CV as you imported it.",
             "q4": "Is my data shared?",
             "a4": "No. Your CV is used for your applications and your score; it only goes to the companies you apply to.",
             "endTitle": "Ready to find your PFE?",
             "endOffers": "See the offers",
-            "signUp": "Create my account"
+            "signUp": "Create my account",
+            "a3None": "The free account gives you every offer and the PFE books. To apply from 9itchi (a letter written for the offer, sent from your Gmail, tracked), you need the subscription, from {price} TND. You can always apply yourself through the offer's link.",
+            "a3NonePlain": "The free account gives you every offer and the PFE books. To apply from 9itchi, you need the subscription. You can always apply yourself through the offer's link."
         },
         "meta": {
             "homeTitle": "9itchi PFE · PFE internships in Tunisia {year} and PFE books",
             "homeDescription": "{count, plural, =0 {The PFE internships of Tunisia} one {# open PFE internship in Tunisia} other {# open PFE internships in Tunisia}}: company PFE books, a CV fixed to recruiters' rules and a letter for each offer, sent from your Gmail."
-        }
+        },
+        "boardLabel": "The site in numbers",
+        "boardOffers": "{count, plural, one {# open PFE offer} other {# open PFE offers}}",
+        "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
+        "boardDaily": "Updated every day",
+        "heroPrice": "Subscription from {price} TND."
     }
 }

@@ -1,6 +1,8 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import { dinars, paidPlan } from '@/components/billing/billing'
 import { ButtonLink } from '@/components/ui/Button'
 import { usePlans } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
@@ -16,12 +18,14 @@ export function freeApplications(plans: Plan[] | undefined): number {
     return plans?.find((p) => p.price <= 0)?.quotas?.free_applications ?? 0
 }
 
-// HomeScreen is the public home page (screen 7.1): what 9itchi does and the common questions. How it works and
-// the prices are left for the student to discover once signed in (the subscription page shows the plans).
-export default function HomeScreen() {
+// HomeScreen is the public home page (screen 7.1): what 9itchi does, the board in numbers (open offers, PFE books),
+// the lowest subscription price with a link to the plans, and the common questions.
+export default function HomeScreen({ board }: { board?: { offers: number; books: number } | null }) {
     const t = useTranslations('public')
+    const locale = useLocale()
     const plans = usePlans()
     const count = freeApplications(plans.data?.items)
+    const paid = paidPlan(plans.data?.items)
     return (
         <div className="min-h-screen min-h-dvh bg-page">
             <PublicHeader />
@@ -31,6 +35,19 @@ export default function HomeScreen() {
                         <h1 className="m-0 font-display text-[40px] font-extrabold leading-[1.02] tracking-tightish sm:text-[60px]">
                             {t('heroTitle')} <span className="rounded-xl bg-lime px-2">{t('heroTitleEnd')}</span>
                         </h1>
+                        {board && board.offers > 0 ? (
+                            <ul aria-label={t('boardLabel')} className="m-0 flex list-none flex-wrap gap-2 p-0">
+                                <li className="rounded-full border border-ink bg-white px-3.5 py-1.5 text-[14px] font-semibold">
+                                    {t('boardOffers', { count: board.offers })}
+                                </li>
+                                {board.books > 0 ? (
+                                    <li className="rounded-full border border-ink bg-white px-3.5 py-1.5 text-[14px] font-semibold">
+                                        {t('boardBooks', { count: board.books })}
+                                    </li>
+                                ) : null}
+                                <li className="rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-ink-2">{t('boardDaily')}</li>
+                            </ul>
+                        ) : null}
                         <p className="m-0 max-w-[560px] text-lg leading-relaxed text-ink-2">{t('heroText')}</p>
                         <div className="flex flex-wrap gap-3">
                             <ButtonLink href="/auth/signup" size="lg">
@@ -40,7 +57,17 @@ export default function HomeScreen() {
                                 {t('heroSecondary')}
                             </ButtonLink>
                         </div>
-                        <span className="text-sm text-ink-3">{t('heroNote')}</span>
+                        <span className="text-sm text-ink-3">
+                            {t('heroNote')}
+                            {paid ? (
+                                <>
+                                    {' '}
+                                    <Link href="/comment-ca-marche#prix" className="hit font-semibold text-ink underline">
+                                        {t('heroPrice', { price: dinars(paid.price, locale) })}
+                                    </Link>
+                                </>
+                            ) : null}
+                        </span>
                     </div>
                     {/* An illustration of what the student gets: an offer that fits, an application opened. */}
                     <div aria-hidden className="relative hidden min-h-[300px] lg:block">
