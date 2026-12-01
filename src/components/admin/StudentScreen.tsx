@@ -8,13 +8,13 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { tnd } from '@/components/billing/billing'
 import { initials } from '@/components/layouts/StudentLayout/AccountMenu'
 import { Button } from '@/components/ui/Button'
-import { TextArea } from '@/components/ui/Field'
+import { inputClass, TextArea } from '@/components/ui/Field'
 import { Spinner } from '@/components/ui/Spinner'
 import { useToast } from '@/components/ui/Toast'
 import {
     useAdminUser,
     useDeleteUser,
-    useGiveMonth,
+    useGiveDays,
     useSaveStudentNote,
     useStudentApplications,
     useStudentBuiltSends,
@@ -297,7 +297,8 @@ export default function StudentScreen({ id }: { id: string }) {
     const gmail = useStudentGmail(user?.id ?? '')
     const cv = useStudentCV(user?.id ?? '')
     const gifts = useStudentGifts(user?.id ?? '')
-    const give = useGiveMonth(user?.id ?? '')
+    const give = useGiveDays(user?.id ?? '')
+    const [days, setDays] = useState('30')
     const suspend = useSuspendUser()
     const write = useStartConversation()
     const tc = useTranslations('chat')
@@ -317,11 +318,13 @@ export default function StudentScreen({ id }: { id: string }) {
             { onSuccess: () => toast(suspended ? t('suspended') : t('reactivated')), onError: (e) => setProblem(apiError(e) ?? t('stateError')) },
         )
     }
+    const giftDays = Number(days)
+    const giftValid = Number.isInteger(giftDays) && giftDays >= 1 && giftDays <= 365
     const gift = () => {
-        if (!user || !window.confirm(t('giftConfirm', { name: user.name || user.email }))) return
+        if (!user || !giftValid || !window.confirm(t('giftConfirm', { name: user.name || user.email, days: giftDays }))) return
         setProblem('')
-        give.mutate(undefined, {
-            onSuccess: () => toast(t('gifted')),
+        give.mutate(giftDays, {
+            onSuccess: () => toast(t('gifted', { days: giftDays })),
             onError: (e) => setProblem(isAxiosError(e) && e.response?.status === 409 ? t('giftRefused') : (apiError(e) ?? t('stateError'))),
         })
     }
@@ -436,9 +439,21 @@ export default function StudentScreen({ id }: { id: string }) {
                             >
                                 {tc('writeTo', { name: (user.name || user.email).split(' ')[0] })}
                             </Button>
-                            <Button variant="secondary" disabled={give.isPending} onClick={gift}>
-                                {t('gift')}
-                            </Button>
+                            <div className="flex gap-2">
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={365}
+                                    step={1}
+                                    value={days}
+                                    onChange={(e) => setDays(e.target.value)}
+                                    aria-label={t('giftDays')}
+                                    className={`${inputClass} w-20 shrink-0`}
+                                />
+                                <Button variant="secondary" className="flex-1" disabled={give.isPending || !giftValid} onClick={gift}>
+                                    {t('gift', { days: giftValid ? giftDays : 0 })}
+                                </Button>
+                            </div>
                             {user.status === 'active' ? (
                                 <Button
                                     variant="secondary"

@@ -167,11 +167,11 @@ export function useStudentGifts(id: string) {
     })
 }
 
-// useGiveMonth gives the student 30 days; the plan and the gifts of the file are read again.
-export function useGiveMonth(id: string) {
+// useGiveDays gives the student a number of days; the plan and the gifts of the file are read again.
+export function useGiveDays(id: string) {
     const qc = useQueryClient()
     return useMutation({
-        mutationFn: async () => (await PaymentService.giveMonth(id)).data,
+        mutationFn: async (days: number) => (await PaymentService.giveDays(id, days)).data,
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: adminUserKeys.part(id, 'subscription') })
             qc.invalidateQueries({ queryKey: adminUserKeys.part(id, 'gifts') })
