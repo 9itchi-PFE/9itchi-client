@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn'
 import type { AdminBook, BookTopic } from '@/types/job'
 import { TOPICS, type Topic } from '@/types/preferences'
 import { BookPill, FileLine } from './BooksScreen'
+import { CompanyBadge } from '@/components/jobs/OfferCard'
 import LogoField from './LogoField'
 import { EditDrawer } from './ReviewScreen'
 import { apiError } from './SourcesScreen'
@@ -406,9 +407,12 @@ export default function BookCheckScreen({ id }: { id: string }) {
             <div className="flex flex-wrap items-end justify-between gap-5">
                 <div className="flex min-w-0 flex-col gap-2">
                     {back}
-                    <h1 className="m-0 font-display text-[36px] font-extrabold leading-[1.08] tracking-tightish" dir="auto">
-                        {read ? t('bookFound', { company: book.company, count: topics.length }) : t('bookOf', { company: book.company })}
-                    </h1>
+                    <div className="flex items-center gap-4">
+                        <CompanyBadge company={book.company} size={56} className="flex-none" />
+                        <h1 className="m-0 min-w-0 font-display text-[36px] font-extrabold leading-[1.08] tracking-tightish" dir="auto">
+                            {read ? t('bookFound', { company: book.company, count: topics.length }) : t('bookOf', { company: book.company })}
+                        </h1>
+                    </div>
                     <p className="m-0 max-w-[760px] text-base leading-[1.55] text-ink-3">{t('bookCheckIntro')}</p>
                     <div>
                         <BookPill status={book.status} />

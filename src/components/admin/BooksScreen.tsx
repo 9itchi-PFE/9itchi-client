@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
+import { CompanyBadge } from '@/components/jobs/OfferCard'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
 import { Segmented } from '@/components/ui/Segmented'
@@ -362,10 +363,13 @@ export default function BooksScreen() {
                     ) : null}
                     {data?.map((b) => (
                         <div role="row" key={b.id} className={cn(cols, 'min-w-[820px] border-b border-line-soft py-3.5 text-[14.5px] last:border-b-0')}>
-                            <span role="cell" className="min-w-0">
-                                <span className="block truncate font-bold text-ink">{b.company}</span>
-                                <span className="block truncate text-xs text-ink-3">
-                                    {b.title} · <WhenText value={when(b.created_at)} />
+                            <span role="cell" className="flex min-w-0 items-center gap-3">
+                                <CompanyBadge company={b.company} size={40} className="flex-none" />
+                                <span className="min-w-0">
+                                    <span className="block truncate font-bold text-ink">{b.company}</span>
+                                    <span className="block truncate text-xs text-ink-3">
+                                        {b.title} · <WhenText value={when(b.created_at)} />
+                                    </span>
                                 </span>
                             </span>
                             <span role="cell" className="min-w-0">
