@@ -1,4 +1,4 @@
-import type { Dashboard, Integration, IntegrationUpdate, Integrations } from '@/types/statistics'
+import type { Dashboard, Integration, IntegrationKey, IntegrationKeyCreate, IntegrationKeyUpdate, IntegrationUpdate, Integrations } from '@/types/statistics'
 import { api } from './ApiService'
 
 type Range = { from: string; to: string }
@@ -12,6 +12,11 @@ const StatisticsService = {
     revenue: (params?: Range) => api('statistics').get<Dashboard>(`/admin/statistics/revenue`, { params }),
     integrations: () => api('statistics').get<Integrations>(`/admin/integrations`),
     updateIntegration: (provider: string, data: IntegrationUpdate) => api('statistics').put<Integration>(`/admin/integrations/${provider}`, data),
+    // Keys of a provider: 'env-' ids come from the server configuration and are refused here (400).
+    addKey: (provider: string, data: IntegrationKeyCreate) => api('statistics').post<IntegrationKey>(`/admin/integrations/${provider}/keys`, data),
+    updateKey: (provider: string, id: string, data: IntegrationKeyUpdate) =>
+        api('statistics').patch<IntegrationKey>(`/admin/integrations/${provider}/keys/${id}`, data),
+    deleteKey: (provider: string, id: string) => api('statistics').delete(`/admin/integrations/${provider}/keys/${id}`),
 }
 
 export default StatisticsService

@@ -10,6 +10,7 @@ import { useIntegrations, useUpdateIntegration } from '@/hooks/useAdminIntegrati
 import { cn } from '@/lib/cn'
 import type { Integration } from '@/types/statistics'
 import { groupTotal, levelOf, parseQuota, type Level } from './credits'
+import KeyList from './KeyList'
 import PoolSection from './PoolSection'
 import { Kpi, apiError } from './SourcesScreen'
 
@@ -32,7 +33,7 @@ function Meter({ percent, label }: { percent: number; label: string }) {
 }
 
 // CreditsScreen is « Crédits » : what the AI providers and plugins consumed this month against their quota,
-// and where an admin replaces an API token without a deploy.
+// and where an admin manages the API keys of each provider without a deploy.
 export default function CreditsScreen() {
     const t = useTranslations('admin')
     const locale = useLocale()
@@ -89,9 +90,7 @@ export default function CreditsScreen() {
                                         <div className="flex flex-wrap items-start justify-between gap-3">
                                             <div className="flex min-w-0 flex-col gap-0.5">
                                                 <h3 className="m-0 text-lg font-extrabold">{i.label}</h3>
-                                                <span className="text-[13.5px] text-ink-3">
-                                                    {i.has_token ? t('creditsToken', { hint: i.token_hint }) : t('creditsTokenEnv')}
-                                                </span>
+                                                <span className="text-[13.5px] text-ink-3">{i.has_token ? t('creditsTokenAdmin') : t('creditsTokenEnv')}</span>
                                             </div>
                                             <Button variant="secondary" size="sm" onClick={() => setEditing(i)}>
                                                 {t('creditsEdit')}
@@ -129,6 +128,7 @@ export default function CreditsScreen() {
                                             </div>
                                             {i.balance ? <BalanceBox integration={i} balance={i.balance} /> : null}
                                         </div>
+                                        <KeyList integration={i} />
                                     </article>
                                 ))}
                         </div>
@@ -166,39 +166,31 @@ function BalanceBox({ integration, balance }: { integration: Integration; balanc
     )
 }
 
-// IntegrationModal sets the monthly quota and replaces (or removes) the API token. The token is write-only:
-// the field starts empty and an empty field leaves the current token alone.
+// IntegrationModal sets the monthly quota. API keys are managed in the card's key list.
 function IntegrationModal({ integration, onClose }: { integration: Integration; onClose: () => void }) {
     const t = useTranslations('admin')
     const toast = useToast()
     const update = useUpdateIntegration()
     const [quota, setQuota] = useState(integration.quota > 0 ? String(integration.quota) : '')
-    const [token, setToken] = useState('')
     const [error, setError] = useState<string | null>(null)
-
-    const send = (input: { quota?: number; token?: string }, done: string) =>
-        update.mutate(
-            { provider: integration.provider, input },
-            {
-                onSuccess: () => {
-                    toast(done)
-                    onClose()
-                },
-                onError: (err) => setError(apiError(err) ?? t('creditsSaveError')),
-            },
-        )
 
     const submit = (e: FormEvent) => {
         e.preventDefault()
         const q = parseQuota(quota)
         if (q === null) return setError(t('creditsQuotaInvalid'))
-        const input: { quota?: number; token?: string } = {}
         const next = q === '' ? 0 : q
-        if (next !== integration.quota) input.quota = next
-        if (token.trim() !== '') input.token = token.trim()
-        if (Object.keys(input).length === 0) return onClose()
+        if (next === integration.quota) return onClose()
         setError(null)
-        send(input, t('creditsSaved', { name: integration.label }))
+        update.mutate(
+            { provider: integration.provider, input: { quota: next } },
+            {
+                onSuccess: () => {
+                    toast(t('creditsSaved', { name: integration.label }))
+                    onClose()
+                },
+                onError: (err) => setError(apiError(err) ?? t('creditsSaveError')),
+            },
+        )
     }
 
     return (
@@ -211,16 +203,6 @@ function IntegrationModal({ integration, onClose }: { integration: Integration; 
                     onChange={(e) => setQuota(e.target.value)}
                     placeholder={t('creditsQuotaHint')}
                 />
-                <Field
-                    label={t('creditsTokenLabel')}
-                    type="password"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={token}
-                    onChange={(e) => setToken(e.target.value)}
-                    placeholder={integration.has_token ? integration.token_hint : t('creditsTokenPlaceholder')}
-                />
-                <p className="m-0 text-[13px] text-ink-3">{t('creditsTokenNote')}</p>
                 {error ? (
                     <p role="alert" className="m-0 text-sm text-[#B42318]">
                         {error}
@@ -230,18 +212,6 @@ function IntegrationModal({ integration, onClose }: { integration: Integration; 
                     <Button type="submit" disabled={update.isPending}>
                         {t('creditsSave')}
                     </Button>
-                    {integration.has_token ? (
-                        <Button
-                            type="button"
-                            variant="link"
-                            size="sm"
-                            className="text-ink-3"
-                            disabled={update.isPending}
-                            onClick={() => send({ token: '' }, t('creditsTokenRemoved'))}
-                        >
-                            {t('creditsTokenRemove')}
-                        </Button>
-                    ) : null}
                 </div>
             </form>
         </Modal>

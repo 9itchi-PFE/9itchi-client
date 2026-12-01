@@ -18,8 +18,26 @@ export type Integration = {
     has_token: boolean
     token_hint: string
     // What is left on the provider account right now (all its users, not only 9itchi); null when unknown.
+    // With several keys it is the sum over the keys in use.
+    balance?: { left: number; limit: number; resets_on: string } | null
+    keys: IntegrationKey[]
+}
+// One API key of a provider: added here by an admin ('admin', editable) or read from the server configuration ('env',
+// read-only, id 'env-<fingerprint>'). active = the key is in use: an enabled admin key, or an env key while the provider
+// has no enabled admin key. used = what 9itchi spent with it this month.
+export type IntegrationKey = {
+    id: string
+    label: string
+    hint: string
+    source: 'admin' | 'env'
+    enabled: boolean
+    used: number
+    active: boolean
     balance?: { left: number; limit: number; resets_on: string } | null
 }
 export type Integrations = { month: string; integrations: Integration[] }
-// quota sets the monthly quota (0 = none); token replaces the API token ('' removes it). Send only what changes.
-export type IntegrationUpdate = { quota?: number; token?: string }
+// quota sets the monthly quota (0 = none). Keys have their own routes.
+export type IntegrationUpdate = { quota?: number }
+export type IntegrationKeyCreate = { label?: string; token: string }
+// token replaces the key's value; send only what changes.
+export type IntegrationKeyUpdate = { label?: string; enabled?: boolean; token?: string }
