@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import LegalPage, { LEGAL, LegalList } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Cookie Policy' }
+// The site name comes from the root layout's title template.
+export const metadata: Metadata = {
+    title: 'Cookie Policy',
+    description: 'The cookies 9itchi PFE sets: only those needed to sign in and remember your language.',
+    alternates: { canonical: '/cookies' },
+}
 
 // The cookies 9itchi sets, all strictly necessary: no advertising, analytics or cross-site tracking cookie, so no
 // consent banner. Keep this list in step with the code (Auth.js cookies, NEXT_LOCALE in LanguageSelect).

@@ -78,6 +78,23 @@ test('the home page says who runs the site', async ({ page }) => {
     const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]')
     expect(data[0]).toMatchObject({ '@type': 'Organization', name: '9itchi PFE' })
     expect(data[1]).toMatchObject({ '@type': 'WebSite' })
+    // The search title names the season and the description the open offers (the mock board has 21).
+    await expect(page).toHaveTitle(/^9itchi PFE · Stage PFE Tunisie 20\d\d et PFE books$/)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^21 offres de stage PFE ouvertes en Tunisie/)
+})
+
+test('the how-it-works and legal pages carry the site name once, with their own canonical address', async ({ page }) => {
+    await mockServices(page)
+    for (const [path, title] of [
+        ['/comment-ca-marche', 'Comment ça marche'],
+        ['/privacy-policy', 'Privacy Policy'],
+        ['/terms-conditions', 'Terms and Conditions'],
+        ['/cookies', 'Cookie Policy'],
+    ]) {
+        await page.goto(path)
+        await expect(page).toHaveTitle(`${title} · 9itchi PFE`)
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`))
+    }
 })
 
 test('the list of every open offer is drawn on the server, page by page, with links to cities and companies', async ({ page, request }) => {
@@ -189,7 +206,7 @@ test('the companies page lists every company, those with a PFE book first', asyn
 
     await mockServices(page)
     await page.goto('/offres/entreprises')
-    await expect(page).toHaveTitle(/^Entreprises qui proposent des stages PFE/)
+    await expect(page).toHaveTitle(/^PFE books 20\d\d : les entreprises qui recrutent en PFE · 9itchi PFE$/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/offres\/entreprises$/)
     await page.getByRole('button', { name: 'Avec un PFE book' }).click()
     await expect(page.getByRole('link', { name: /Atelier Fictif/ })).toBeHidden()

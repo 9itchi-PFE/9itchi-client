@@ -2,7 +2,12 @@
 import type { Metadata } from 'next'
 import LegalPage, { LEGAL, LegalList } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: `Terms and Conditions | ${LEGAL.app}` }
+// The site name comes from the root layout's title template.
+export const metadata: Metadata = {
+    title: 'Terms and Conditions',
+    description: 'The terms of use of 9itchi PFE: accounts, sending applications from Gmail, AI content, plans and payments.',
+    alternates: { canonical: '/terms-conditions' },
+}
 
 const link = (href: string, label: string) => (
     <a href={href} className="underline" target="_blank" rel="noreferrer">

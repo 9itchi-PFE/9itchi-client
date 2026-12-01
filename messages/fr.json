@@ -2848,7 +2848,7 @@
             }
         },
         "cities": {
-            "metaTitle": "Stages PFE par ville et par gouvernorat",
+            "metaTitle": "Stages PFE par ville et gouvernorat {year}",
             "metaDescription": "Où sont les stages PFE en Tunisie : la carte des offres ouvertes par gouvernorat, les villes qui recrutent le plus, le télétravail et l’étranger.",
             "crumbs": "Fil d’Ariane",
             "crumb": "Villes",
@@ -2902,7 +2902,7 @@
             "aboutCompanies": "Les entreprises qui y publient le plus : {companies}."
         },
         "companies": {
-            "metaTitle": "Entreprises qui proposent des stages PFE en Tunisie",
+            "metaTitle": "PFE books {year} : les entreprises qui recrutent en PFE",
             "metaDescription": "Toutes les entreprises qui ont des stages PFE ouverts, avec leur PFE book : leurs sujets, leur nombre et la date limite.",
             "crumbs": "Fil d’Ariane",
             "crumb": "Entreprises",
@@ -2957,7 +2957,7 @@
             "others": "D’autres entreprises avec un PFE book"
         },
         "how": {
-            "metaTitle": "Comment ça marche · 9itchi PFE",
+            "metaTitle": "Comment ça marche",
             "metaDescription": "Importe ton CV, choisis tes offres PFE, postule depuis ton Gmail avec une lettre écrite pour chaque offre, et suis tes candidatures.",
             "crumbs": "Fil d’Ariane",
             "home": "Accueil",
@@ -3041,6 +3041,10 @@
             "endTitle": "Prêt·e à trouver ton PFE ?",
             "endOffers": "Voir les offres",
             "signUp": "Créer mon compte"
+        },
+        "meta": {
+            "homeTitle": "9itchi PFE · Stage PFE Tunisie {year} et PFE books",
+            "homeDescription": "{count, plural, =0 {Les offres de stage PFE de Tunisie} one {# offre de stage PFE ouverte en Tunisie} other {# offres de stage PFE ouvertes en Tunisie}} : les PFE books des entreprises, un CV corrigé selon les règles des recruteurs et une lettre pour chaque offre, envoyée depuis ton Gmail."
         }
     }
 }

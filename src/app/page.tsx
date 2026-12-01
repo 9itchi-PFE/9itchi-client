@@ -1,12 +1,36 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import { auth } from '@/auth'
 import HomeScreen from '@/components/public/HomeScreen'
-import { ldJson } from '@/lib/publicJob'
+import { seasonYear } from '@/components/public/listSeo'
+import { getPublicOffers, ldJson } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
 
-// The canonical address is set here and not in the root layout, which every other page would inherit.
-export const metadata: Metadata = { alternates: { canonical: '/' } }
+// What searchers type (stage PFE, Tunisie, the season's year, PFE book) and how many offers are open today. The
+// canonical address is set here and not in the root layout, which every other page would inherit.
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('public.meta')
+    const offers = await getPublicOffers({})
+    const title = t('homeTitle', { year: seasonYear() })
+    const description = t('homeDescription', { count: offers && offers !== 'missing' ? (offers.all_total ?? offers.total) : 0 })
+    return {
+        title: { absolute: title },
+        description,
+        alternates: { canonical: '/' },
+        // A page's openGraph replaces the layout's whole: the site name, locale and logo are given again.
+        openGraph: {
+            type: 'website',
+            siteName: '9itchi PFE',
+            locale: 'fr_TN',
+            title,
+            description,
+            url: '/',
+            images: [{ url: '/img/9itchi-logo.png', alt: '9itchi PFE' }],
+        },
+        twitter: { card: 'summary', title, description, images: ['/img/9itchi-logo.png'] },
+    }
+}
 
 // Screen 7.1. A signed-in visitor goes straight to their own home: the offers, or the admin.
 export default async function Home() {
