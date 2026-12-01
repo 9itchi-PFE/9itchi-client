@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { LockMark, useLock } from '@/components/billing/Lock'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import Paywall from '@/components/outreach/Paywall'
@@ -195,6 +195,51 @@ export default function CvCheck({ id }: { id: string }) {
     )
 }
 
+type Lang = 'fr' | 'en' | 'ar'
+const langOf = (language: string | null): Lang => (language === 'en' || language === 'ar' ? language : 'fr')
+const findingKey = (f: Finding) => `${f.where ?? ''}|${f.was ?? ''}`
+const REWRITE_USAGE = ['rewrite-usage']
+type RewriteUsage = { limit: number | null; used: number }
+
+// aiKind tells whether the AI can rewrite an offending line: a bullet of an experience or a project, or the summary.
+function aiKind(rule: RuleResult, f: Finding): 'bullet' | 'summary' | null {
+    if (rule.status !== 'fix' || !f.was) return null
+    if (BULLET_RULES.has(rule.id) && !!f.where && f.where !== 'summary') return 'bullet'
+    if ((rule.id === 'summary' || rule.id === 'no_first_person') && f.where === 'summary') return 'summary'
+    return null
+}
+
+// rewriteQuery is the AI proposal for one line, shared by the line's box and the rule's "suggest all": each answer
+// counts against the plan (resume-api gives back one already made without counting it) and updates the usage shown.
+// Numbers the AI cannot know stay as [NOMBRE].
+function rewriteQuery(qc: QueryClient, resumeId: string, rule: RuleResult, f: Finding, lang: Lang, enabled: boolean) {
+    const kind = aiKind(rule, f)
+    return {
+        queryKey: ['rewrite', resumeId, rule.id, f.where, f.was],
+        queryFn: async () => {
+            try {
+                const { suggestions, warnings, limit, used } = (
+                    await ResumeService.rewrite(resumeId, {
+                        section: kind === 'summary' ? 'summary' : 'bullet',
+                        text: f.was ?? '',
+                        language: lang,
+                        ...(GOALS[rule.id] ? { goal: GOALS[rule.id] } : {}),
+                    })
+                ).data
+                // Answers running side by side may come back out of order: the count only grows.
+                qc.setQueryData<RewriteUsage>(REWRITE_USAGE, (old) => ({ limit, used: Math.max(used, old?.used ?? 0) }))
+                return { text: usableSuggestion(suggestions, f.was ?? '', rule.id, f.where), warnings: warningKeys(warnings) }
+            } catch (e) {
+                if (quotaReason(e)) qc.invalidateQueries({ queryKey: REWRITE_USAGE })
+                throw e
+            }
+        },
+        enabled: enabled && !!kind,
+        staleTime: Infinity,
+        retry: false,
+    }
+}
+
 type CardProps = { rule: RuleResult; resumeId: string; content: ResumeContent; language: string | null; title: string }
 
 function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
@@ -203,6 +248,64 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
     const findings: Finding[] = rule.status !== 'fix' ? [] : rule.findings?.length ? rule.findings : [{ where: rule.where, was: rule.was, now: rule.now }]
     const tone = rule.status === 'ok' ? 'bg-ok-bg text-ok-fg' : rule.status === 'fix' ? 'bg-warn-bg text-warn-fg' : 'bg-violet-soft text-violet-hover'
     const mark = rule.status === 'ok' ? '✓' : rule.status === 'fix' ? '!' : 'i'
+
+    // With several lines the AI can fix, the rule offers to ask for all of them within what the plan has left, then
+    // to apply every proposal at once (one version, one save).
+    const qc = useQueryClient()
+    const toast = useToast()
+    const lock = useLock('app_resumes')
+    const [batch, setBatch] = useState<Set<string>>(() => new Set())
+    const [busy, setBusy] = useState(false)
+    const lang = langOf(language)
+    const aiFindings = findings.filter((f) => aiKind(rule, f))
+    const many = aiFindings.length > 1
+    const usage = useQuery({
+        queryKey: REWRITE_USAGE,
+        queryFn: async (): Promise<RewriteUsage> => (await ResumeService.rewriteUsage()).data,
+        enabled: many && !lock.loading && !lock.locked,
+        staleTime: 60_000,
+    })
+    const results = useQueries({ queries: aiFindings.map((f) => rewriteQuery(qc, resumeId, rule, f, lang, batch.has(findingKey(f)))) })
+    const fetching = results.some((q) => q.isFetching)
+    const ready = aiFindings.flatMap((f, i) => {
+        const text = results[i].data?.text
+        return text ? [{ where: f.where ?? '', text }] : []
+    })
+    const todo = aiFindings.filter((f, i) => !results[i].isFetched && !results[i].isFetching && !batch.has(findingKey(f)))
+    const limit = usage.data?.limit ?? null
+    const left = limit === null ? todo.length : Math.max(0, limit - (usage.data?.used ?? 0))
+    const take = Math.min(todo.length, left)
+
+    const suggestAll = () => {
+        if (limit === 0) return lock.paywall()
+        setBatch((prev) => new Set([...prev, ...todo.slice(0, take).map(findingKey)]))
+    }
+    const applyAll = async () => {
+        if (lock.locked) return lock.paywall()
+        let next = content
+        let count = 0
+        for (const r of ready) {
+            const changed = setAt(next, r.where, r.text)
+            if (changed) {
+                next = changed
+                count++
+            }
+        }
+        if (!count) return
+        setBusy(true)
+        try {
+            await ResumeService.createVersion(resumeId, 'bullet_rewritten')
+            const { data } = await ResumeService.updateResume(resumeId, { content: next })
+            qc.setQueryData(resumeKeys.one(resumeId), data)
+            // Lines the fresh check still points at wait for the student to ask again.
+            setBatch(new Set())
+            await qc.invalidateQueries({ queryKey: resumeKeys.check(resumeId) })
+            qc.invalidateQueries({ queryKey: resumeKeys.versions(resumeId) })
+            toast(t(/\[(NOMBRE|NUMBER)\]/.test(ready.map((r) => r.text).join(' ')) ? 'toastAppliedMark' : 'toastAppliedAll', { count }))
+        } finally {
+            setBusy(false)
+        }
+    }
 
     return (
         <article className={cn('rounded-xl bg-white p-[18px]', rule.status === 'fix' ? 'border border-warn-line' : 'border border-line')}>
@@ -246,6 +349,40 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                             ))}
                         </ol>
                     ) : null}
+                    {many && (todo.length || ready.length) ? (
+                        <div className="mt-1 flex flex-col gap-2 border-t border-line-soft pt-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="me-auto text-[13px] tabular-nums text-ink-3">
+                                    {usage.data && limit !== 0
+                                        ? limit === null
+                                            ? t('aiUsageUnlimited', { used: usage.data.used })
+                                            : t('aiUsage', { used: usage.data.used, limit, left })
+                                        : null}
+                                </span>
+                                {todo.length ? (
+                                    <Button
+                                        variant="secondary"
+                                        className="h-9 rounded-lg px-3.5 text-[13.5px]"
+                                        disabled={fetching || usage.isLoading || (limit !== 0 && !take)}
+                                        onClick={lock.guard(suggestAll)}
+                                    >
+                                        {lock.locked ? <LockMark /> : null}
+                                        {t('suggestAll', { count: take || todo.length })}
+                                    </Button>
+                                ) : null}
+                                {ready.length ? (
+                                    <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || fetching} onClick={applyAll}>
+                                        {t('applyAll', { count: ready.length })}
+                                    </Button>
+                                ) : null}
+                            </div>
+                            {limit && take && take < todo.length ? (
+                                <p role="status" className="m-0 text-[13px] leading-[1.5] text-warn-fg">
+                                    {t('suggestAllCapped', { left: take })}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
                     {WITH_EXAMPLE.has(rule.id) ? (
                         <div className="mt-1 grid grid-cols-2 gap-2 text-[13.5px]">
                             <div className="rounded-lg border border-[#D1F0DC] bg-[#F2FBF5] px-3 py-2.5">
@@ -276,7 +413,7 @@ function FindingBox({ rule: r, finding, number, resumeId, content, language, tit
     const [busy, setBusy] = useState(false)
     const isBullet = rule.status === 'fix' && BULLET_RULES.has(rule.id) && !!rule.where && rule.where !== 'summary'
     const isSummary = rule.status === 'fix' && (rule.id === 'summary' || rule.id === 'no_first_person') && rule.where === 'summary' && !!rule.was
-    const lang = (language === 'en' || language === 'ar' ? language : 'fr') as 'fr' | 'en' | 'ar'
+    const lang = langOf(language)
 
     // A proposal for a line comes from the AI, asked only when the student presses the button: each one counts
     // against the plan (resume-api gives back one already made without counting it). Numbers it cannot know stay
@@ -285,23 +422,7 @@ function FindingBox({ rule: r, finding, number, resumeId, content, language, tit
     // Without the CV section in the plan, asking the AI and applying a change open the subscription offer.
     const lock = useLock('app_resumes')
     const needsFigure = rule.id === 'quantified_results'
-    const suggestion = useQuery({
-        queryKey: ['rewrite', resumeId, rule.id, rule.where, rule.was],
-        queryFn: async () => {
-            const { suggestions, warnings } = (
-                await ResumeService.rewrite(resumeId, {
-                    section: isSummary ? 'summary' : 'bullet',
-                    text: rule.was ?? '',
-                    language: lang,
-                    ...(GOALS[rule.id] ? { goal: GOALS[rule.id] } : {}),
-                })
-            ).data
-            return { text: usableSuggestion(suggestions, rule.was ?? '', rule.id, rule.where), warnings: warningKeys(warnings) }
-        },
-        enabled: asked && (isBullet || isSummary) && !!rule.was,
-        staleTime: Infinity,
-        retry: false,
-    })
+    const suggestion = useQuery(rewriteQuery(qc, resumeId, r, finding, lang, asked))
     const limited = quotaReason(suggestion.error)
 
     const section =
@@ -430,7 +551,7 @@ function FindingBox({ rule: r, finding, number, resumeId, content, language, tit
                   ))
                 : null}
             <div className="flex flex-wrap gap-2">
-                {(isBullet || isSummary) && !asked ? (
+                {(isBullet || isSummary) && !asked && !suggestion.isFetched && !suggestion.isFetching ? (
                     <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
                         {lock.locked ? <LockMark /> : null}
                         {t('askRewrite')}

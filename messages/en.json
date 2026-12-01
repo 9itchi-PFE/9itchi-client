@@ -904,7 +904,13 @@
         "askRewrite": "Suggest a version with AI",
         "rewritePlan": "The AI rewrite is part of the subscription.",
         "rewriteUsed": "You have used this month’s AI rewrites.",
-        "seePlans": "See the plans"
+        "seePlans": "See the plans",
+        "suggestAll": "Suggest for {count, plural, one {# line} other {all # lines}}",
+        "applyAll": "Apply {count, plural, one {the fix} other {all # fixes}}",
+        "aiUsage": "AI: {used}/{limit} used this month · {left, plural, =0 {none left} other {# left}}",
+        "aiUsageUnlimited": "AI: {used} used this month · no limit",
+        "suggestAllCapped": "You have {left, plural, one {# suggestion} other {# suggestions}} left: only the first {left, plural, one {line is} other {# lines are}} handled.",
+        "toastAppliedAll": "{count, plural, one {# line fixed} other {# lines fixed}} in your CV"
     },
     "templates": {
         "breadcrumb": "Templates",

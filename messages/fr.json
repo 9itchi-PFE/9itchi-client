@@ -904,7 +904,13 @@
         "askRewrite": "Proposer une version avec l’IA",
         "rewritePlan": "La réécriture par l’IA fait partie de l’abonnement.",
         "rewriteUsed": "Tu as utilisé les réécritures par l’IA de ce mois-ci.",
-        "seePlans": "Voir les abonnements"
+        "seePlans": "Voir les abonnements",
+        "suggestAll": "Proposer pour {count, plural, one {# ligne} other {les # lignes}}",
+        "applyAll": "Appliquer {count, plural, one {la correction} other {les # corrections}}",
+        "aiUsage": "IA : {used}/{limit} utilisées ce mois · {left, plural, =0 {plus aucune restante} one {# restante} other {# restantes}}",
+        "aiUsageUnlimited": "IA : {used} utilisées ce mois · sans limite",
+        "suggestAllCapped": "Il te reste {left, plural, one {# proposition} other {# propositions}} : {left, plural, one {seule la première ligne est traitée} other {seules les # premières lignes sont traitées}}.",
+        "toastAppliedAll": "{count, plural, one {# ligne corrigée} other {# lignes corrigées}} dans ton CV"
     },
     "templates": {
         "breadcrumb": "Modèles",

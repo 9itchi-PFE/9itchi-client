@@ -904,7 +904,13 @@
         "askRewrite": "اقتراح صيغة بالذكاء الاصطناعي",
         "rewritePlan": "إعادة الصياغة بالذكاء الاصطناعي جزء من الاشتراك.",
         "rewriteUsed": "استعملت إعادات الصياغة بالذكاء الاصطناعي لهذا الشهر.",
-        "seePlans": "الاطّلاع على الاشتراكات"
+        "seePlans": "الاطّلاع على الاشتراكات",
+        "suggestAll": "اقتراح {count, plural, one {لسطر واحد} two {للسطرين} other {لكل الأسطر (#)}}",
+        "applyAll": "تطبيق {count, plural, one {التصحيح} two {التصحيحين} other {كل التصحيحات (#)}}",
+        "aiUsage": "الذكاء الاصطناعي: {used}/{limit} هذا الشهر · {left, plural, =0 {لم يبق شيء} other {بقي #}}",
+        "aiUsageUnlimited": "الذكاء الاصطناعي: {used} هذا الشهر · بلا حد",
+        "suggestAllCapped": "بقي لك {left, plural, one {اقتراح واحد} two {اقتراحان} other {# اقتراحات}}: تُعالَج الأسطر الأولى فقط.",
+        "toastAppliedAll": "{count, plural, one {صُحّح سطر واحد} two {صُحّح سطران} other {صُحّح # سطر}} في سيرتك"
     },
     "templates": {
         "breadcrumb": "النماذج",
