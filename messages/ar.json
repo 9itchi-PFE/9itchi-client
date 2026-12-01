@@ -2786,13 +2786,10 @@
         "list": {
             "allTitle": "عروض تربص ختم الدروس (PFE) في تونس",
             "allIntro": "{count, plural, =0 {لا يوجد عرض مفتوح حاليا.} one {عرض تربص PFE واحد مفتوح، من PFE books الشركات وصفحات التوظيف.} other {# عروض تربص PFE مفتوحة، من PFE books الشركات وصفحات التوظيف.}}",
-            "allDescription": "{count, plural, one {عرض تربص PFE واحد مفتوح} other {# عروض تربص PFE مفتوحة}} في تونس، حسب المدينة وحسب الشركة. أنشئ حسابك وقدّم ترشحك بنقرة واحدة مع 9itchi PFE.",
-            "cityTitle": "تربص PFE في {city}",
-            "cityIntro": "{count, plural, one {عرض تربص PFE واحد مفتوح في {city}.} other {# عروض تربص PFE مفتوحة في {city}.}}",
-            "cityDescription": "{count, plural, one {عرض تربص PFE واحد مفتوح} other {# عروض تربص PFE مفتوحة}} في {city}: المواضيع، المنحة، المدة وآخر أجل. قدّم ترشحك بنقرة واحدة مع 9itchi PFE.",
+            "cityTitle": "{place, select, remote {تربص PFE عن بعد} abroad {تربص PFE في الخارج} other {تربص PFE في {city}}}",
+            "cityIntro": "{count, plural, one {عرض تربص PFE واحد مفتوح} other {# عروض تربص PFE مفتوحة}} {place, select, remote {عن بعد} abroad {في الخارج} other {في {city}}}.",
             "companyTitle": "تربص PFE لدى {company}",
             "companyIntro": "{count, plural, one {موضوع تربص PFE واحد مفتوح لدى {company}.} other {# مواضيع تربص PFE مفتوحة لدى {company}.}}",
-            "companyDescription": "{count, plural, one {موضوع تربص PFE واحد مفتوح} other {# مواضيع تربص PFE مفتوحة}} لدى {company}: المنحة، المدة، المكان وآخر أجل. قدّم ترشحك بنقرة واحدة مع 9itchi PFE.",
             "pageSuffix": "الصفحة {page}",
             "home": "الرئيسية",
             "offers": "العروض",
@@ -2838,7 +2835,17 @@
             "topCities": "المدن الأكثر طلباً",
             "topCompanies": "شركات توظّف",
             "allCities": "كل المدن",
-            "allCompanies": "كل الشركات"
+            "allCompanies": "كل الشركات",
+            "seo": {
+                "allTitle": "تربص PFE في تونس {year}: {count, plural, one {عرض واحد مفتوح} other {# عرضًا مفتوحًا}}",
+                "allDescription": "{count, plural, one {تربص PFE واحد مفتوح} other {# تربص PFE مفتوح}} في تونس لسنة {year}: كتيبات PFE للشركات، مواضيع حسب المدينة، المنحة وآخر أجل. قدّم في نقرة واحدة.",
+                "cityTitle": "{place, select, remote {تربص PFE عن بعد} abroad {تربص PFE في الخارج} other {تربص PFE في {city}}} {year}: {count, plural, one {عرض واحد} other {# عرضًا}}",
+                "cityDescription": "{count, plural, one {تربص PFE واحد مفتوح} other {# تربص PFE مفتوح}} {place, select, remote {عن بعد} abroad {خارج تونس} other {في {city}}}{names, select, none {} other {: {names}}}. المواضيع، المنحة، المدة وآخر أجل. قدّم في نقرة واحدة.",
+                "bookTitle": "كتيب PFE {company} {year}: {count, plural, one {موضوع واحد} other {# موضوعًا}}",
+                "bookDescription": "{count, plural, one {الموضوع} other {المواضيع الـ #}} في كتيب PFE {company} لسنة {year}{skills, select, none {} other {: {skills}}}. المكان، المدة وآخر أجل. قدّم في نقرة واحدة.",
+                "companyTitle": "تربص PFE لدى {company} {year}: {count, plural, one {عرض واحد} other {# عرضًا}}",
+                "companyDescription": "{count, plural, one {تربص PFE واحد مفتوح} other {# تربص PFE مفتوح}} لدى {company}{skills, select, none {} other {: {skills}}}. المكان، المدة وآخر أجل. قدّم في نقرة واحدة."
+            }
         },
         "cities": {
             "metaTitle": "تربصات PFE حسب المدينة والولاية",

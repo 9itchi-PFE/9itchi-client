@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { auth } from '@/auth'
 import { breadcrumbs, getPublicOffers, ldJson } from '@/lib/publicJob'
+import { firstNames, placeOf, seasonYear } from './listSeo'
 import { siteUrl } from '@/lib/site'
 import type { PublicFilters, PublicOffers } from '@/types/job'
 import { basePath, filtered, filtersOf, type ListKind, pageOf, pagePath, query, type SearchParams } from './listPaths'
@@ -44,15 +45,20 @@ export function listPage(
         const { slug, page, filters, data } = await load(pick, props)
         const list = kindOf(slug, pick(slug), data)
         if (!data || !list) return { title: t('allTitle'), robots: { index: false } }
+        // What searchers type: the season's year, the number of offers, « PFE book » for a company that has one, and
+        // the names that are on the page (its companies for a city, its skills for a company).
         const count = data.total
-        let title = t('allTitle')
-        let description = t('allDescription', { count })
+        const year = seasonYear()
+        let title = t('seo.allTitle', { count, year })
+        let description = t('seo.allDescription', { count, year })
         if (list.kind === 'city') {
-            title = t('cityTitle', { city: list.facet.name })
-            description = t('cityDescription', { count, city: list.facet.name })
+            const place = placeOf(list.facet.slug)
+            title = t('seo.cityTitle', { count, year, place, city: list.facet.name })
+            description = t('seo.cityDescription', { count, place, city: list.facet.name, names: firstNames(data.top_companies) })
         } else if (list.kind === 'company') {
-            title = t('companyTitle', { company: list.facet.name })
-            description = t('companyDescription', { count, company: list.facet.name })
+            const kind = list.facet.books ? 'book' : 'company'
+            title = t(`seo.${kind}Title`, { count, year, company: list.facet.name })
+            description = t(`seo.${kind}Description`, { count, year, company: list.facet.name, skills: firstNames(data.skills) })
         }
         if (page > 1) title = `${title} · ${t('pageSuffix', { page })}`
         // A search or a filter narrows a list already indexed: such a page points to the list and is not indexed.

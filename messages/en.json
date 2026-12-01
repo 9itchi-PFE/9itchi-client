@@ -2786,13 +2786,10 @@
         "list": {
             "allTitle": "Final-year internships (PFE) in Tunisia",
             "allIntro": "{count, plural, =0 {No open offer right now.} one {# open final-year internship, from company PFE books and careers pages.} other {# open final-year internships, from company PFE books and careers pages.}}",
-            "allDescription": "{count, plural, one {# open final-year internship} other {# open final-year internships}} (PFE) in Tunisia, by city and by company. Create your account and apply in one click with 9itchi PFE.",
-            "cityTitle": "Final-year internships in {city}",
-            "cityIntro": "{count, plural, one {# open final-year internship in {city}.} other {# open final-year internships in {city}.}}",
-            "cityDescription": "{count, plural, one {# open final-year internship} other {# open final-year internships}} in {city}: topics, pay, length and deadline. Apply in one click with 9itchi PFE.",
+            "cityTitle": "{place, select, remote {Remote final-year internships} abroad {Final-year internships abroad} other {Final-year internships in {city}}}",
+            "cityIntro": "{count, plural, one {# open final-year internship} other {# open final-year internships}} {place, select, remote {working remotely} abroad {abroad} other {in {city}}}.",
             "companyTitle": "Final-year internships at {company}",
             "companyIntro": "{count, plural, one {# open internship topic at {company}.} other {# open internship topics at {company}.}}",
-            "companyDescription": "{count, plural, one {# open internship topic} other {# open internship topics}} at {company}: pay, length, place and deadline. Apply in one click with 9itchi PFE.",
             "pageSuffix": "page {page}",
             "home": "Home",
             "offers": "Offers",
@@ -2838,7 +2835,17 @@
             "topCities": "Most wanted cities",
             "topCompanies": "Companies hiring",
             "allCities": "All cities",
-            "allCompanies": "All companies"
+            "allCompanies": "All companies",
+            "seo": {
+                "allTitle": "PFE internships in Tunisia {year}: {count, plural, one {# open offer} other {# open offers}}",
+                "allDescription": "{count, plural, one {# open PFE internship} other {# open PFE internships}} in Tunisia for {year}: company PFE books, topics by city, pay and deadline. Apply in one click.",
+                "cityTitle": "{place, select, remote {Remote PFE internships} abroad {PFE internships abroad} other {PFE internships in {city}}} {year}: {count, plural, one {# offer} other {# offers}}",
+                "cityDescription": "{count, plural, one {# open PFE internship} other {# open PFE internships}} {place, select, remote {working remotely} abroad {outside Tunisia} other {in {city}}}{names, select, none {} other {: {names}}}. Topics, pay, length and deadline. Apply in one click.",
+                "bookTitle": "{company} PFE book {year}: {count, plural, one {# topic} other {# topics}}",
+                "bookDescription": "{count, plural, one {The topic} other {The # topics}} of the {company} PFE book {year}{skills, select, none {} other {: {skills}}}. Place, length and deadline. Apply in one click.",
+                "companyTitle": "PFE internships at {company} {year}: {count, plural, one {# offer} other {# offers}}",
+                "companyDescription": "{count, plural, one {# open PFE internship} other {# open PFE internships}} at {company}{skills, select, none {} other {: {skills}}}. Place, length and deadline. Apply in one click."
+            }
         },
         "cities": {
             "metaTitle": "PFE internships by city and governorate",
