@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jobPosting, ldJson, offerCrumbs, plain } from '@/lib/publicJob'
-import { siteUrl } from '@/lib/site'
+import { indexable, siteUrl } from '@/lib/site'
 import type { PublicJob } from '@/types/job'
 
 const job: PublicJob = {
@@ -44,6 +44,13 @@ describe('siteUrl', () => {
         vi.stubEnv('NEXTAUTH_URL', '')
         vi.stubEnv('NODE_ENV', 'development')
         expect(siteUrl()).toBe('http://localhost:3000')
+    })
+})
+
+describe('indexable', () => {
+    it('lets search engines list the public pages only', () => {
+        for (const p of ['/', '/offres', '/offres/ville/sousse', '/comment-ca-marche', '/cookies']) expect(indexable(p)).toBe(true)
+        for (const p of ['/auth/signin', '/auth/callback', '/jobs', '/admin/users', '/settings/billing', '/api/proxy/job/x']) expect(indexable(p)).toBe(false)
     })
 })
 

@@ -3,8 +3,16 @@ import { auth } from '@/auth'
 import appConfig from '@/configs/app.config'
 import { authRoutes, protectedRoutes, publicPrefixes, publicRoutes } from '@/configs/routes.config'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
+import { indexable } from '@/lib/site'
+import type { NextAuthRequest } from 'next-auth'
 
 export default auth((req) => {
+    const res = route(req)
+    if (!indexable(req.nextUrl.pathname)) res.headers.set('X-Robots-Tag', 'noindex')
+    return res
+})
+
+function route(req: NextAuthRequest): NextResponse {
     const { nextUrl } = req
     const session = req.auth
     const isSignedIn = !!session && !session.error
@@ -26,7 +34,7 @@ export default auth((req) => {
         return NextResponse.redirect(new URL(role === 'admin' ? '/admin' : appConfig.authenticatedEntryPath, nextUrl))
     }
     return NextResponse.next()
-})
+}
 
 export const config = {
     // Files anyone, search engines included, must get as they are, never the sign-in page: icons, robots.txt,
