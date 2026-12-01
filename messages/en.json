@@ -909,6 +909,7 @@
         "applyAll": "Apply {count, plural, one {the fix} other {all # fixes}}",
         "aiUsage": "AI: {used}/{limit} used this month · {left, plural, =0 {none left} other {# left}}",
         "aiUsageUnlimited": "AI: {used} used this month · no limit",
+        "suggestProgress": "Suggesting… {done}/{total}",
         "suggestAllCapped": "You have {left, plural, one {# suggestion} other {# suggestions}} left: only the first {left, plural, one {line is} other {# lines are}} handled.",
         "toastAppliedAll": "{count, plural, one {# line fixed} other {# lines fixed}} in your CV"
     },
