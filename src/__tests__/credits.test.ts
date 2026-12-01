@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupTotal, levelOf, parseQuota } from '@/components/admin/credits'
+import { groupTotal, keyShare, levelOf, parseQuota, tokenProblem } from '@/components/admin/credits'
 import type { Integration } from '@/types/statistics'
 
 const item = (over: Partial<Integration>): Integration => ({
@@ -13,6 +13,7 @@ const item = (over: Partial<Integration>): Integration => ({
     percent: 0,
     has_token: false,
     token_hint: '',
+    keys: [],
     ...over,
 })
 
@@ -45,5 +46,30 @@ describe('parseQuota', () => {
         expect(parseQuota('12.5')).toBeNull()
         expect(parseQuota('-3')).toBeNull()
         expect(parseQuota('abc')).toBeNull()
+    })
+})
+
+describe('keyShare', () => {
+    it('gives the whole percent of the month one key served', () => {
+        expect(keyShare(250, 1000)).toBe(25)
+        expect(keyShare(1, 3)).toBe(33)
+        expect(keyShare(0, 1000)).toBe(0)
+    })
+    it('is 0 without any use and never over 100', () => {
+        expect(keyShare(5, 0)).toBe(0)
+        expect(keyShare(120, 100)).toBe(100)
+    })
+})
+
+describe('tokenProblem', () => {
+    it('accepts one key, trimmed', () => {
+        expect(tokenProblem('  sk-abc123  ')).toBeNull()
+    })
+    it('refuses an empty field, a space or a comma inside, and over 512 characters', () => {
+        expect(tokenProblem('   ')).toBe('empty')
+        expect(tokenProblem('k1,k2')).toBe('invalid')
+        expect(tokenProblem('k1 k2')).toBe('invalid')
+        expect(tokenProblem('a'.repeat(513))).toBe('invalid')
+        expect(tokenProblem('a'.repeat(512))).toBeNull()
     })
 })

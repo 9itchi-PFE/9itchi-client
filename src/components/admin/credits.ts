@@ -21,3 +21,16 @@ export function parseQuota(raw: string): number | '' | null {
     if (v === '') return ''
     return /^\d{1,15}$/.test(v) ? Number(v) : null
 }
+
+// keyShare is the part of the provider's month that one key served, in whole percent (0 when nothing was used).
+export function keyShare(used: number, total: number): number {
+    return total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0
+}
+
+// tokenProblem checks a pasted key as statistics-api does: 'empty', 'invalid' (over 512 characters, or a space or a
+// comma inside) or null when it can be sent.
+export function tokenProblem(raw: string): 'empty' | 'invalid' | null {
+    const v = raw.trim()
+    if (v === '') return 'empty'
+    return v.length > 512 || /[\s,]/.test(v) ? 'invalid' : null
+}
