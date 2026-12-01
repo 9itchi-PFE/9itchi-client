@@ -274,8 +274,8 @@ const LanguagesInline = ({ list }: { list: string[] }) => (
 )
 
 // BULLET_MARK is a list marker an imported CV left at the start of a line: the list draws its own, so it would show
-// twice ("- - Conçu"). A dash or star counts only when a space follows, so "-30 %" stays.
-const BULLET_MARK = /^\s*(?:[•·▪●◦‣■□►▶➢➤✓✔]\s*|[-–—*](?:\s+|$))+/u
+// twice ("- - Conçu"). A dash or star counts only when a space or a letter follows ("-Développé" from a PDF), so "-30 %" stays.
+const BULLET_MARK = /^\s*(?:[•·▪●◦‣■□►▶➢➤✓✔]\s*|[-–—*](?:\s+|$|(?=\p{L})))+/u
 
 const Bullets = ({ lines }: { lines: string[] }) => {
     const { look } = useContext(Ctx)
