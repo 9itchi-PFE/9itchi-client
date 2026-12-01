@@ -230,7 +230,6 @@ function KeyModal({ integration, current, onClose }: { integration: Integration;
                     autoComplete="off"
                     spellCheck={false}
                     required={!current}
-                    maxLength={512}
                     value={token}
                     onChange={(e) => setToken(e.target.value)}
                     placeholder={current ? current.hint : t('creditsKeyTokenPlaceholder')}
