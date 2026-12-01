@@ -3061,7 +3061,6 @@
         "boardLabel": "The site in numbers",
         "boardOffers": "{count, plural, one {# open PFE offer} other {# open PFE offers}}",
         "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
-        "boardDaily": "Updated every day",
-        "heroPrice": "Subscription from {price} TND."
+        "boardDaily": "Updated every day"
     }
 }

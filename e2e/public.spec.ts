@@ -30,7 +30,7 @@ const PLANS = {
     ],
 }
 
-test('the home page says what 9itchi does, the board in numbers and the lowest price, with a link to the plans', async ({ page }) => {
+test('the home page says what 9itchi does and the board in numbers, without the prices, which students find on how it works', async ({ page }) => {
     await mockServices(page, { 'GET /payments/plans': PLANS })
     await page.goto('/')
     await expect(page).toHaveURL(/\/$/)
@@ -39,7 +39,7 @@ test('the home page says what 9itchi does, the board in numbers and the lowest p
     await expect(page.getByRole('heading', { name: 'Comment ça marche' })).toHaveCount(0)
     // The board the mock job-api serves: 21 open offers.
     await expect(page.getByRole('list', { name: 'Le site en chiffres' }).getByText('21 offres PFE ouvertes')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Abonnement dès 35 DT.' })).toHaveAttribute('href', '/comment-ca-marche#prix')
+    await expect(page.getByText(/35 DT/)).toHaveCount(0)
     // The free applications the admin set still answer the first question.
     await page.getByText('Est-ce que je peux postuler sans payer ?').click()
     await expect(page.getByText(/Oui, 4 fois, avec le CV que tu as importé/)).toBeVisible()

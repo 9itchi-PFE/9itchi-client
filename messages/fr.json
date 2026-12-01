@@ -3061,7 +3061,6 @@
         "boardLabel": "Le site en chiffres",
         "boardOffers": "{count, plural, one {# offre PFE ouverte} other {# offres PFE ouvertes}}",
         "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
-        "boardDaily": "Mis à jour chaque jour",
-        "heroPrice": "Abonnement dès {price} DT."
+        "boardDaily": "Mis à jour chaque jour"
     }
 }

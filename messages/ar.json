@@ -3061,7 +3061,6 @@
         "boardLabel": "الموقع بالأرقام",
         "boardOffers": "{count, plural, one {عرض PFE واحد مفتوح} other {# عرض PFE مفتوح}}",
         "boardBooks": "{count, plural, one {كتيب PFE واحد} other {# كتيب PFE}}",
-        "boardDaily": "يُحدَّث كل يوم",
-        "heroPrice": "الاشتراك ابتداءً من {price} د.ت."
+        "boardDaily": "يُحدَّث كل يوم"
     }
 }

@@ -1,8 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { useLocale, useTranslations } from 'next-intl'
-import { dinars, paidPlan } from '@/components/billing/billing'
+import { useTranslations } from 'next-intl'
 import { ButtonLink } from '@/components/ui/Button'
 import { usePlans } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
@@ -18,14 +16,12 @@ export function freeApplications(plans: Plan[] | undefined): number {
     return plans?.find((p) => p.price <= 0)?.quotas?.free_applications ?? 0
 }
 
-// HomeScreen is the public home page (screen 7.1): what 9itchi does, the board in numbers (open offers, PFE books),
-// the lowest subscription price with a link to the plans, and the common questions.
+// HomeScreen is the public home page (screen 7.1): what 9itchi does, the board in numbers (open offers, PFE books)
+// and the common questions. The prices stay off the home page (the plans show on how it works and once signed in).
 export default function HomeScreen({ board }: { board?: { offers: number; books: number } | null }) {
     const t = useTranslations('public')
-    const locale = useLocale()
     const plans = usePlans()
     const count = freeApplications(plans.data?.items)
-    const paid = paidPlan(plans.data?.items)
     return (
         <div className="min-h-screen min-h-dvh bg-page">
             <PublicHeader />
@@ -57,17 +53,7 @@ export default function HomeScreen({ board }: { board?: { offers: number; books:
                                 {t('heroSecondary')}
                             </ButtonLink>
                         </div>
-                        <span className="text-sm text-ink-3">
-                            {t('heroNote')}
-                            {paid ? (
-                                <>
-                                    {' '}
-                                    <Link href="/comment-ca-marche#prix" className="hit font-semibold text-ink underline">
-                                        {t('heroPrice', { price: dinars(paid.price, locale) })}
-                                    </Link>
-                                </>
-                            ) : null}
-                        </span>
+                        <span className="text-sm text-ink-3">{t('heroNote')}</span>
                     </div>
                     {/* An illustration of what the student gets: an offer that fits, an application opened. */}
                     <div aria-hidden className="relative hidden min-h-[300px] lg:block">
