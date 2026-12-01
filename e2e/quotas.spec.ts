@@ -91,7 +91,7 @@ test('the CV check lists every line of a rule and fixes one without leaving the 
     })
     await signIn(page, STUDENT)
     await page.goto(`/resumes/${RESUME_ID}/check`)
-    await expect(page.getByText('2 lignes')).toBeVisible()
+    await expect(page.getByText('2 lignes', { exact: true })).toBeVisible()
     await expect(page.getByText(long.trim())).toBeVisible()
     await expect(page.getByText(second.trim())).toBeVisible()
     await page.getByRole('button', { name: 'Proposer une version avec l’IA' }).first().click()
@@ -144,4 +144,41 @@ test('the team sets the AI limits of each plan', async ({ page }) => {
     for (const label of ['Lettres écrites par l’IA, par mois', 'Réécritures du CV par l’IA, par mois', 'Analyses d’une offre par l’IA, par mois']) {
         await expect(page.getByRole('rowheader', { name: label })).toBeVisible()
     }
+})
+
+test('the CV check suggests every line of a rule within the plan, then applies them all at once', async ({ page }) => {
+    const first = 'Développé ' + 'un portail '.repeat(20)
+    const second = 'Mis en place ' + 'une API '.repeat(25)
+    const third = 'Conçu ' + 'un tableau de bord '.repeat(12)
+    const lines = { ...RESUME, content: { ...withLine.content, experience: [{ ...withLine.content.experience[0], description: [first, second, third] }] } }
+    const seen = await mockServices(page, {
+        [`GET /resume/resumes/${RESUME_ID}`]: lines,
+        [`PUT /resume/resumes/${RESUME_ID}`]: lines,
+        [`POST /resume/resumes/${RESUME_ID}/versions`]: { id: 'v1' },
+        ['GET /resume/me/rewrites']: { limit: 10, used: 8 },
+        [`POST /resume/resumes/${RESUME_ID}/ats-check`]: {
+            passed: 23,
+            total: 24,
+            to_fix: 1,
+            rules: [
+                {
+                    id: 'short_bullets',
+                    group: 'experience',
+                    status: 'fix',
+                    findings: [first, second, third].map((was, i) => ({ where: `experience[0].description[${i}]`, was: was.trim() })),
+                },
+            ],
+        },
+        [`POST /resume/resumes/${RESUME_ID}/rewrite`]: { suggestions: ['Livré le portail des marchands.'], warnings: [], limit: 10, used: 10 },
+    })
+    await signIn(page, STUDENT)
+    await page.goto(`/resumes/${RESUME_ID}/check`)
+    await expect(page.getByText('IA : 8/10 utilisées ce mois · 2 restantes')).toBeVisible()
+    await expect(page.getByText('seules les 2 premières lignes sont traitées')).toBeVisible()
+    await page.getByRole('button', { name: 'Proposer pour les 2 lignes' }).click()
+    await page.getByRole('button', { name: 'Appliquer les 2 corrections' }).click()
+    await expect(page.getByText('2 lignes corrigées dans ton CV')).toBeVisible()
+    expect(seen.filter((r) => r.path.endsWith('/rewrite'))).toHaveLength(2)
+    const put = seen.find((r) => r.method === 'PUT' && r.path.endsWith(`/resumes/${RESUME_ID}`))?.body as { content: typeof lines.content }
+    expect(put.content.experience[0].description).toEqual(['Livré le portail des marchands.', 'Livré le portail des marchands.', third])
 })

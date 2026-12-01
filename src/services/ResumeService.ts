@@ -33,6 +33,8 @@ const ResumeService = {
     // rewrite asks the AI for a better version of one line (or the summary) of the student's CV, within the plan.
     rewrite: (id: string, data: { section: 'bullet' | 'summary'; text: string; language: 'fr' | 'en' | 'ar'; job_title?: string; goal?: RewriteGoal }) =>
         r().post<{ suggestions: string[]; warnings?: string[]; limit: number | null; used: number }>(`/resumes/${id}/rewrite`, data),
+    // rewriteUsage is the plan's monthly limit of AI rewrites (null: no limit) and how many the student made.
+    rewriteUsage: () => r().get<{ limit: number | null; used: number }>('/me/rewrites'),
     userCV: (userId: string) => r().get<UserCV>(`/admin/users/${userId}/cv`),
     // chooseEditable keeps this CV editable beyond the plan's CV limit; the others become read-only.
     chooseEditable: (id: string) => r().put<Resume>(`/resumes/${id}/editable`),
