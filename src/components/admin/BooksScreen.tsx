@@ -322,22 +322,29 @@ export default function BooksScreen() {
                 <h2 id="books-h" className="m-0 text-xl font-extrabold">
                     {t('booksList')}
                 </h2>
-                {anyBook ? <AdminSearch value={typed} onChange={setTyped} hint={t('booksSearchHint')} /> : null}
                 {anyBook ? (
-                    <div className="scroll-hint-x overflow-x-auto">
-                        <Segmented<BookFilter>
-                            label={t('booksFilter')}
-                            value={filter}
-                            onChange={(v) => {
-                                setFilter(v)
-                                setPage(1)
-                            }}
-                            className="w-max"
-                            itemClassName="px-4 h-10 text-[15px] whitespace-nowrap"
-                            options={filters.map((f) => ({
-                                value: f.value,
-                                label: t('booksFilterCount', { label: f.value === 'all' ? t('studentsAll') : t(pillKey[f.value]), count: f.count }),
-                            }))}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="scroll-hint-x min-w-0 max-w-full overflow-x-auto">
+                            <Segmented<BookFilter>
+                                label={t('booksFilter')}
+                                value={filter}
+                                onChange={(v) => {
+                                    setFilter(v)
+                                    setPage(1)
+                                }}
+                                className="w-max"
+                                itemClassName="px-4 h-10 text-[15px] whitespace-nowrap"
+                                options={filters.map((f) => ({
+                                    value: f.value,
+                                    label: t('booksFilterCount', { label: f.value === 'all' ? t('studentsAll') : t(pillKey[f.value]), count: f.count }),
+                                }))}
+                            />
+                        </div>
+                        <AdminSearch
+                            value={typed}
+                            onChange={setTyped}
+                            hint={t('booksSearchHint')}
+                            count={list && !isPlaceholderData && search.trim() === typed.trim() ? list.total : undefined}
                         />
                     </div>
                 ) : null}

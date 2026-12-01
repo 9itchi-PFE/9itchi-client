@@ -141,7 +141,7 @@ export default function SchoolsScreen() {
                         </Button>
                     </div>
                 ) : null}
-                {data?.length ? <AdminSearch value={search} onChange={setSearch} hint={t('schSearchHint')} className="mb-2" /> : null}
+                {data?.length ? <AdminSearch value={search} onChange={setSearch} hint={t('schSearchHint')} count={shown.length} className="mb-2" /> : null}
                 <ul aria-busy={isLoading} className="m-0 flex list-none flex-col p-0">
                     {isLoading ? <li className="sk my-2 h-14 rounded-lg" /> : null}
                     {shown.map((s) => (

@@ -133,7 +133,9 @@ export default function SupportScreen() {
             ) : null}
             <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)_280px]">
                 <nav aria-label={t('conversations')} className="flex flex-col gap-2 rounded-[22px] border border-line bg-white p-2.5">
-                    {all.length ? <AdminSearch value={search} onChange={setSearch} hint={ta('supportSearchHint')} className="sm:w-full" /> : null}
+                    {all.length ? (
+                        <AdminSearch value={search} onChange={setSearch} hint={ta('supportSearchHint')} count={items.length} className="sm:w-full" />
+                    ) : null}
                     {isLoading ? <div className="sk m-2 h-12 rounded-lg" /> : null}
                     {data && all.length === 0 ? <p className="m-0 p-3 text-sm text-ink-3">{t('inboxEmpty')}</p> : null}
                     {all.length && !items.length ? <p className="m-0 p-3 text-sm text-ink-3">{ta('noMatch', { search: search.trim() })}</p> : null}

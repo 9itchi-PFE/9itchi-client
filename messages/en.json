@@ -2102,7 +2102,9 @@
         "sourcesSearchHint": "Company, link or kind",
         "schSearchHint": "Code or name",
         "promosSearchHint": "Code",
-        "supportSearchHint": "Name, email or message"
+        "supportSearchHint": "Name, email or message",
+        "searchClear": "Clear the search",
+        "searchFound": "{count, plural, =0 {no result} one {# result} other {# results}}"
     },
     "apply": {
         "back": "Back to the offer",
