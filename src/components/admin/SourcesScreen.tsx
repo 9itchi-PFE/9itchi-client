@@ -218,7 +218,7 @@ export default function SourcesScreen() {
                         {t('addSource')}
                     </Button>
                 </div>
-                {data?.items.length ? <AdminSearch value={search} onChange={setSearch} hint={t('sourcesSearchHint')} /> : null}
+                {data?.items.length ? <AdminSearch value={search} onChange={setSearch} hint={t('sourcesSearchHint')} count={shown.length} /> : null}
                 <div role="table" aria-labelledby="sources-h" className="overflow-x-auto">
                     <div role="row" className={cn(cols, 'min-w-[860px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
                         <span role="columnheader">{t('colSource')}</span>

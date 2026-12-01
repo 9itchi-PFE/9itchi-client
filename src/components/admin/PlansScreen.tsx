@@ -980,7 +980,7 @@ export default function PlansScreen() {
                     </h2>
                     <Button onClick={() => setEditing(null)}>{t('promoNew')}</Button>
                 </div>
-                {promos.data?.length ? <AdminSearch value={codeSearch} onChange={setCodeSearch} hint={t('promosSearchHint')} /> : null}
+                {promos.data?.length ? <AdminSearch value={codeSearch} onChange={setCodeSearch} hint={t('promosSearchHint')} count={codes.length} /> : null}
                 <div role="table" aria-labelledby="promos-h" className="overflow-x-auto">
                     <div role="row" className={cn(promoCols, 'min-w-[860px]', head)}>
                         <span role="columnheader">{t('colCode')}</span>

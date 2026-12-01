@@ -83,6 +83,11 @@
             radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) right center / 10px 100% no-repeat scroll;
     }
     /* A row that scrolls sideways without showing its scrollbar (the scroll-hint-x shadows say there is more). */
+    /* The admin search box draws its own clear button. */
+    .admin-search::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        display: none;
+    }
     .no-scrollbar {
         scrollbar-width: none;
     }

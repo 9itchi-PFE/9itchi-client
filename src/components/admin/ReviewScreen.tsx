@@ -367,7 +367,13 @@ export default function ReviewScreen() {
                         { value: 'hidden', label: t('tabHidden', { count: counts?.hidden ?? 0 }) },
                     ]}
                 />
-                <AdminSearch value={typed} onChange={setTyped} hint={t('offersSearchHint')} className="sm:w-[300px]" />
+                <AdminSearch
+                    value={typed}
+                    onChange={setTyped}
+                    hint={t('offersSearchHint')}
+                    count={list.data && !list.isFetching && search === typed.trim() ? list.data.total : undefined}
+                    className="sm:w-[300px]"
+                />
                 <label className="flex w-full max-w-[240px] flex-col gap-1 text-[13px] font-medium text-ink-3">
                     {t('filterSource')}
                     <Select
