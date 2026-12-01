@@ -8,8 +8,14 @@ const OFFER = '0e2e0000-0000-4000-8000-0000000005e0'
 test('robots.txt and the sitemap point to the address the server runs with, and list the open offers', async ({ request, baseURL }) => {
     const robots = await (await request.get('/robots.txt')).text()
     expect(robots).toContain(`Sitemap: ${baseURL}/sitemap.xml`)
-    expect(robots).toContain('Disallow: /admin')
+    expect(robots).toContain('Disallow: /api/')
+    expect(robots).not.toContain('Disallow: /auth/')
     expect(robots).not.toContain('Host:')
+
+    // The pages robots.txt leaves open but that must stay out of the results say so themselves.
+    expect((await request.get('/auth/signin')).headers()['x-robots-tag']).toBe('noindex')
+    expect((await request.get('/jobs', { maxRedirects: 0 })).headers()['x-robots-tag']).toBe('noindex')
+    expect((await request.get('/robots.txt')).headers()['x-robots-tag']).toBeUndefined()
 
     const sitemap = await (await request.get('/sitemap.xml')).text()
     expect(sitemap).toContain(`<loc>${baseURL}/</loc>`)
