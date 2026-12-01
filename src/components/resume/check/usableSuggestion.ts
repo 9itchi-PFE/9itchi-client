@@ -75,15 +75,18 @@ function keepsFigures(was: string, s: string, rule: string): boolean {
 // keeping the original's figures and breaking no line rule the original passed. Anything else would bring the same
 // point back, or another one, after the fix.
 export function usableSuggestion(suggestions: string[], was: string, rule: string, where?: string): string {
+    return usableSuggestions(suggestions, was, rule, where)[0] ?? ''
+}
+
+// usableSuggestions keeps every proposal usableSuggestion would accept, in the AI's order.
+export function usableSuggestions(suggestions: string[], was: string, rule: string, where?: string): string[] {
     const same = was.trim()
-    return (
-        suggestions.find(
-            (s) =>
-                s.trim() !== '' &&
-                s.trim() !== same &&
-                passesRule(rule, s, where) &&
-                keepsFigures(was, s, rule) &&
-                (where === 'summary' || Object.values(LINE_CHECKS).every((check) => check(s) || !check(was))),
-        ) ?? ''
+    return suggestions.filter(
+        (s) =>
+            s.trim() !== '' &&
+            s.trim() !== same &&
+            passesRule(rule, s, where) &&
+            keepsFigures(was, s, rule) &&
+            (where === 'summary' || Object.values(LINE_CHECKS).every((check) => check(s) || !check(was))),
     )
 }

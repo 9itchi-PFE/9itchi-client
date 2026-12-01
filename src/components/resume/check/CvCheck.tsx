@@ -17,7 +17,8 @@ import { quotaReason } from '@/utils/quota'
 import { normalize, type Finding, type ResumeContent, type RuleGroup, type RuleResult } from '@/types/resume'
 import { fileBase } from '../editor/fileBase'
 import { warningKeys } from './rewriteWarnings'
-import { GOALS, usableSuggestion } from './usableSuggestion'
+import { GOALS, usableSuggestions } from './usableSuggestion'
+import { avoidOf, otherLines, pickVaried } from './variety'
 import { lineLanguage } from './lineLanguage'
 import { itemOfPath, sectionOfPath } from '../editor/sections'
 
@@ -220,6 +221,14 @@ function rewriteQuery(qc: QueryClient, resumeId: string, rule: RuleResult, f: Fi
     return {
         queryKey: ['rewrite', resumeId, rule.id, f.where, f.was],
         queryFn: async () => {
+            // What the CV's other lines (or the proposals already received for them) open with and measure: sent so the
+            // AI varies, then used to pick among its proposals.
+            const proposals = new Map<string, string>()
+            for (const [key, data] of qc.getQueriesData<{ text: string }>({ queryKey: ['rewrite', resumeId] })) {
+                if (data?.text && typeof key[3] === 'string') proposals.set(key[3], data.text)
+            }
+            const cv = qc.getQueryData<{ content: unknown }>(resumeKeys.one(resumeId))
+            const others = kind === 'bullet' ? otherLines(cv ? normalize(cv.content as ResumeContent) : undefined, proposals, f.where ?? '') : []
             try {
                 const { suggestions, warnings, limit, used } = (
                     await ResumeService.rewrite(resumeId, {
@@ -228,11 +237,12 @@ function rewriteQuery(qc: QueryClient, resumeId: string, rule: RuleResult, f: Fi
                         // The line's own language: a CV set to French may hold English lines.
                         language: lineLanguage(f.was ?? '', lang),
                         ...(GOALS[rule.id] ? { goal: GOALS[rule.id] } : {}),
+                        ...(others.length ? avoidOf(others) : {}),
                     })
                 ).data
                 // Answers running side by side may come back out of order: the count only grows.
                 qc.setQueryData<RewriteUsage>(REWRITE_USAGE, (old) => ({ limit, used: Math.max(used, old?.used ?? 0) }))
-                return { text: usableSuggestion(suggestions, f.was ?? '', rule.id, f.where), warnings: warningKeys(warnings) }
+                return { text: pickVaried(usableSuggestions(suggestions, f.was ?? '', rule.id, f.where), others), warnings: warningKeys(warnings) }
             } catch (e) {
                 if (quotaReason(e)) qc.invalidateQueries({ queryKey: REWRITE_USAGE })
                 throw e
