@@ -18,6 +18,7 @@ import { normalize, type Finding, type ResumeContent, type RuleGroup, type RuleR
 import { fileBase } from '../editor/fileBase'
 import { warningKeys } from './rewriteWarnings'
 import { GOALS, usableSuggestion } from './usableSuggestion'
+import { lineLanguage } from './lineLanguage'
 import { itemOfPath, sectionOfPath } from '../editor/sections'
 
 const GROUPS: (RuleGroup | 'all')[] = ['all', 'contact', 'summary', 'experience', 'education', 'skills', 'layout', 'file']
@@ -199,6 +200,8 @@ type Lang = 'fr' | 'en' | 'ar'
 const langOf = (language: string | null): Lang => (language === 'en' || language === 'ar' ? language : 'fr')
 const findingKey = (f: Finding) => `${f.where ?? ''}|${f.was ?? ''}`
 const REWRITE_USAGE = ['rewrite-usage']
+// AT_ONCE is how many proposals "suggest all" asks at the same time; the next line starts as soon as one answers.
+const AT_ONCE = 5
 type RewriteUsage = { limit: number | null; used: number }
 
 // aiKind tells whether the AI can rewrite an offending line: a bullet of an experience or a project, or the summary.
@@ -222,7 +225,8 @@ function rewriteQuery(qc: QueryClient, resumeId: string, rule: RuleResult, f: Fi
                     await ResumeService.rewrite(resumeId, {
                         section: kind === 'summary' ? 'summary' : 'bullet',
                         text: f.was ?? '',
-                        language: lang,
+                        // The line's own language: a CV set to French may hold English lines.
+                        language: lineLanguage(f.was ?? '', lang),
                         ...(GOALS[rule.id] ? { goal: GOALS[rule.id] } : {}),
                     })
                 ).data
@@ -254,7 +258,8 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
     const qc = useQueryClient()
     const toast = useToast()
     const lock = useLock('app_resumes')
-    const [batch, setBatch] = useState<Set<string>>(() => new Set())
+    // queue holds the lines "suggest all" asked for, in order; only AT_ONCE of them are in flight at a time.
+    const [queue, setQueue] = useState<string[]>([])
     const [busy, setBusy] = useState(false)
     const lang = langOf(language)
     const aiFindings = findings.filter((f) => aiKind(rule, f))
@@ -265,20 +270,33 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
         enabled: many && !lock.loading && !lock.locked,
         staleTime: 60_000,
     })
-    const results = useQueries({ queries: aiFindings.map((f) => rewriteQuery(qc, resumeId, rule, f, lang, batch.has(findingKey(f)))) })
+    // The window is read from the cache: every answer re-renders the card through its query, which opens the next line.
+    const stateOf = (f: Finding) => qc.getQueryState(['rewrite', resumeId, rule.id, f.where, f.was])
+    const settled = (f: Finding) => (stateOf(f)?.status ?? 'pending') !== 'pending'
+    const queued = new Set(queue)
+    const waiting = aiFindings.filter((f) => queued.has(findingKey(f)) && !settled(f))
+    // A month used up mid-way stops the queue: the lines not started keep their own button.
+    const stopped = aiFindings.some((f) => queued.has(findingKey(f)) && quotaReason(stateOf(f)?.error) === 'used')
+    const active = new Set((stopped ? waiting.filter((f) => stateOf(f)?.fetchStatus === 'fetching') : waiting.slice(0, AT_ONCE)).map(findingKey))
+    const results = useQueries({
+        queries: aiFindings.map((f) => rewriteQuery(qc, resumeId, rule, f, lang, active.has(findingKey(f)))),
+    })
     const fetching = results.some((q) => q.isFetching)
+    const running = active.size > 0
     const ready = aiFindings.flatMap((f, i) => {
         const text = results[i].data?.text
         return text ? [{ where: f.where ?? '', text }] : []
     })
-    const todo = aiFindings.filter((f, i) => !results[i].isFetched && !results[i].isFetching && !batch.has(findingKey(f)))
+    const todo = aiFindings.filter((f, i) => !results[i].isFetched && !results[i].isFetching && (!queued.has(findingKey(f)) || stopped))
     const limit = usage.data?.limit ?? null
     const left = limit === null ? todo.length : Math.max(0, limit - (usage.data?.used ?? 0))
     const take = Math.min(todo.length, left)
+    const done = queue.length - waiting.length
 
     const suggestAll = () => {
         if (limit === 0) return lock.paywall()
-        setBatch((prev) => new Set([...prev, ...todo.slice(0, take).map(findingKey)]))
+        const more = todo.slice(0, take).map(findingKey)
+        setQueue((prev) => [...prev.filter((k) => !more.includes(k)), ...more])
     }
     const applyAll = async () => {
         if (lock.locked) return lock.paywall()
@@ -298,7 +316,7 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
             const { data } = await ResumeService.updateResume(resumeId, { content: next })
             qc.setQueryData(resumeKeys.one(resumeId), data)
             // Lines the fresh check still points at wait for the student to ask again.
-            setBatch(new Set())
+            setQueue([])
             await qc.invalidateQueries({ queryKey: resumeKeys.check(resumeId) })
             qc.invalidateQueries({ queryKey: resumeKeys.versions(resumeId) })
             toast(t(/\[(NOMBRE|NUMBER)\]/.test(ready.map((r) => r.text).join(' ')) ? 'toastAppliedMark' : 'toastAppliedAll', { count }))
@@ -332,6 +350,40 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                             {t('needHint', { count: rule.need })}
                         </p>
                     ) : null}
+                    {many && (todo.length || ready.length || running) ? (
+                        <div className="flex flex-col gap-2 rounded-lg bg-fill-3 px-3 py-2.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="me-auto text-[13px] tabular-nums text-ink-3">
+                                    {usage.data && limit !== 0
+                                        ? limit === null
+                                            ? t('aiUsageUnlimited', { used: usage.data.used })
+                                            : t('aiUsage', { used: usage.data.used, limit, left })
+                                        : null}
+                                </span>
+                                {todo.length || running ? (
+                                    <Button
+                                        variant="secondary"
+                                        className="h-9 rounded-lg px-3.5 text-[13.5px]"
+                                        disabled={running || fetching || usage.isLoading || (limit !== 0 && !take)}
+                                        onClick={lock.guard(suggestAll)}
+                                    >
+                                        {lock.locked ? <LockMark /> : null}
+                                        {running ? t('suggestProgress', { done, total: queue.length }) : t('suggestAll', { count: take || todo.length })}
+                                    </Button>
+                                ) : null}
+                                {ready.length ? (
+                                    <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || running || fetching} onClick={applyAll}>
+                                        {t('applyAll', { count: ready.length })}
+                                    </Button>
+                                ) : null}
+                            </div>
+                            {limit && take && take < todo.length ? (
+                                <p role="status" className="m-0 text-[13px] leading-[1.5] text-warn-fg">
+                                    {t('suggestAllCapped', { left: take })}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
                     {findings.length ? (
                         <ol className="m-0 flex list-none flex-col gap-2 p-0">
                             {findings.map((f, i) => (
@@ -344,44 +396,11 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                         content={content}
                                         language={language}
                                         title={title}
+                                        waiting={!stopped && waiting.some((w) => findingKey(w) === findingKey(f))}
                                     />
                                 </li>
                             ))}
                         </ol>
-                    ) : null}
-                    {many && (todo.length || ready.length) ? (
-                        <div className="mt-1 flex flex-col gap-2 border-t border-line-soft pt-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="me-auto text-[13px] tabular-nums text-ink-3">
-                                    {usage.data && limit !== 0
-                                        ? limit === null
-                                            ? t('aiUsageUnlimited', { used: usage.data.used })
-                                            : t('aiUsage', { used: usage.data.used, limit, left })
-                                        : null}
-                                </span>
-                                {todo.length ? (
-                                    <Button
-                                        variant="secondary"
-                                        className="h-9 rounded-lg px-3.5 text-[13.5px]"
-                                        disabled={fetching || usage.isLoading || (limit !== 0 && !take)}
-                                        onClick={lock.guard(suggestAll)}
-                                    >
-                                        {lock.locked ? <LockMark /> : null}
-                                        {t('suggestAll', { count: take || todo.length })}
-                                    </Button>
-                                ) : null}
-                                {ready.length ? (
-                                    <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || fetching} onClick={applyAll}>
-                                        {t('applyAll', { count: ready.length })}
-                                    </Button>
-                                ) : null}
-                            </div>
-                            {limit && take && take < todo.length ? (
-                                <p role="status" className="m-0 text-[13px] leading-[1.5] text-warn-fg">
-                                    {t('suggestAllCapped', { left: take })}
-                                </p>
-                            ) : null}
-                        </div>
                     ) : null}
                     {WITH_EXAMPLE.has(rule.id) ? (
                         <div className="mt-1 grid grid-cols-2 gap-2 text-[13.5px]">
@@ -404,7 +423,16 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
 }
 
 // FindingBox is one offending line of a rule: what is wrong there, the AI proposal and the buttons to fix it.
-function FindingBox({ rule: r, finding, number, resumeId, content, language, title }: CardProps & { finding: Finding; number: number }) {
+function FindingBox({
+    rule: r,
+    finding,
+    number,
+    resumeId,
+    content,
+    language,
+    title,
+    waiting = false,
+}: CardProps & { finding: Finding; number: number; waiting?: boolean }) {
     const rule = { ...r, where: finding.where, was: finding.was, now: finding.now }
     const t = useTranslations('check')
     const toast = useToast()
@@ -513,7 +541,8 @@ function FindingBox({ rule: r, finding, number, resumeId, content, language, tit
         router.push(editHref)
     }
 
-    const pending = (isBullet || isSummary) && suggestion.isFetching
+    // A line queued by the rule's "suggest all" shows as on its way until its turn comes.
+    const pending = (isBullet || isSummary) && (suggestion.isFetching || waiting)
     const aiFix = isBullet || isSummary
 
     return found ? (
@@ -551,7 +580,7 @@ function FindingBox({ rule: r, finding, number, resumeId, content, language, tit
                   ))
                 : null}
             <div className="flex flex-wrap gap-2">
-                {(isBullet || isSummary) && !asked && !suggestion.isFetched && !suggestion.isFetching ? (
+                {(isBullet || isSummary) && !asked && !suggestion.isFetched && !pending ? (
                     <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
                         {lock.locked ? <LockMark /> : null}
                         {t('askRewrite')}

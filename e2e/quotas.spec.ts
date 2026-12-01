@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Request } from '@playwright/test'
 import { ADMIN, JOBS, RESUME, RESUME_ID, STUDENT, mockServices, signIn } from './services'
 
 const withLine = {
@@ -181,4 +181,42 @@ test('the CV check suggests every line of a rule within the plan, then applies t
     expect(seen.filter((r) => r.path.endsWith('/rewrite'))).toHaveLength(2)
     const put = seen.find((r) => r.method === 'PUT' && r.path.endsWith(`/resumes/${RESUME_ID}`))?.body as { content: typeof lines.content }
     expect(put.content.experience[0].description).toEqual(['Livré le portail des marchands.', 'Livré le portail des marchands.', third])
+})
+
+test('suggest all asks at most five lines at a time, each in its own language', async ({ page }) => {
+    const english = Array.from({ length: 6 }, (_, i) => `Developed service ${i} with Terraform for the platform`)
+    const french = Array.from({ length: 6 }, (_, i) => `Développé le service ${i} avec Terraform pour la plateforme`)
+    const all = [...english, ...french]
+    const lines = { ...RESUME, content: { ...withLine.content, experience: [{ ...withLine.content.experience[0], description: all }] } }
+    let now = 0
+    let most = 0
+    const seen = await mockServices(page, {
+        [`GET /resume/resumes/${RESUME_ID}`]: lines,
+        [`PUT /resume/resumes/${RESUME_ID}`]: lines,
+        [`POST /resume/resumes/${RESUME_ID}/versions`]: { id: 'v1' },
+        ['GET /resume/me/rewrites']: { limit: null, used: 0 },
+        [`POST /resume/resumes/${RESUME_ID}/ats-check`]: {
+            passed: 23,
+            total: 24,
+            to_fix: 1,
+            rules: [{ id: 'action_verbs', group: 'experience', status: 'fix', findings: all.map((was, i) => ({ where: `experience[0].description[${i}]`, was })) }],
+        },
+        [`POST /resume/resumes/${RESUME_ID}/rewrite`]: async (req: Request) => {
+            now++
+            most = Math.max(most, now)
+            await new Promise((r) => setTimeout(r, 300))
+            now--
+            const { text } = req.postDataJSON() as { text: string }
+            return { suggestions: ['Built ' + text.split(' ').slice(1).join(' ')], warnings: [], limit: null, used: 0 }
+        },
+    })
+    await signIn(page, STUDENT)
+    await page.goto(`/resumes/${RESUME_ID}/check`)
+    await page.getByRole('button', { name: 'Proposer pour les 12 lignes' }).click()
+    await expect(page.getByRole('button', { name: 'Appliquer les 12 corrections' })).toBeEnabled({ timeout: 15_000 })
+    expect(most).toBeLessThanOrEqual(5)
+    expect(most).toBeGreaterThan(1)
+    const asked = seen.filter((r) => r.path.endsWith('/rewrite')).map((r) => r.body as { text: string; language: string })
+    expect(asked).toHaveLength(12)
+    for (const a of asked) expect(a.language).toBe(a.text.startsWith('Développé') ? 'fr' : 'en')
 })

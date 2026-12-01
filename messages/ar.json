@@ -909,6 +909,7 @@
         "applyAll": "تطبيق {count, plural, one {التصحيح} two {التصحيحين} other {كل التصحيحات (#)}}",
         "aiUsage": "الذكاء الاصطناعي: {used}/{limit} هذا الشهر · {left, plural, =0 {لم يبق شيء} other {بقي #}}",
         "aiUsageUnlimited": "الذكاء الاصطناعي: {used} هذا الشهر · بلا حد",
+        "suggestProgress": "جارٍ الاقتراح… {done}/{total}",
         "suggestAllCapped": "بقي لك {left, plural, one {اقتراح واحد} two {اقتراحان} other {# اقتراحات}}: تُعالَج الأسطر الأولى فقط.",
         "toastAppliedAll": "{count, plural, one {صُحّح سطر واحد} two {صُحّح سطران} other {صُحّح # سطر}} في سيرتك"
     },
