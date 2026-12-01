@@ -313,13 +313,20 @@ function kindOfLink(l: string): ContactKind {
     return x.includes('linkedin.') ? 'linkedin' : x.includes('github.') ? 'github' : 'web'
 }
 
+// linkUrl makes a typed link ('linkedin.com/in/x') openable; only web links get an href.
+function linkUrl(l: string) {
+    const t = l.trim()
+    if (/^https?:\/\//i.test(t)) return t
+    return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t) ? `https://${t}` : undefined
+}
+
 function contactParts(c: ResumeContent, phonePlaceholder?: string) {
-    const parts: { text: string; kind: 'plain' | 'link' | 'missing'; icon: ContactKind }[] = []
+    const parts: { text: string; kind: 'plain' | 'link' | 'missing'; icon: ContactKind; url?: string }[] = []
     if (c.contact.email) parts.push({ text: c.contact.email, kind: 'plain', icon: 'mail' })
     if (c.contact.phone) parts.push({ text: c.contact.phone, kind: 'plain', icon: 'phone' })
     else if (phonePlaceholder) parts.push({ text: phonePlaceholder, kind: 'missing', icon: 'phone' })
     if (c.contact.location) parts.push({ text: c.contact.location, kind: 'plain', icon: 'pin' })
-    for (const l of nonEmpty(...c.contact.links)) parts.push({ text: shortLink(l), kind: 'link', icon: kindOfLink(l) })
+    for (const l of nonEmpty(...c.contact.links)) parts.push({ text: shortLink(l), kind: 'link', icon: kindOfLink(l), url: linkUrl(l) })
     return parts
 }
 
@@ -332,7 +339,7 @@ function ContactLine({ c, phonePlaceholder, linkClass, iconClass, className }: {
                     <span key={i} className={cn('inline-flex items-center gap-1.5', p.kind === 'missing' && 'text-warn-fg')}>
                         <ContactIcon kind={p.icon} className={iconClass ?? 'text-[#111]'} />
                         <span data-cv={p.kind === 'link' ? 'link' : undefined} className={cn(p.kind === 'link' && linkClass)}>
-                            {p.text}
+                            <Lnk url={p.url}>{p.text}</Lnk>
                         </span>
                     </span>
                 ))}
@@ -344,7 +351,7 @@ function ContactLine({ c, phonePlaceholder, linkClass, iconClass, className }: {
                 <span key={i}>
                     {i > 0 ? look.sep : ''}
                     <span data-cv={p.kind === 'link' ? 'link' : undefined} className={cn(p.kind === 'link' && linkClass, p.kind === 'missing' && 'text-warn-fg')}>
-                        {p.text}
+                        <Lnk url={p.url}>{p.text}</Lnk>
                     </span>
                 </span>
             ))}
@@ -886,7 +893,7 @@ function TwoColumns({ c, h, photoUrl, phonePlaceholder, layout }: BodyProps & { 
                             {contact.length ? plainHead(h.contact) : null}
                             {contact.map((p, i) => (
                                 <span key={i} className={cn('break-words', p.kind === 'missing' && 'text-ember')}>
-                                    {p.text}
+                                    <Lnk url={p.url}>{p.text}</Lnk>
                                 </span>
                             ))}
                         </Mark>
@@ -896,7 +903,7 @@ function TwoColumns({ c, h, photoUrl, phonePlaceholder, layout }: BodyProps & { 
                                 <span key={i} className={cn('flex min-w-0 items-start gap-1.5', p.kind === 'missing' && 'text-ember')}>
                                     {look.icons ? <ContactIcon kind={p.icon} className="mt-[.15em]" /> : null}
                                     <span data-cv={p.kind === 'link' ? 'link' : undefined} className="min-w-0 break-words">
-                                        {p.text}
+                                        <Lnk url={p.url}>{p.text}</Lnk>
                                     </span>
                                 </span>
                             ))}
