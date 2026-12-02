@@ -21,6 +21,8 @@ export const e2eEnv = {
     NEXT_PUBLIC_PAYMENTS_API_BASE_URL: service('payments'),
     NEXT_PUBLIC_STATISTICS_API_BASE_URL: service('statistics'),
     NEXT_PUBLIC_SCHEDULE_API_BASE_URL: service('schedule'),
+    // The Umami share board shown in admin « Statistiques » (served by the test itself).
+    UMAMI_SHARE_URL: 'https://e2e.test/umami/share/board',
     // Test values only: they sign the session cookie of a local test run.
     AUTH_SECRET: 'e2e-only-not-a-secret-0123456789abcdef',
     AUTH_TRUST_HOST: 'true',

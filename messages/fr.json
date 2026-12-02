@@ -2144,7 +2144,10 @@
         "promosSearchHint": "Code",
         "supportSearchHint": "Nom, email ou message",
         "searchClear": "Effacer la recherche",
-        "searchFound": "{count, plural, =0 {aucun résultat} one {# résultat} other {# résultats}}"
+        "searchFound": "{count, plural, =0 {aucun résultat} one {# résultat} other {# résultats}}",
+        "trafficTitle": "Trafic du site",
+        "trafficNote": "Visiteurs, pages vues, sources et étapes du parcours (clic sur « Créer un compte », inscription, préférences, candidature, abonnement), mesurés par Umami sans cookies. Choisis la période dans le tableau.",
+        "trafficOpen": "Ouvrir dans Umami"
     },
     "apply": {
         "back": "Retour à l’offre",
