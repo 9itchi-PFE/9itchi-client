@@ -1,4 +1,5 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { track } from '@/lib/track'
 import EmailService from '@/services/EmailService'
 import TrackerService from '@/services/TrackerService'
 import { isAxiosError } from 'axios'
@@ -99,7 +100,13 @@ function useSettle() {
 
 export function useApply() {
     const settle = useSettle()
-    return useMutation({ mutationFn: async (input: ApplyInput) => (await EmailService.apply(input)).data, onSuccess: settle })
+    return useMutation({
+        mutationFn: async (input: ApplyInput) => (await EmailService.apply(input)).data,
+        onSuccess: (a) => {
+            track('application_sent')
+            settle(a)
+        },
+    })
 }
 
 export function useFollowUpDraft(id: string) {

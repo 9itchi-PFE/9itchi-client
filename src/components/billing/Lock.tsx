@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
 import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
+import { pagePath, track } from '@/lib/track'
 
 // A Free student sees every section; only its actions are locked. A locked action shows a LockMark and opens the
 // subscription Paywall in a modal (PaywallProvider, in SectionGate) instead of acting. A 402 of an action opens it too.
@@ -14,7 +15,10 @@ const PaywallContext = createContext<() => void>(() => {})
 
 export function PaywallProvider({ children }: PropsWithChildren) {
     const [open, setOpen] = useState(false)
-    const show = useCallback(() => setOpen(true), [])
+    const show = useCallback(() => {
+        track('paywall_open', { page: pagePath(window.location.pathname) })
+        setOpen(true)
+    }, [])
     const close = useCallback(() => setOpen(false), [])
     return (
         <PaywallContext.Provider value={show}>
