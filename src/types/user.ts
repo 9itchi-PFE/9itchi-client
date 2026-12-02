@@ -16,7 +16,16 @@ export type AdminUser = {
 export type UserStatus = '' | 'active' | 'suspended'
 
 // UserQuery is what the list is asked for: a search on name or email, a status, a page (from 1).
-export type UserQuery = { q?: string; status?: UserStatus; role?: 'candidate' | 'admin'; page: number; page_size: number }
+export type UserQuery = {
+    q?: string
+    status?: UserStatus
+    role?: 'candidate' | 'admin'
+    // sort "last_login": most recent sign-in first; created_after (ISO instant): only accounts created after it.
+    sort?: 'last_login'
+    created_after?: string
+    page: number
+    page_size: number
+}
 
 export type UserList = { items: AdminUser[]; total: number; page: number; page_size: number }
 

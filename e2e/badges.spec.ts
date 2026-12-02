@@ -60,3 +60,21 @@ test('the team sees the unread count on Support', async ({ page }) => {
     await expect(page.getByRole('link', { name: /Support/ }).getByRole('img', { name: '12 nouveaux messages' })).toBeVisible()
     await expect(page.getByRole('link', { name: /Support/ })).toContainText('9+')
 })
+
+test('the team sees how many students signed up since the Students tab was last open, and the list is sorted by last connection', async ({ page }) => {
+    const asked: string[] = []
+    await mockServices(page, {
+        'GET /account/users/me': { id: ADMIN.id, name: 'Équipe', email: ADMIN.email, role: 'admin', status: 'active', language: 'fr' },
+        'GET /account/admin/users': (_req, url) => {
+            asked.push(url.search)
+            return { items: [], total: url.searchParams.has('created_after') ? 4 : 0, page: 1, page_size: 25 }
+        },
+    })
+    await signIn(page, ADMIN)
+    const tab = page.getByRole('link', { name: /Étudiants/ })
+    await expect(tab.getByRole('img', { name: '4 nouveaux étudiants inscrits' })).toBeVisible()
+    await tab.click()
+    await expect(page.getByRole('heading', { name: 'Étudiants', level: 1 })).toBeVisible()
+    await expect(tab.getByRole('img')).toHaveCount(0)
+    expect(asked.some((q) => q.includes('sort=last_login') && q.includes('role=candidate'))).toBe(true)
+})

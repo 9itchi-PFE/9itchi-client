@@ -35,8 +35,15 @@ describe('usage rows', () => {
 
 describe('studentsQuery', () => {
     it('asks for students only, with the search trimmed and the filters that are set', () => {
-        expect(studentsQuery('  ines ', 'suspended', 2)).toEqual({ role: 'candidate', q: 'ines', status: 'suspended', page: 2, page_size: PAGE_SIZE })
-        expect(studentsQuery('', '', 1)).toEqual({ role: 'candidate', page: 1, page_size: PAGE_SIZE })
+        expect(studentsQuery('  ines ', 'suspended', 2)).toEqual({
+            role: 'candidate',
+            sort: 'last_login',
+            q: 'ines',
+            status: 'suspended',
+            page: 2,
+            page_size: PAGE_SIZE,
+        })
+        expect(studentsQuery('', '', 1)).toEqual({ role: 'candidate', sort: 'last_login', page: 1, page_size: PAGE_SIZE })
     })
     it('never asks below page 1 and keeps the search within what account-api accepts', () => {
         expect(studentsQuery('', '', 0).page).toBe(1)
