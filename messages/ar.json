@@ -562,6 +562,8 @@
             "level": "المستوى",
             "extraTitle": "عنوان القسم",
             "extraItem": "العنصر {n}",
+            "entryTitle": "العنوان",
+            "entrySubtitle": "العنوان الفرعي",
             "url": "رابط (اختياري)",
             "showTech": "إظهار التقنيات تحت المشروع",
             "photoFromProfile": "استعمل صورة ملفي الشخصي"
@@ -571,6 +573,8 @@
         "addLine": "+ أضف سطرًا",
         "removeLine": "احذف السطر",
         "addItem": "+ أضف",
+        "addEntry": "+ أضف إدخالاً",
+        "removeEntry": "إزالة الإدخال",
         "removeItem": "احذف",
         "prev": "السابق",
         "next": "التالي",

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { Field, TextArea, inputClass } from '@/components/ui/Field'
 import { cn } from '@/lib/cn'
-import type { ResumeContent } from '@/types/resume'
+import type { ExtraEntry, ResumeContent } from '@/types/resume'
 import { splitLanguage } from '../cvText'
 import { strip, wrap } from '../RichText'
 import { checkLine } from './bulletChecks'
@@ -687,6 +687,32 @@ export function ExtraEditor({ content, onChange, index, language }: EditorProps 
                 firstLabel={(n) => t('fields.extraItem', { n })}
                 onChange={(items) => set({ ...x, items })}
             />
+            {(x.entries ?? []).map((e, i) => {
+                const setEntry = (v: ExtraEntry) => set({ ...x, entries: replaceAt(x.entries ?? [], i, v) })
+                return (
+                    <div key={i} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+                        <Grid>
+                            <Field label={t('fields.entryTitle')} value={e.title} onChange={(v) => setEntry({ ...e, title: v.target.value })} />
+                            <Field label={t('fields.entrySubtitle')} value={e.subtitle ?? ''} onChange={(v) => setEntry({ ...e, subtitle: v.target.value })} />
+                            <Field label={t('fields.start')} placeholder="02/2023" value={e.start ?? ''} onChange={(v) => setEntry({ ...e, start: v.target.value })} />
+                            <Field label={t('fields.end')} placeholder="06/2023" value={e.end ?? ''} onChange={(v) => setEntry({ ...e, end: v.target.value })} />
+                        </Grid>
+                        <Field label={t('fields.place')} value={e.location ?? ''} onChange={(v) => setEntry({ ...e, location: v.target.value })} />
+                        <Lines lines={e.description ?? []} language={language} checks={false} onChange={(description) => setEntry({ ...e, description })} />
+                        <Button
+                            variant="link"
+                            size="sm"
+                            className="self-start text-ink-3 hover:text-warn-fg"
+                            onClick={() => set({ ...x, entries: (x.entries ?? []).filter((_, j) => j !== i) })}
+                        >
+                            {t('removeEntry')}
+                        </Button>
+                    </div>
+                )
+            })}
+            <Button variant="dashed" size="sm" className="self-start" onClick={() => set({ ...x, entries: [...(x.entries ?? []), { title: '', description: [''] }] })}>
+                {t('addEntry')}
+            </Button>
             <Button
                 variant="link"
                 size="sm"

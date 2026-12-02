@@ -562,6 +562,8 @@
             "level": "Niveau",
             "extraTitle": "Titre de la section",
             "extraItem": "Élément {n}",
+            "entryTitle": "Titre",
+            "entrySubtitle": "Sous-titre",
             "url": "Lien (facultatif)",
             "showTech": "Afficher les technologies sous le projet",
             "photoFromProfile": "Utiliser ma photo de profil"
@@ -571,6 +573,8 @@
         "addLine": "+ Ajouter une ligne",
         "removeLine": "Retirer la ligne",
         "addItem": "+ Ajouter",
+        "addEntry": "+ Ajouter une entrée",
+        "removeEntry": "Retirer l’entrée",
         "removeItem": "Retirer",
         "prev": "Précédent",
         "next": "Suivant",

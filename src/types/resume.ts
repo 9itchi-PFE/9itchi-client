@@ -23,7 +23,8 @@ export type Project = Entry & {
 }
 export type SkillGroup = { label: string; items: string[] }
 export type Certification = Entry & { name: string; issuer: string; year: string }
-export type ExtraSection = { title: string; items: string[] }
+export type ExtraEntry = { title: string; subtitle?: string; location?: string; start?: string; end?: string; description?: string[] }
+export type ExtraSection = { title: string; items: string[]; entries?: ExtraEntry[] }
 
 export type TextStyle = 'normal' | 'bold' | 'italic'
 export type CVStyle = {

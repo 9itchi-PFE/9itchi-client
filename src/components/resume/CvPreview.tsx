@@ -380,10 +380,18 @@ type Sections = Record<string, ReactNode>
 
 function extraSections(c: ResumeContent, head: Heading, into: Sections) {
     ;(c.extra ?? []).forEach((x, i) => {
-        if (!nonEmpty(...x.items).length) return
+        const entries = (x.entries ?? []).filter((e) => e.title.trim())
+        if (!nonEmpty(...x.items).length && !entries.length) return
         into[`extra:${i}`] = (
             <Mark key={`extra:${i}`} k={`extra:${i}`}>
                 {head(x.title)}
+                {entries.map((e, j) => (
+                    <div key={j} className={cn(j > 0 && 'mt-[3px]')}>
+                        <Row left={<strong data-cv="etitle"><Rich text={e.title} /></strong>} right={<Meta t={dates(e.start, e.end)} />} />
+                        {e.subtitle || e.location ? <Row left={<span data-cv="sub"><Rich text={e.subtitle ?? ''} /></span>} right={<Meta t={e.location} k="loc" />} /> : null}
+                        <Bullets lines={e.description ?? []} />
+                    </div>
+                ))}
                 <Bullets lines={x.items} />
             </Mark>
         )
