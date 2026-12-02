@@ -3,11 +3,21 @@ import type { EmailUsage, ResumeUsage, UsageItem, UserQuery, UserStatus } from '
 
 export const PAGE_SIZE = 25
 
-// studentsQuery is what the list asks account-api: students only, the search trimmed, the page never below 1.
+// studentsQuery is what the list asks account-api: students only, latest connection first, the search trimmed, the page never below 1.
 export function studentsQuery(search: string, status: UserStatus, page: number): UserQuery {
     const q = search.trim().slice(0, 100)
-    return { role: 'candidate', page: Math.max(1, Math.floor(page) || 1), page_size: PAGE_SIZE, ...(q ? { q } : {}), ...(status ? { status } : {}) }
+    return {
+        role: 'candidate',
+        sort: 'last_login',
+        page: Math.max(1, Math.floor(page) || 1),
+        page_size: PAGE_SIZE,
+        ...(q ? { q } : {}),
+        ...(status ? { status } : {}),
+    }
 }
+
+// newStudentsQuery counts the students who signed up after `since` (the total of a page of one).
+export const newStudentsQuery = (since: string): UserQuery => ({ role: 'candidate', created_after: since, page: 1, page_size: 1 })
 
 // pages counts the pages of a list (at least 1).
 export function pages(total: number, size = PAGE_SIZE): number {

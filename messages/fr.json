@@ -1506,6 +1506,7 @@
         "studentsSearch": "Chercher",
         "studentsSearchHint": "Nom ou email",
         "studentsCount": "{count, plural, =0 {Aucun étudiant} one {# étudiant} other {# étudiants}}",
+        "studentsNewBadge": "{count, plural, one {# nouvel étudiant inscrit} other {# nouveaux étudiants inscrits}}",
         "colStudent": "Étudiant",
         "colSchool": "École",
         "colJoined": "Inscrit le",

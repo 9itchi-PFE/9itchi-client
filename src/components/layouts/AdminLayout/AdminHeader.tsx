@@ -10,6 +10,7 @@ import { useChatBadge } from '@/components/chat/useLiveChat'
 import { CountBadge } from '@/components/ui/CountBadge'
 import { Logo } from '@/components/ui/Logo'
 import { useReviewList } from '@/hooks/useAdminJobs'
+import { useNewStudents } from '@/hooks/useNewStudents'
 import { useTitleCount } from '@/hooks/useTitleCount'
 import { cn } from '@/lib/cn'
 import { initials } from '../StudentLayout/AccountMenu'
@@ -44,6 +45,8 @@ const nav: { key: Key; href: string; exact?: boolean; also?: string[] }[] = [
     { key: 'navSchools', href: '/admin/schools' },
     { key: 'navVerification', href: '/admin/verification' },
 ]
+
+const studentsNav = nav.find((n) => n.key === 'navStudents')!
 
 export const isActive = (path: string, n: { href: string; exact?: boolean; also?: string[] }) =>
     n.exact ? path === n.href : [n.href, ...(n.also ?? [])].some((h) => path === h || path.startsWith(h + '/'))
@@ -106,6 +109,7 @@ export default function AdminHeader() {
     const path = usePathname()
     const pending = useReviewList('pending').data?.counts?.pending
     const chatUnread = useChatBadge()
+    const newStudents = useNewStudents(isActive(path, studentsNav))
     useTitleCount(chatUnread)
     // Under 1280px the sections scroll sideways: bring the current one into view so it is never hidden off the edge.
     const bar = useRef<HTMLElement>(null)
@@ -143,6 +147,7 @@ export default function AdminHeader() {
                                     {n.key === 'navOffers' && pending ? (
                                         <span className="rounded-full bg-lime px-[7px] py-px text-xs font-bold text-ink">{pending}</span>
                                     ) : null}
+                                    {n.key === 'navStudents' ? <CountBadge count={newStudents} label={t('studentsNewBadge', { count: newStudents })} /> : null}
                                     {n.key === 'navSupport' ? <CountBadge count={chatUnread} label={th('messagesUnread', { count: chatUnread })} /> : null}
                                 </Link>
                             )
