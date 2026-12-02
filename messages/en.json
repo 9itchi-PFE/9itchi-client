@@ -2144,7 +2144,10 @@
         "promosSearchHint": "Code",
         "supportSearchHint": "Name, email or message",
         "searchClear": "Clear the search",
-        "searchFound": "{count, plural, =0 {no result} one {# result} other {# results}}"
+        "searchFound": "{count, plural, =0 {no result} one {# result} other {# results}}",
+        "trafficTitle": "Site traffic",
+        "trafficNote": "Visitors, page views, sources and funnel steps (« Create an account » clicks, sign-up, preferences, application, subscription), measured by Umami without cookies. Pick the period in the board.",
+        "trafficOpen": "Open in Umami"
     },
     "apply": {
         "back": "Back to the offer",
