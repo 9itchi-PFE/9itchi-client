@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { PropsWithChildren } from 'react'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
+import Analytics from '@/components/Analytics'
 import AuthProvider from '@/components/auth/AuthProvider'
 import AxiosProvider from '@/components/axios/AxiosProvider'
 import QueryProvider from '@/components/QueryProvider'
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: PropsWithChildren) {
     const locale = (await getLocale()) as Locale
     const messages = await getMessages()
+    // Umami website id, read at run time (no rebuild): empty = no analytics.
+    const umami = process.env.UMAMI_WEBSITE_ID
     return (
         <html lang={locale} dir={dirOf(locale)}>
             <body>
@@ -47,6 +50,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                         </QueryProvider>
                     </AuthProvider>
                 </NextIntlClientProvider>
+                {umami && <Analytics websiteId={umami} domain={new URL(siteUrl()).hostname} />}
             </body>
         </html>
     )

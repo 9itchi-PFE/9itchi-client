@@ -10,6 +10,7 @@ import { LockMark, useLock } from '@/components/billing/Lock'
 import { PageSpinner } from '@/components/ui/Spinner'
 import { useResume, useResumes } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
+import { track } from '@/lib/track'
 import JobService from '@/services/JobService'
 import { TOPICS, emptyPreferences, type Preferences, type WorkMode } from '@/types/preferences'
 import { normalize } from '@/types/resume'
@@ -182,6 +183,7 @@ export default function PreferencesFlow() {
         try {
             const { data } = await JobService.savePreferences(prefs)
             qc.setQueryData(['preferences'], data)
+            track('preferences_saved')
             router.push('/jobs')
         } catch (e) {
             setSaving(false)

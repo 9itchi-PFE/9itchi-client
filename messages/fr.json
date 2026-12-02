@@ -956,7 +956,7 @@
     },
     "auth": {
         "heroTitle": "Trouve ton stage PFE. Postule en <mark>un clic.</mark>",
-        "heroText": "Toutes les offres PFE au même endroit, un CV qui suit les règles des recruteurs, et une lettre pour chaque offre que tu rends à toi.",
+        "heroText": "Toutes les offres PFE au même endroit, un CV qui suit les règles des recruteurs, et une lettre adaptée à chaque offre, prête à envoyer.",
         "cardCompany": "Novapay Systems",
         "cardCity": "Sfax",
         "cardTitle": "Synchronisation hors ligne des terminaux",
@@ -2739,7 +2739,7 @@
         },
         "heroTitle": "Trouve ton PFE. Postule en",
         "heroTitleEnd": "un clic.",
-        "heroText": "Toutes les offres PFE de Tunisie au même endroit, un CV corrigé selon les règles des recruteurs, et une lettre pour chaque offre que tu rends à toi.",
+        "heroText": "Toutes les offres PFE de Tunisie au même endroit, un CV corrigé selon les règles des recruteurs, et une lettre adaptée à chaque offre, prête à envoyer.",
         "heroCta": "Créer mon compte",
         "heroSecondary": "J’ai déjà un compte",
         "heroNote": "Sans carte bancaire. Parcourir les offres ne coûte rien.",
