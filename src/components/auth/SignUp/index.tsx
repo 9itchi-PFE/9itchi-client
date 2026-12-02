@@ -8,6 +8,7 @@ import axios from 'axios'
 import AuthService, { type SignUpResponse } from '@/services/AuthService'
 import { useSchools } from '@/hooks/useSchools'
 import { schoolChoices, schoolLabel } from '@/lib/schools'
+import { track } from '@/lib/track'
 import { AuthField, AuthHeading, AuthSelect, FormError, SsoButtons, submitClass } from '../shared/AuthForm'
 import AuthLoading from '../shared/AuthLoading'
 import { openSession } from '../shared/session'
@@ -53,6 +54,7 @@ const SignUp = () => {
         setBusy(true)
         try {
             const { data } = await AuthService.signUp({ name, email, password, school, language: locale })
+            track('signup_done')
             const next = await afterSignUp(data, email)
             if (data.verification_required === false) {
                 setOpening(true)

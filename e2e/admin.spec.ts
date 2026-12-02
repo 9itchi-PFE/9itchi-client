@@ -84,8 +84,13 @@ test('the overview and the statistics show the replies the students marked', asy
     })
     await signIn(page, ADMIN)
     await expect(page.getByText('50 % ouvertes par le recruteur · 3 réponses')).toBeVisible()
+    await page.route('https://e2e.test/umami/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>Umami board</p>' }))
     await page.goto('/admin/stats')
     await expect(page.getByText('Réponses reçues')).toBeVisible()
+    // The site traffic: the Umami share board inside the page, and a link to open it on its own.
+    await expect(page.getByRole('heading', { name: 'Trafic du site' })).toBeVisible()
+    await expect(page.frameLocator('iframe[title="Trafic du site"]').getByText('Umami board')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ouvrir dans Umami' })).toHaveAttribute('href', 'https://e2e.test/umami/share/board')
 })
 
 test('the team searches the schools, and the PFE books through job-api', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { track } from '@/lib/track'
 import PaymentService from '@/services/PaymentService'
 import type { MySubscription } from '@/types/plan'
 
@@ -38,7 +39,10 @@ export function useValidatePromo() {
 }
 
 export function useCheckout() {
-    return useMutation({ mutationFn: async (input: { plan_id: string; promo_code?: string }) => (await PaymentService.checkout(input)).data })
+    return useMutation({
+        mutationFn: async (input: { plan_id: string; promo_code?: string }) => (await PaymentService.checkout(input)).data,
+        onMutate: () => track('checkout_start'),
+    })
 }
 
 // useVerifyPayment asks payments-api where a payment stands; once it is completed everything the plan changes is read again.

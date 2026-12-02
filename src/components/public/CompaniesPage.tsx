@@ -1,14 +1,13 @@
 import Link from 'next/link'
 import { getFormatter, getTranslations } from 'next-intl/server'
-import { CompanyBadge } from '@/components/jobs/OfferCard'
 import { ButtonLink } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import type { PublicOffers } from '@/types/job'
 import CompanyFinder from './CompanyFinder'
 import PublicHeader, { PublicFooter } from './PublicHeader'
+import { BookTile } from './tiles'
 
 const FEATURED = 4
-const TINTS = ['bg-lime', 'bg-[#EEEBFF]', 'bg-[#FFE9D6]', 'bg-[#DDF4FF]']
 
 // CompaniesPage is /offres/entreprises: every company with open offers, the PFE books with the most topics first,
 // then the searchable grid. Drawn on the server so search engines follow every company link.
@@ -67,27 +66,7 @@ export default async function CompaniesPage({ data }: { data: PublicOffers | nul
                                 <ul className="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-4">
                                     {featured.map((c, i) => (
                                         <li key={c.slug}>
-                                            <Link
-                                                href={`/offres/entreprise/${c.slug}`}
-                                                className="flex h-full flex-col overflow-hidden rounded-[18px] border border-line-soft bg-white text-ink no-underline hover:border-ink"
-                                            >
-                                                <span className={cn('relative flex h-[130px] items-end p-4', TINTS[i % TINTS.length])}>
-                                                    <span
-                                                        aria-hidden
-                                                        className="absolute end-4 top-4 flex h-[100px] w-[76px] flex-col gap-1.5 rounded-md bg-white p-2.5 shadow-[4px_4px_0_theme(colors.ink)] blur-[1.5px]"
-                                                    >
-                                                        <span className="h-3 rounded-sm bg-ink" />
-                                                        <span className="h-1 bg-line-strong" />
-                                                        <span className="h-1 w-3/4 bg-line-strong" />
-                                                        <span className="mt-1 h-8 bg-[#EEEBFF]" />
-                                                    </span>
-                                                    <CompanyBadge company={c.name} size={52} />
-                                                </span>
-                                                <span className="flex flex-col gap-1 p-4">
-                                                    <b className="text-[17px]">{c.name}</b>
-                                                    <span className="text-[13.5px] text-ink-3">{t('bookTopics', { count: c.books ?? 0 })}</span>
-                                                </span>
-                                            </Link>
+                                            <BookTile company={c} index={i} detail={t('bookTopics', { count: c.books ?? 0 })} />
                                         </li>
                                     ))}
                                 </ul>

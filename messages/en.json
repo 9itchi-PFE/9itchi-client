@@ -956,7 +956,7 @@
     },
     "auth": {
         "heroTitle": "Find your PFE internship. Apply in <mark>one click.</mark>",
-        "heroText": "Every PFE offer in one place, a CV that follows recruiters’ rules, and a letter for each offer that you make your own.",
+        "heroText": "Every PFE offer in one place, a CV that follows recruiters’ rules, and a letter tailored to each offer, ready to send.",
         "cardCompany": "Novapay Systems",
         "cardCity": "Sfax",
         "cardTitle": "Offline sync for payment terminals",
@@ -2145,7 +2145,10 @@
         "promosSearchHint": "Code",
         "supportSearchHint": "Name, email or message",
         "searchClear": "Clear the search",
-        "searchFound": "{count, plural, =0 {no result} one {# result} other {# results}}"
+        "searchFound": "{count, plural, =0 {no result} one {# result} other {# results}}",
+        "trafficTitle": "Site traffic",
+        "trafficNote": "Visitors, page views, sources and funnel steps (« Create an account » clicks, sign-up, preferences, application, subscription), measured by Umami without cookies. Pick the period in the board.",
+        "trafficOpen": "Open in Umami"
     },
     "apply": {
         "back": "Back to the offer",
@@ -2740,7 +2743,7 @@
         },
         "heroTitle": "Find your PFE. Apply in",
         "heroTitleEnd": "one click.",
-        "heroText": "Every PFE offer in Tunisia in one place, a CV corrected to the rules recruiters expect, and a letter for each offer that you make your own.",
+        "heroText": "Every PFE offer in Tunisia in one place, a CV corrected to the rules recruiters expect, and a letter tailored to each offer, ready to send.",
         "heroCta": "Create my account",
         "heroSecondary": "I already have an account",
         "heroNote": "No bank card. Browsing the offers costs nothing.",
@@ -3102,6 +3105,20 @@
         "boardLabel": "The site in numbers",
         "boardOffers": "{count, plural, one {# open PFE offer} other {# open PFE offers}}",
         "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
-        "boardDaily": "Updated every day"
+        "boardDaily": "Updated every day",
+        "explore": {
+            "title": "Explore PFE internships",
+            "citiesTitle": "The cities hiring the most",
+            "citiesText": "The governorates where companies offer the most PFE internships.",
+            "allCities": "All cities",
+            "offers": "{count, plural, one {# open offer} other {# open offers}}",
+            "seeOffers": "See the offers",
+            "remote": "Remote · {count}",
+            "abroad": "Abroad · {count}",
+            "booksTitle": "The fullest PFE books",
+            "booksText": "The companies with the most subjects in their PFE book.",
+            "allCompanies": "All companies",
+            "topics": "{count, plural, one {# subject in its PFE book} other {# subjects in its PFE book}}"
+        }
     }
 }

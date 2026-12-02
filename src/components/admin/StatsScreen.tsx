@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { dinars } from '@/components/billing/billing'
+import { buttonClass } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { cn } from '@/lib/cn'
@@ -23,8 +24,9 @@ function Bar({ label, value, max, tone }: { label: string; value: number; max: n
     )
 }
 
-// StatsScreen is « Statistiques »: what statistics-api counted from the events of the other services.
-export default function StatsScreen() {
+// StatsScreen is « Statistiques »: what statistics-api counted from the events of the other services, then the site
+// traffic measured by Umami (its public share board) when the server has one.
+export default function StatsScreen({ trafficUrl }: { trafficUrl?: string }) {
     const t = useTranslations('admin')
     const locale = useLocale()
     const [period, setPeriod] = useState<Period>('30')
@@ -123,6 +125,29 @@ export default function StatsScreen() {
                     </section>
                 </div>
             </div>
+            {trafficUrl ? (
+                <section aria-labelledby="traffic-h" className={card}>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 flex-col gap-1">
+                            <h2 id="traffic-h" className="m-0 text-xl font-extrabold">
+                                {t('trafficTitle')}
+                            </h2>
+                            <p className="m-0 max-w-[760px] text-[13.5px] leading-[1.55] text-ink-3">{t('trafficNote')}</p>
+                        </div>
+                        <a href={trafficUrl} target="_blank" rel="noopener noreferrer" className={buttonClass('secondary', 'sm', 'hit shrink-0')}>
+                            {t('trafficOpen')}
+                        </a>
+                    </div>
+                    <iframe
+                        src={trafficUrl}
+                        title={t('trafficTitle')}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        sandbox="allow-scripts allow-same-origin allow-popups"
+                        className="h-[1100px] w-full rounded-[14px] border border-line bg-white"
+                    />
+                </section>
+            ) : null}
         </div>
     )
 }

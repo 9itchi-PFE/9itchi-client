@@ -40,6 +40,12 @@ test('the home page says what 9itchi does and the board in numbers, without the 
     // The board the mock job-api serves: 21 open offers.
     await expect(page.getByRole('list', { name: 'Le site en chiffres' }).getByText('21 offres PFE ouvertes')).toBeVisible()
     await expect(page.getByText(/35 DT/)).toHaveCount(0)
+    // The way into the board: the cities and the PFE books the mock job-api serves, each a link to its page.
+    const explore = page.locator('section[aria-labelledby="explore-h"]')
+    await expect(explore.getByRole('link', { name: /Sousse/ })).toHaveAttribute('href', '/offres/ville/sousse')
+    await expect(explore.getByRole('link', { name: /Télétravail · 20/ })).toHaveAttribute('href', '/offres/ville/teletravail')
+    await expect(explore.getByRole('link', { name: /Société Exemple/ })).toHaveAttribute('href', '/offres/entreprise/societe-exemple')
+    await expect(explore.getByRole('link', { name: /Toutes les entreprises/ })).toHaveAttribute('href', '/offres/entreprises')
     // The free applications the admin set still answer the first question.
     await page.getByText('Est-ce que je peux postuler sans payer ?').click()
     await expect(page.getByText(/Oui, 4 fois, avec le CV que tu as importé/)).toBeVisible()

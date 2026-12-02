@@ -8,6 +8,7 @@ import { TunisiaExplorer, WorldExplorer } from './maps/Explorers'
 import { GOVERNORATES } from './maps/points'
 import PublicHeader, { PublicFooter } from './PublicHeader'
 import { ABROAD, REMOTE } from './listSeo'
+import { CityCard } from './tiles'
 
 export { ABROAD, REMOTE }
 
@@ -80,22 +81,12 @@ export default async function CitiesPage({ data }: { data: PublicOffers | null }
                             <ul className="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-4">
                                 {govs.slice(0, TOP).map((c, i) => (
                                     <li key={c.slug}>
-                                        <Link
-                                            href={`/offres/ville/${c.slug}`}
-                                            className={cn(
-                                                'flex h-full flex-col gap-3 rounded-[18px] border p-5 no-underline',
-                                                i === 0
-                                                    ? 'border-ink bg-ink text-white hover:text-white'
-                                                    : 'border-line-soft bg-white text-ink hover:border-ink',
-                                            )}
-                                        >
-                                            <span className={cn('font-mono text-xs', i === 0 ? 'text-lime' : 'text-ink-3')}>N°{i + 1}</span>
-                                            <b className="font-display text-[28px] leading-none">{c.name}</b>
-                                            <span className="text-[14px] opacity-80">{t('cardCount', { count: c.count, share: share(c.count) })}</span>
-                                            <span className={cn('mt-1 text-[13.5px] font-semibold', i === 0 ? 'text-lime' : 'text-violet')}>
-                                                {t('seeOffers')} <span className="inline-block rtl:-scale-x-100">→</span>
-                                            </span>
-                                        </Link>
+                                        <CityCard
+                                            city={c}
+                                            rank={i + 1}
+                                            detail={t('cardCount', { count: c.count, share: share(c.count) })}
+                                            cta={t('seeOffers')}
+                                        />
                                     </li>
                                 ))}
                             </ul>
