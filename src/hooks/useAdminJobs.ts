@@ -40,6 +40,14 @@ export function useDeleteSource() {
     })
 }
 
+export function useRunAllSources() {
+    const qc = useQueryClient()
+    return useMutation({
+        mutationFn: async () => (await JobService.runAllSources()).data,
+        onSettled: () => qc.invalidateQueries({ queryKey: adminKeys.sources }),
+    })
+}
+
 export function useRunSource() {
     const qc = useQueryClient()
     return useMutation({
