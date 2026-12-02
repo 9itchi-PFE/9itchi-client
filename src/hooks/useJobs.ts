@@ -1,5 +1,5 @@
 import { errorStatus } from '@/services/ApiService'
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import JobService from '@/services/JobService'
 import type { Book, Job, JobList, JobQuery } from '@/types/job'
 import type { CompanyLogo } from '@/types/logo'
@@ -61,6 +61,16 @@ export function useSimilarJobs(id: string, enabled: boolean) {
 
 export function useBooks(page = 1) {
     return useQuery({ queryKey: jobKeys.books(page), queryFn: async () => (await JobService.listBooks(page)).data })
+}
+
+// useAllBooks reads the PFE books page by page (50 at a time); the list screen asks for the next page.
+export function useAllBooks() {
+    return useInfiniteQuery({
+        queryKey: [...jobKeys.books(0), 'all'],
+        initialPageParam: 1,
+        queryFn: async ({ pageParam }) => (await JobService.listBooks(pageParam, 50)).data,
+        getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
+    })
 }
 
 export function useBook(id: string) {
