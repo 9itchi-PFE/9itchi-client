@@ -18,7 +18,7 @@ import { normalize, type Finding, type ResumeContent, type RuleGroup, type RuleR
 import { fileBase } from '../editor/fileBase'
 import { warningKeys } from './rewriteWarnings'
 import { GOALS, usableSuggestions } from './usableSuggestion'
-import { avoidOf, otherLines, pickVaried } from './variety'
+import { avoidOf, IN_PLACE_RULES, otherLines, pickVaried } from './variety'
 import { lineLanguage } from './lineLanguage'
 import { itemOfPath, sectionOfPath } from '../editor/sections'
 
@@ -203,6 +203,9 @@ const findingKey = (f: Finding) => `${f.where ?? ''}|${f.was ?? ''}`
 const REWRITE_USAGE = ['rewrite-usage']
 // AT_ONCE is how many proposals "suggest all" asks at the same time; the next line starts as soon as one answers.
 const AT_ONCE = 5
+// atOnce: quantified_results asks one line at a time, so each request sees the measures already proposed for the
+// lines before it (avoid_measures) and a CV of 30 bullets does not get "[NOMBRE] %" on every line.
+const atOnce = (rule: RuleResult) => (rule.id === 'quantified_results' ? 1 : AT_ONCE)
 type RewriteUsage = { limit: number | null; used: number }
 
 // aiKind tells whether the AI can rewrite an offending line: a bullet of an experience or a project, or the summary.
@@ -242,7 +245,11 @@ function rewriteQuery(qc: QueryClient, resumeId: string, rule: RuleResult, f: Fi
                 ).data
                 // Answers running side by side may come back out of order: the count only grows.
                 qc.setQueryData<RewriteUsage>(REWRITE_USAGE, (old) => ({ limit, used: Math.max(used, old?.used ?? 0) }))
-                return { text: pickVaried(usableSuggestions(suggestions, f.was ?? '', rule.id, f.where), others), warnings: warningKeys(warnings) }
+                const options = usableSuggestions(suggestions, f.was ?? '', rule.id, f.where)
+                return {
+                    text: pickVaried(options, others, IN_PLACE_RULES.has(rule.id) ? (f.was ?? '') : undefined),
+                    warnings: warningKeys(warnings),
+                }
             } catch (e) {
                 if (quotaReason(e)) qc.invalidateQueries({ queryKey: REWRITE_USAGE })
                 throw e
@@ -287,7 +294,7 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
     const waiting = aiFindings.filter((f) => queued.has(findingKey(f)) && !settled(f))
     // A month used up mid-way stops the queue: the lines not started keep their own button.
     const stopped = aiFindings.some((f) => queued.has(findingKey(f)) && quotaReason(stateOf(f)?.error) === 'used')
-    const active = new Set((stopped ? waiting.filter((f) => stateOf(f)?.fetchStatus === 'fetching') : waiting.slice(0, AT_ONCE)).map(findingKey))
+    const active = new Set((stopped ? waiting.filter((f) => stateOf(f)?.fetchStatus === 'fetching') : waiting.slice(0, atOnce(rule))).map(findingKey))
     const results = useQueries({
         queries: aiFindings.map((f) => rewriteQuery(qc, resumeId, rule, f, lang, active.has(findingKey(f)))),
     })
@@ -300,7 +307,10 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
     const todo = aiFindings.filter((f, i) => !results[i].isFetched && !results[i].isFetching && (!queued.has(findingKey(f)) || stopped))
     const limit = usage.data?.limit ?? null
     const left = limit === null ? todo.length : Math.max(0, limit - (usage.data?.used ?? 0))
-    const take = Math.min(todo.length, left)
+    // A rule fixed by part of its lines (quantified_results: half the bullets with a figure) asks only for the lines
+    // still needed, the ones a figure suits first (resume-api lists them so): the others stay as written.
+    const want = rule.need ? Math.max(0, rule.need - ready.length - waiting.length) : todo.length
+    const take = Math.min(todo.length, left, want)
     const done = queue.length - waiting.length
 
     const suggestAll = () => {
@@ -370,7 +380,7 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                             : t('aiUsage', { used: usage.data.used, limit, left })
                                         : null}
                                 </span>
-                                {todo.length || running ? (
+                                {(todo.length && want) || running ? (
                                     <Button
                                         variant="secondary"
                                         className="h-9 rounded-lg px-3.5 text-[13.5px]"
@@ -378,7 +388,9 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                         onClick={lock.guard(suggestAll)}
                                     >
                                         {lock.locked ? <LockMark /> : null}
-                                        {running ? t('suggestProgress', { done, total: queue.length }) : t('suggestAll', { count: take || todo.length })}
+                                        {running
+                                            ? t('suggestProgress', { done, total: queue.length })
+                                            : t('suggestAll', { count: take || Math.min(todo.length, want) })}
                                     </Button>
                                 ) : null}
                                 {ready.length ? (
@@ -387,7 +399,7 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                     </Button>
                                 ) : null}
                             </div>
-                            {limit && take && take < todo.length ? (
+                            {limit && take && take < Math.min(todo.length, want) ? (
                                 <p role="status" className="m-0 text-[13px] leading-[1.5] text-warn-fg">
                                     {t('suggestAllCapped', { left: take })}
                                 </p>
