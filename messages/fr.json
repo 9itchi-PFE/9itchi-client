@@ -3085,16 +3085,22 @@
             "q2": "D’où viennent les offres ?",
             "a2": "Des PFE books publiés par les entreprises et de leurs pages carrières. L’équipe vérifie chaque book avant de le publier.",
             "q3": "Puis-je postuler sans abonnement ?",
-            "a3": "Oui : avec le compte gratuit, tu envoies tes premières candidatures avec ton CV tel que tu l’as importé.",
+            "a3": "Oui : avec le compte gratuit, tu envoies {count, plural, one {ta première candidature} other {tes # premières candidatures}} avec ton CV tel que tu l’as importé.",
             "q4": "Mes données sont-elles partagées ?",
             "a4": "Non. Ton CV sert à tes candidatures et à ton score ; il n’est envoyé qu’aux entreprises à qui tu postules.",
             "endTitle": "Prêt·e à trouver ton PFE ?",
             "endOffers": "Voir les offres",
-            "signUp": "Créer mon compte"
+            "signUp": "Créer mon compte",
+            "a3None": "Le compte gratuit te donne toutes les offres et les PFE books. Pour postuler depuis 9itchi (lettre écrite pour l’offre, envoi depuis ton Gmail, suivi), il faut l’abonnement, à partir de {price} DT. Tu peux toujours postuler toi-même par le lien de l’offre.",
+            "a3NonePlain": "Le compte gratuit te donne toutes les offres et les PFE books. Pour postuler depuis 9itchi, il faut l’abonnement. Tu peux toujours postuler toi-même par le lien de l’offre."
         },
         "meta": {
             "homeTitle": "9itchi PFE · Stage PFE Tunisie {year} et PFE books",
             "homeDescription": "{count, plural, =0 {Les offres de stage PFE de Tunisie} one {# offre de stage PFE ouverte en Tunisie} other {# offres de stage PFE ouvertes en Tunisie}} : les PFE books des entreprises, un CV corrigé selon les règles des recruteurs et une lettre pour chaque offre, envoyée depuis ton Gmail."
-        }
+        },
+        "boardLabel": "Le site en chiffres",
+        "boardOffers": "{count, plural, one {# offre PFE ouverte} other {# offres PFE ouvertes}}",
+        "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
+        "boardDaily": "Mis à jour chaque jour"
     }
 }

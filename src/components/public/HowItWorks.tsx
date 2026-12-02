@@ -38,7 +38,9 @@ export default function HowItWorks() {
         { title: t('tool3Title'), text: t('tool3Text'), icon: 'check' },
         { title: t('tool4Title'), text: t('tool4Text'), icon: 'radar' },
     ]
-    const faq = [1, 2, 3, 4].map((n) => ({ q: t(`q${n}`), a: t(`a${n}`) }))
+    // Applying without a subscription follows the Free plan: so many applications, or none (then the price).
+    const freeAnswer = free > 0 ? t('a3', { count: free }) : paid ? t('a3None', { price: dinars(paid.price, locale) }) : t('a3NonePlain')
+    const faq = [1, 2, 3, 4].map((n) => ({ q: t(`q${n}`), a: n === 3 ? freeAnswer : t(`a${n}`) }))
 
     return (
         <div className="flex min-h-screen min-h-dvh flex-col bg-page">
@@ -130,7 +132,7 @@ export default function HowItWorks() {
                         </ul>
                     </section>
 
-                    <section className="grid gap-5 md:grid-cols-2">
+                    <section id="prix" className="grid scroll-mt-24 gap-5 md:grid-cols-2">
                         <div className="flex flex-col gap-4 rounded-[22px] border border-line-soft bg-white p-7">
                             <span className="font-mono text-xs font-semibold uppercase tracking-[.08em] text-ink-3">{t('freeKicker')}</span>
                             <b className="font-display text-[26px]">{t('freeTitle')}</b>

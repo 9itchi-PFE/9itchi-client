@@ -42,10 +42,13 @@ export default async function Home() {
         { '@context': 'https://schema.org', '@type': 'Organization', name: '9itchi PFE', url, logo: `${url}/img/9itchi-logo.png` },
         { '@context': 'https://schema.org', '@type': 'WebSite', name: '9itchi PFE', url, inLanguage: 'fr-TN' },
     ]
+    // The board in numbers, read on the server (job-api caches it 10 minutes); null when job-api does not answer.
+    const offers = await getPublicOffers({})
+    const board = offers && offers !== 'missing' ? { offers: offers.all_total ?? offers.total, books: offers.books ?? 0 } : null
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(data) }} />
-            <HomeScreen />
+            <HomeScreen board={board} />
         </>
     )
 }
