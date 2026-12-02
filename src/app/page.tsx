@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { auth } from '@/auth'
 import HomeScreen from '@/components/public/HomeScreen'
+import { ABROAD, REMOTE } from '@/components/public/listSeo'
 import { seasonYear } from '@/components/public/listSeo'
 import { getPublicOffers, ldJson } from '@/lib/publicJob'
 import { siteUrl } from '@/lib/site'
@@ -45,10 +46,23 @@ export default async function Home() {
     // The board in numbers, read on the server (job-api caches it 10 minutes); null when job-api does not answer.
     const offers = await getPublicOffers({})
     const board = offers && offers !== 'missing' ? { offers: offers.all_total ?? offers.total, books: offers.books ?? 0 } : null
+    // What the home page links to, so search engines reach the city and company pages from it: the cities with the
+    // most offers, remote work and abroad, and the companies with the most PFE book topics.
+    const explore =
+        offers && offers !== 'missing'
+            ? {
+                  cities: offers.cities.filter((c) => c.slug !== REMOTE && c.slug !== ABROAD).slice(0, 4),
+                  away: offers.cities.filter((c) => c.slug === REMOTE || c.slug === ABROAD),
+                  books: offers.companies
+                      .filter((c) => (c.books ?? 0) > 0)
+                      .sort((a, b) => (b.books ?? 0) - (a.books ?? 0))
+                      .slice(0, 4),
+              }
+            : null
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(data) }} />
-            <HomeScreen board={board} />
+            <HomeScreen board={board} explore={explore} />
         </>
     )
 }

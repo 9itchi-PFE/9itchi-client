@@ -3101,6 +3101,20 @@
         "boardLabel": "الموقع بالأرقام",
         "boardOffers": "{count, plural, one {عرض PFE واحد مفتوح} other {# عرض PFE مفتوح}}",
         "boardBooks": "{count, plural, one {كتيب PFE واحد} other {# كتيب PFE}}",
-        "boardDaily": "يُحدَّث كل يوم"
+        "boardDaily": "يُحدَّث كل يوم",
+        "explore": {
+            "title": "استكشف تربصات PFE",
+            "citiesTitle": "المدن الأكثر انتدابًا",
+            "citiesText": "الولايات التي تقترح فيها الشركات أكثر تربصات PFE.",
+            "allCities": "كل المدن",
+            "offers": "{count, plural, one {عرض واحد مفتوح} other {# عرضًا مفتوحًا}}",
+            "seeOffers": "شاهد العروض",
+            "remote": "عن بعد · {count}",
+            "abroad": "في الخارج · {count}",
+            "booksTitle": "كتيبات PFE الأغنى",
+            "booksText": "الشركات التي تنشر أكثر المواضيع في كتيب PFE الخاص بها.",
+            "allCompanies": "كل الشركات",
+            "topics": "{count, plural, one {موضوع واحد في كتيب PFE} other {# موضوعًا في كتيب PFE}}"
+        }
     }
 }

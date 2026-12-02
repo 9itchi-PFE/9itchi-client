@@ -3101,6 +3101,20 @@
         "boardLabel": "The site in numbers",
         "boardOffers": "{count, plural, one {# open PFE offer} other {# open PFE offers}}",
         "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
-        "boardDaily": "Updated every day"
+        "boardDaily": "Updated every day",
+        "explore": {
+            "title": "Explore PFE internships",
+            "citiesTitle": "The cities hiring the most",
+            "citiesText": "The governorates where companies offer the most PFE internships.",
+            "allCities": "All cities",
+            "offers": "{count, plural, one {# open offer} other {# open offers}}",
+            "seeOffers": "See the offers",
+            "remote": "Remote · {count}",
+            "abroad": "Abroad · {count}",
+            "booksTitle": "The fullest PFE books",
+            "booksText": "The companies with the most subjects in their PFE book.",
+            "allCompanies": "All companies",
+            "topics": "{count, plural, one {# subject in its PFE book} other {# subjects in its PFE book}}"
+        }
     }
 }
