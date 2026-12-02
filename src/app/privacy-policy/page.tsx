@@ -82,7 +82,7 @@ export default function Page() {
                         <>
                             <p>
                                 To parse, score, rewrite or match your resume, and to draft emails, the relevant text is sent to third-party AI providers
-                                (currently Google Gemini and OpenAI, and LlamaCloud for document parsing) under their API terms. We send only what is needed for
+                                (currently Groq, Google Gemini and OpenAI, and LlamaCloud for document parsing) under their API terms. We send only what is needed for
                                 the request.
                             </p>
                             <p>
@@ -112,7 +112,7 @@ export default function Page() {
                                 items={[
                                     'Hosting and network security: our server infrastructure and Cloudflare (traffic proxying).',
                                     'Email delivery: Mailgun (transactional email) and Google (Gmail sending you authorize).',
-                                    'AI and document parsing: Google, OpenAI, LlamaCloud.',
+                                    'AI and document parsing: Groq, Google, OpenAI, LlamaCloud.',
                                     'Real-time notifications and chat: Ably.',
                                     'Payments: our payment providers (e.g. Flouci).',
                                     'Authorities, when legally required.',
