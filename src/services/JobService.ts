@@ -68,6 +68,7 @@ const JobService = {
     createSource: (s: SourceInput) => api('job').post<Source>(`/admin/sources`, s),
     updateSource: (id: string, s: SourceInput) => api('job').patch<Source>(`/admin/sources/${id}`, s),
     deleteSource: (id: string) => api('job').delete(`/admin/sources/${id}`),
+    runAllSources: () => api('job').post<{ started: number; skipped?: number }>(`/admin/sources/run-all`),
     runSource: (id: string) => api('job').post<Source>(`/admin/sources/${id}/run`),
     listReview: (tab: ReviewTab, f: ReviewFilter = {}, page = 1) =>
         api('job').get<ReviewList>(`/admin/jobs`, {

@@ -8,7 +8,7 @@ import { Field, TextArea, inputClass } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { Select } from '@/components/ui/Select'
-import { useDeleteSource, useRunSource, useSaveSource, useSources } from '@/hooks/useAdminJobs'
+import { useDeleteSource, useRunAllSources, useRunSource, useSaveSource, useSources } from '@/hooks/useAdminJobs'
 import { cn } from '@/lib/cn'
 import { BOARD_KINDS, type Source, type SourceKind } from '@/types/job'
 import { boardKind, cap, health, KIND_NAMES, places, sourceLook, when, type SourceLook, type When } from './collect'
@@ -190,6 +190,7 @@ export default function SourcesScreen() {
     const toast = useToast()
     const { data, isLoading } = useSources()
     const run = useRunSource()
+    const runAll = useRunAllSources()
     // undefined: closed; null: a new source; a source: editing it.
     const [editing, setEditing] = useState<Source | null | undefined>(undefined)
     const [search, setSearch] = useState('')
@@ -214,9 +215,23 @@ export default function SourcesScreen() {
                     <h2 id="sources-h" className="m-0 text-xl font-extrabold">
                         {t('sources')}
                     </h2>
-                    <Button variant="secondary" onClick={() => setEditing(null)}>
-                        {t('addSource')}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="secondary"
+                            disabled={runAll.isPending || !data?.items.length}
+                            onClick={() =>
+                                runAll.mutate(undefined, {
+                                    onSuccess: (r) => toast(r.started ? t('runAllStarted', { started: r.started, skipped: r.skipped ?? 0 }) : t('runAllNone')),
+                                    onError: (e) => toast(apiError(e) ?? t('stateError')),
+                                })
+                            }
+                        >
+                            {t('runAll')}
+                        </Button>
+                        <Button variant="secondary" onClick={() => setEditing(null)}>
+                            {t('addSource')}
+                        </Button>
+                    </div>
                 </div>
                 {data?.items.length ? <AdminSearch value={search} onChange={setSearch} hint={t('sourcesSearchHint')} count={shown.length} /> : null}
                 <div role="table" aria-labelledby="sources-h" className="overflow-x-auto">
