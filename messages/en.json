@@ -1290,6 +1290,7 @@
         "listTitle": "PFE books",
         "listSubtitle": "All of a company’s topics, in one place. Each topic is an offer of its own.",
         "listEmpty": "No PFE book published yet.",
+        "listMore": "Show more PFE books",
         "notFound": "This PFE book no longer exists.",
         "topicShort": {
             "embedded": "Embedded",

@@ -1,7 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useBooks } from '@/hooks/useJobs'
+import { useAllBooks } from '@/hooks/useJobs'
+import { Button } from '@/components/ui/Button'
 import { BookTile } from './BooksBand'
 import { Sk } from './OfferStates'
 
@@ -9,7 +10,8 @@ import { Sk } from './OfferStates'
 export default function BooksList() {
     const t = useTranslations('book')
     const tc = useTranslations('common')
-    const books = useBooks()
+    const books = useAllBooks()
+    const items = books.data?.pages.flatMap((p) => p.items) ?? []
     return (
         <main className="mx-auto box-border flex w-full max-w-[1320px] flex-col gap-6 px-4 sm:px-8 pb-16 pt-7">
             <div className="flex flex-col gap-2">
@@ -26,14 +28,23 @@ export default function BooksList() {
                         <Sk key={i} className="h-[70px] flex-[1_1_200px] rounded-xl" />
                     ))}
                 </div>
-            ) : books.data.items.length === 0 ? (
+            ) : items.length === 0 ? (
                 <p className="m-0 text-ink-3">{t('listEmpty')}</p>
             ) : (
-                <div className="flex flex-wrap gap-2.5">
-                    {books.data.items.map((b, i) => (
-                        <BookTile key={b.id} book={b} index={i} />
-                    ))}
-                </div>
+                <>
+                    <div className="flex flex-wrap gap-2.5">
+                        {items.map((b, i) => (
+                            <BookTile key={b.id} book={b} index={i} />
+                        ))}
+                    </div>
+                    {books.hasNextPage ? (
+                        <div className="flex justify-center">
+                            <Button variant="secondary" onClick={() => books.fetchNextPage()} disabled={books.isFetchingNextPage}>
+                                {t('listMore')}
+                            </Button>
+                        </div>
+                    ) : null}
+                </>
             )}
         </main>
     )

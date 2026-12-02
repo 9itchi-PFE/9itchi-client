@@ -1290,6 +1290,7 @@
         "listTitle": "PFE books",
         "listSubtitle": "Tous les sujets d’une entreprise, au même endroit. Chaque sujet est une offre à part.",
         "listEmpty": "Aucun PFE book publié pour l’instant.",
+        "listMore": "Afficher plus de PFE books",
         "notFound": "Ce PFE book n’existe plus.",
         "topicShort": {
             "embedded": "Embarqué",
