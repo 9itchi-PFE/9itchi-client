@@ -3101,6 +3101,20 @@
         "boardLabel": "Le site en chiffres",
         "boardOffers": "{count, plural, one {# offre PFE ouverte} other {# offres PFE ouvertes}}",
         "boardBooks": "{count, plural, one {# PFE book} other {# PFE books}}",
-        "boardDaily": "Mis à jour chaque jour"
+        "boardDaily": "Mis à jour chaque jour",
+        "explore": {
+            "title": "Explorer les stages PFE",
+            "citiesTitle": "Les villes qui recrutent le plus",
+            "citiesText": "Les gouvernorats où les entreprises proposent le plus de stages PFE.",
+            "allCities": "Toutes les villes",
+            "offers": "{count, plural, one {# offre ouverte} other {# offres ouvertes}}",
+            "seeOffers": "Voir les offres",
+            "remote": "Télétravail · {count}",
+            "abroad": "À l’étranger · {count}",
+            "booksTitle": "Les PFE books les plus fournis",
+            "booksText": "Les entreprises qui publient le plus de sujets dans leur PFE book.",
+            "allCompanies": "Toutes les entreprises",
+            "topics": "{count, plural, one {# sujet dans son PFE book} other {# sujets dans son PFE book}}"
+        }
     }
 }

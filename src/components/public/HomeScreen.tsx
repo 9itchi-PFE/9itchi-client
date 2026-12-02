@@ -1,10 +1,14 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 import { ButtonLink } from '@/components/ui/Button'
 import { usePlans } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
+import { Icon } from '@/components/ui/icons'
+import type { PublicFacet } from '@/types/job'
 import type { Plan } from '@/types/plan'
+import { BookTile, CityCard } from './tiles'
 import PublicHeader, { PublicFooter } from './PublicHeader'
 
 const FAQ = [1, 2, 3, 4] as const
@@ -18,7 +22,9 @@ export function freeApplications(plans: Plan[] | undefined): number {
 
 // HomeScreen is the public home page (screen 7.1): what 9itchi does, the board in numbers (open offers, PFE books)
 // and the common questions. The prices stay off the home page (the plans show on how it works and once signed in).
-export default function HomeScreen({ board }: { board?: { offers: number; books: number } | null }) {
+export type HomeExplore = { cities: PublicFacet[]; away: PublicFacet[]; books: PublicFacet[] }
+
+export default function HomeScreen({ board, explore }: { board?: { offers: number; books: number } | null; explore?: HomeExplore | null }) {
     const t = useTranslations('public')
     const plans = usePlans()
     const count = freeApplications(plans.data?.items)
@@ -74,6 +80,8 @@ export default function HomeScreen({ board }: { board?: { offers: number; books:
                     </div>
                 </section>
 
+                {explore && (explore.cities.length || explore.books.length) ? <Explore data={explore} /> : null}
+
                 <section aria-labelledby="faq-h" className={cn(section, 'flex max-w-[860px] flex-col gap-4')}>
                     <h2 id="faq-h" className="m-0 font-display text-[32px] font-extrabold sm:text-[40px]">
                         {t('faqTitle')}
@@ -88,5 +96,74 @@ export default function HomeScreen({ board }: { board?: { offers: number; books:
             </main>
             <PublicFooter />
         </div>
+    )
+}
+
+// Explore is the home page's way into the board, drawn like the cities and companies pages: the cities with the most
+// offers (with remote work and abroad), then the fullest PFE books, each a link to its own page.
+function Explore({ data }: { data: HomeExplore }) {
+    const t = useTranslations('public.explore')
+    const more = 'hit inline-flex items-center gap-1 text-[15px] font-semibold text-violet no-underline hover:underline'
+    return (
+        <section aria-labelledby="explore-h" className={cn(section, 'flex flex-col gap-10')}>
+            <h2 id="explore-h" className="sr-only">
+                {t('title')}
+            </h2>
+            {data.cities.length ? (
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                        <div className="flex flex-col gap-1">
+                            <h3 className="m-0 font-display text-[24px] font-extrabold sm:text-[28px]">{t('citiesTitle')}</h3>
+                            <p className="m-0 text-[14.5px] text-ink-3">{t('citiesText')}</p>
+                        </div>
+                        <Link href="/offres/villes" className={more}>
+                            {t('allCities')} <span className="inline-block rtl:-scale-x-100">→</span>
+                        </Link>
+                    </div>
+                    <ul className="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-4">
+                        {data.cities.map((c, i) => (
+                            <li key={c.slug}>
+                                <CityCard city={c} rank={i + 1} detail={t('offers', { count: c.count })} cta={t('seeOffers')} />
+                            </li>
+                        ))}
+                    </ul>
+                    {data.away.length ? (
+                        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                            {data.away.map((c) => (
+                                <li key={c.slug}>
+                                    <Link
+                                        href={`/offres/ville/${c.slug}`}
+                                        className="hit inline-flex items-center gap-1.5 rounded-full border border-[#DAD3FF] bg-[#F7F6FF] px-3.5 py-1.5 text-[14px] font-semibold text-ink no-underline hover:border-violet"
+                                    >
+                                        <Icon name={c.slug === 'teletravail' ? 'place' : 'pin'} size={15} className="text-violet" />
+                                        {t(c.slug === 'teletravail' ? 'remote' : 'abroad', { count: c.count })}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : null}
+                </div>
+            ) : null}
+            {data.books.length ? (
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                        <div className="flex flex-col gap-1">
+                            <h3 className="m-0 font-display text-[24px] font-extrabold sm:text-[28px]">{t('booksTitle')}</h3>
+                            <p className="m-0 text-[14.5px] text-ink-3">{t('booksText')}</p>
+                        </div>
+                        <Link href="/offres/entreprises" className={more}>
+                            {t('allCompanies')} <span className="inline-block rtl:-scale-x-100">→</span>
+                        </Link>
+                    </div>
+                    <ul className="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-2 lg:grid-cols-4">
+                        {data.books.map((c, i) => (
+                            <li key={c.slug}>
+                                <BookTile company={c} index={i} detail={t('topics', { count: c.books ?? 0 })} />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ) : null}
+        </section>
     )
 }
