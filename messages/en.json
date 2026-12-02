@@ -562,6 +562,8 @@
             "level": "Level",
             "extraTitle": "Section title",
             "extraItem": "Item {n}",
+            "entryTitle": "Title",
+            "entrySubtitle": "Subtitle",
             "url": "Link (optional)",
             "showTech": "Show technologies under the project",
             "photoFromProfile": "Use my profile photo"
@@ -571,6 +573,8 @@
         "addLine": "+ Add a line",
         "removeLine": "Remove the line",
         "addItem": "+ Add",
+        "addEntry": "+ Add an entry",
+        "removeEntry": "Remove entry",
         "removeItem": "Remove",
         "prev": "Previous",
         "next": "Next",
