@@ -32,12 +32,22 @@ export function avoidOf(lines: string[]): { avoid_verbs: string[]; avoid_measure
 
 // pickVaried chooses, among proposals that all fix the line, the one repeating least what the other lines use: a new
 // verb and a new measure first, then a new verb, then a new measure, else the first.
-export function pickVaried(options: string[], lines: string[]): string {
+// With keepVerbOf (the original line of a rule that edits it in place: a figure, the number style, a shorter line),
+// the line keeps its own opening verb even when other lines share it: only the measure may vary.
+export function pickVaried(options: string[], lines: string[], keepVerbOf?: string): string {
     const verbs = new Set(lines.map(openingVerb))
     const measures = new Set(lines.map(measureOf).filter(Boolean))
     const newVerb = (s: string) => !verbs.has(openingVerb(s))
     const newMeasure = (s: string) => !measureOf(s) || !measures.has(measureOf(s))
-    return (
-        options.find((s) => newVerb(s) && newMeasure(s)) ?? options.find(newVerb) ?? options.find(newMeasure) ?? options[0] ?? ''
-    )
+    if (keepVerbOf !== undefined) {
+        const own = openingVerb(keepVerbOf)
+        const same = options.filter((s) => openingVerb(s) === own)
+        const pool = same.length ? same : options
+        return pool.find(newMeasure) ?? pool[0] ?? ''
+    }
+    return options.find((s) => newVerb(s) && newMeasure(s)) ?? options.find(newVerb) ?? options.find(newMeasure) ?? options[0] ?? ''
 }
+
+// IN_PLACE_RULES fix one part of the line and keep the rest as written, its opening verb included (the AI is told
+// the same: ai-api inPlaceGoals). no_first_person is not one: "J'ai développé" must lose its first words.
+export const IN_PLACE_RULES = new Set(['quantified_results', 'number_style', 'short_bullets'])

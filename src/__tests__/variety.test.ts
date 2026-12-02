@@ -22,9 +22,26 @@ describe('variety', () => {
 
     it('prefers a proposal with a new verb and a new measure', () => {
         const lines = ['Développé un portail pour [NOMBRE] utilisateurs', 'Conçu une API']
-        const options = ['Développé un script pour [NOMBRE] utilisateurs', 'Conçu un script pour [NOMBRE] instances', 'Automatisé le lancement de [NOMBRE] instances AWS']
+        const options = [
+            'Développé un script pour [NOMBRE] utilisateurs',
+            'Conçu un script pour [NOMBRE] instances',
+            'Automatisé le lancement de [NOMBRE] instances AWS',
+        ]
         expect(pickVaried(options, lines)).toBe('Automatisé le lancement de [NOMBRE] instances AWS')
         expect(pickVaried(['Développé X', 'Conçu Y'], lines)).toBe('Développé X')
         expect(pickVaried([], lines)).toBe('')
+    })
+
+    it('keeps the line’s own verb for a rule that edits it in place, varying only the measure', () => {
+        const original = 'Conçu un pipeline CI/CD multi-stage avec GitLab CI pour une application web de gestion hôtelière.'
+        const lines = ['Conçu et configuré un pipeline avec GitHub Actions pour [NOMBRE] environnements', 'Conteneurisé l’application avec Docker']
+        const options = [
+            'Généré un pipeline CI/CD multi-stage avec GitLab CI pour une application web de gestion hôtelière en [NOMBRE] étapes',
+            'Conçu un pipeline CI/CD multi-stage avec GitLab CI pour [NOMBRE] environnements de gestion hôtelière',
+            'Conçu un pipeline CI/CD multi-stage avec GitLab CI en [NOMBRE] étapes pour une application web de gestion hôtelière',
+        ]
+        expect(pickVaried(options, lines, original)).toBe(options[2])
+        expect(pickVaried(options, lines), 'a free rewrite still prefers a new verb').toBe(options[0])
+        expect(pickVaried([options[0]], lines, original), 'no proposal keeps it: the first is offered').toBe(options[0])
     })
 })
