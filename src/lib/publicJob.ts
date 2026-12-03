@@ -100,7 +100,7 @@ export function jobPosting(job: PublicJob, url: string, logo?: string) {
                 '@type': 'PostalAddress',
                 addressLocality: job.location || undefined,
                 addressRegion: regionOf(job.city),
-                addressCountry: 'TN',
+                addressCountry: countryOf(job),
             },
         }
     }
@@ -114,6 +114,13 @@ export function jobPosting(job: PublicJob, url: string, logo?: string) {
 // regionOf is the governorate job-api lists an offer under, when it is one (not remote work or abroad).
 function regionOf(city?: string): string | undefined {
     return city && city !== 'Télétravail' && city !== "À l'étranger" ? city : undefined
+}
+
+// countryOf is the country of an offer for search engines: the one job-api read from its location, else Tunisia for
+// an offer listed in Tunisia; an offer abroad whose country is not known gets none rather than a wrong one.
+function countryOf(job: PublicJob): string | undefined {
+    if (job.country_code) return job.country_code
+    return job.city === "À l'étranger" ? undefined : 'TN'
 }
 
 // breadcrumbs is the schema.org BreadcrumbList of a public page: name and absolute address of each step.

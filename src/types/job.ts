@@ -253,6 +253,9 @@ export type PublicJob = {
     // city is the city job-api lists the offer under (governorate, « Télétravail », « À l'étranger » or ""); absent from
     // an older job-api.
     city?: string
+    // country_code is the ISO code of the country its location names ("" when unknown or remote; absent from an older
+    // job-api).
+    country_code?: string
     contract_type: string
     source: string
     description: string

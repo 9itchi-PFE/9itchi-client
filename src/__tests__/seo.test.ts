@@ -91,6 +91,15 @@ describe('the structured data of an offer', () => {
         }
     })
 
+    it('gives the country job-api read, Tunisia for an offer in Tunisia, and none for an unknown country abroad', () => {
+        const country = (j: Partial<typeof job>) =>
+            (jobPosting({ ...job, ...j }, 'u') as { jobLocation: { address: Record<string, unknown> } }).jobLocation.address.addressCountry
+        expect(country({ city: "À l'étranger", location: 'Paris', country_code: 'FR' })).toBe('FR')
+        expect(country({ city: 'Sfax', country_code: 'TN' })).toBe('TN')
+        expect(country({ city: 'Sfax' })).toBe('TN')
+        expect(country({ city: "À l'étranger", location: 'Europe', country_code: '' })).toBeUndefined()
+    })
+
     it('leads to the offer through its city page', () => {
         const crumbs = offerCrumbs({ ...job, city: 'Ben Arous' }, 'https://9itchi-pfe.com', { home: 'Accueil', offers: 'Offres' })
         expect(crumbs.itemListElement.map((c) => c.item)).toEqual([
