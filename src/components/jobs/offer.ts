@@ -40,8 +40,10 @@ export function match(skills: string[], cv: string[]): Match | null {
     return { fits, others, strong: fits.length / skills.length >= 0.5 }
 }
 
-// strongFit says « Fait pour toi »: job-api's match_score from 50, or, without one, the CV covers half the skills.
-export const strongFit = (matchScore: number | null | undefined, m: Match | null) => (matchScore != null ? matchScore >= 50 : !!m?.strong)
+// strongFit says « Fait pour toi »: the AI score from 50 when there is one (it reads the whole offer, so it wins over
+// the keyword count), else job-api's match_score from 50, or, without one, the CV covers half the skills.
+export const strongFit = (matchScore: number | null | undefined, m: Match | null, aiScore?: number | null) =>
+    aiScore != null ? aiScore >= 50 : matchScore != null ? matchScore >= 50 : !!m?.strong
 
 const DAY = 24 * 60 * 60 * 1000
 

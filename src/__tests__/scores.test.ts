@@ -19,6 +19,11 @@ describe('strongFit', () => {
         expect(strongFit(undefined, match(['Go', 'SQL', 'C'], ['go']))).toBe(false)
         expect(strongFit(null, null)).toBe(false)
     })
+    it('lets the AI score win over the keyword fit', () => {
+        expect(strongFit(100, match(['Go'], ['go']), 30)).toBe(false)
+        expect(strongFit(0, null, 80)).toBe(true)
+        expect(strongFit(100, null, null)).toBe(true)
+    })
 })
 
 describe('toRun', () => {
