@@ -123,7 +123,9 @@ export default function OfferCard({
 }) {
     const t = useTranslations('offers')
     const m = cvSkills.length ? match(job.skills, cvSkills) : null
-    const strong = strongFit(job.match_score, m)
+    // With an AI score the keyword badge is left out: a 100 % keyword fit beside a low AI score reads as a contradiction.
+    const aiScore = known(ai) ? ai!.score : null
+    const strong = strongFit(job.match_score, m, aiScore)
     const place = city(job, t('remote'))
     return (
         <article
@@ -157,7 +159,7 @@ export default function OfferCard({
                     </span>
                     <Facts job={job} />
                     <span className="flex flex-wrap items-center gap-2.5 text-[13px]">
-                        {job.match_score != null || m ? (
+                        {aiScore == null && (job.match_score != null || m) ? (
                             <span
                                 className={cn(
                                     'inline-flex h-6 items-center rounded-full px-[9px]',
