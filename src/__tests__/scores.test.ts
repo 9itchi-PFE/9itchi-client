@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { boardKind, cap, health } from '@/components/admin/collect'
 import { COUNTS } from '@/components/admin/plans'
 import { match, strongFit } from '@/components/jobs/offer'
-import { AI_BATCH, known, loadScores, toRun } from '@/components/jobs/scores'
+import { AI_BATCH, byAi, known, loadScores, toRun } from '@/components/jobs/scores'
 import type { ScoreInput, ScoreItem, ScoreList } from '@/types/application'
 
 const item = (job_id: string, status: ScoreItem['status'] = 'ok', score = 70): ScoreItem => ({ job_id, score, level: 'good', reasons: ['React'], status })
@@ -23,6 +23,15 @@ describe('strongFit', () => {
         expect(strongFit(100, match(['Go'], ['go']), 30)).toBe(false)
         expect(strongFit(0, null, 80)).toBe(true)
         expect(strongFit(100, null, null)).toBe(true)
+    })
+})
+
+describe('byAi', () => {
+    it('orders the AI-scored offers by score in their own places, the others stay', () => {
+        const list = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }))
+        const items = { a: item('a', 'ok', 30), c: item('c', 'cached', 90), d: item('d', 'quota', 0), e: item('e', 'ok', 60) }
+        expect(byAi(list, items).map((j) => j.id)).toEqual(['c', 'b', 'e', 'd', 'a'])
+        expect(byAi(list, {}).map((j) => j.id)).toEqual(['a', 'b', 'c', 'd', 'e'])
     })
 })
 

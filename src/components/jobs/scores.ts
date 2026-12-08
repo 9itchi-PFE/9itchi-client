@@ -13,6 +13,14 @@ export function toRun(ids: string[], items: Record<string, ScoreItem>, max = AI_
     return ids.filter((id) => !known(items[id])).slice(0, max)
 }
 
+// byAi orders the offers the AI scored by their AI score, highest first, in the places they hold in the list; the
+// offers without an AI score keep their place (job-api's order: PFE first, then the skills of the CV).
+export function byAi<T extends { id: string }>(list: T[], items: Record<string, ScoreItem>): T[] {
+    const scored = list.filter((j) => known(items[j.id])).sort((a, b) => items[b.id].score - items[a.id].score)
+    let next = 0
+    return list.map((j) => (known(items[j.id]) ? scored[next++] : j))
+}
+
 type ScoreCalls = {
     cached: (input: ScoreInput) => Promise<{ data: ScoreList }>
     score: (input: ScoreInput) => Promise<{ data: ScoreList }>

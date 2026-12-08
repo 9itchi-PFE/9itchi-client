@@ -21,6 +21,7 @@ import OfferCard from './OfferCard'
 import OfferDetail from './OfferDetail'
 import { EmptyForYou, EmptySaved, EmptySearch, OffersSkeleton, Sk } from './OfferStates'
 import { defaultFilters, filtered, fromSearch, relaxations, searching, toJobQuery, toSearch, type Filters } from './filters'
+import { byAi } from './scores'
 
 const PAGE = 20
 const TABS: Tab[] = ['for_you', 'all', 'saved']
@@ -81,6 +82,8 @@ export default function OffersScreen() {
         scoring,
     )
     const aiItems = scores.data?.items ?? {}
+    // The offers the AI scored are shown by that score; the AI still scores the first offers of job-api's order.
+    const ordered = byAi(items, aiItems)
     const allowance = scores.data?.allowance ?? null
     const usedUp = Object.values(aiItems).some((s) => s.status === 'quota')
     const aiLocked = !sections.loading && aiLock.locked && filters.tab === 'for_you' && cv.skills.length > 0
@@ -102,7 +105,7 @@ export default function OffersScreen() {
     const wanted = params.get('job') ?? undefined
     const [selectedId, setSelectedId] = useState(wanted)
     const linked = useJob(selectedId && !items.some((j) => j.id === selectedId) ? selectedId : undefined).data
-    const selected = items.find((j) => j.id === selectedId) ?? (linked && linked.id === selectedId ? { ...linked, snippet: '' } : items[0])
+    const selected = items.find((j) => j.id === selectedId) ?? (linked && linked.id === selectedId ? { ...linked, snippet: '' } : ordered[0])
     // Under 1024px the details sit below the list, out of sight: a tap on an offer brings them into view.
     const selectOffer = (id: string) => {
         setSelectedId(id)
@@ -327,7 +330,7 @@ export default function OffersScreen() {
                             </p>
                         ) : null}
 
-                        {items.map((job, i) => (
+                        {ordered.map((job, i) => (
                             <Fragment key={job.id}>
                                 <OfferCard
                                     job={job}
