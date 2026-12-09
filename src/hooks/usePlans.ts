@@ -9,6 +9,7 @@ export const billingKeys = {
     payments: ['payments'] as const,
     issuer: ['receipt-issuer'] as const,
     student: ['student-discount'] as const,
+    autoPromo: ['auto-promo'] as const,
 }
 
 export function usePlans() {
@@ -32,6 +33,11 @@ export function useReceiptIssuer() {
 // useMyStudentDiscount says whether the student discount applies to the signed-in student at checkout.
 export function useMyStudentDiscount() {
     return useQuery({ queryKey: billingKeys.student, queryFn: async () => (await PaymentService.myStudentDiscount()).data })
+}
+
+// useMyAutoPromo is the code the subscribe form applies by itself ("" when the team switched it off).
+export function useMyAutoPromo() {
+    return useQuery({ queryKey: billingKeys.autoPromo, queryFn: async () => (await PaymentService.myAutoPromo()).data })
 }
 
 export function useValidatePromo() {

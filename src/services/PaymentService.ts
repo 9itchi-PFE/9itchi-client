@@ -15,6 +15,7 @@ import type {
     ReceiptIssuer,
     ReceiptIssuerInput,
     StudentDiscount,
+    AutoPromo,
     MyStudentDiscount,
 } from '@/types/plan'
 import { api } from './ApiService'
@@ -59,6 +60,10 @@ const PaymentService = {
     // Student discount: the admin sets a percentage and the student email domains; myStudentDiscount says whether it applies.
     studentDiscount: () => api('payments').get<StudentDiscount>(`/admin/student-discount`),
     updateStudentDiscount: (data: StudentDiscount) => api('payments').put<StudentDiscount>(`/admin/student-discount`, data),
+    // Auto promo: the code the subscribe form applies by itself (admin: switch and code).
+    autoPromo: () => api('payments').get<AutoPromo>('/admin/auto-promo'),
+    updateAutoPromo: (data: AutoPromo) => api('payments').put<AutoPromo>('/admin/auto-promo', data),
+    myAutoPromo: () => api('payments').get<{ code: string }>('/auto-promo'),
     myStudentDiscount: () => api('payments').get<MyStudentDiscount>(`/student-discount/me`),
     // cancel stops the renewal (access lasts until the period ends); resume renews again.
     cancelSubscription: () => api('payments').post<MySubscription>(`/subscriptions/cancel`),

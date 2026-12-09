@@ -149,6 +149,9 @@ export type MyStudentDiscount = {
     needs_verified_email?: boolean
 }
 
+// AutoPromo is the promo code the subscribe form applies by itself: the admin's switch and code.
+export type AutoPromo = { enabled: boolean; code: string }
+
 // ReceiptIssuer is the legal information printed on receipts. An empty field is not known yet: the receipt leaves a gap.
 export type ReceiptIssuer = {
     legal_name: string

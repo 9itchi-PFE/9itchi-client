@@ -22,6 +22,8 @@ import {
     useSavePromo,
     useSaveReceiptIssuer,
     useSaveSale,
+    useAutoPromo,
+    useSaveAutoPromo,
     useSaveStudentDiscount,
     useStudentDiscount,
     useSwitchOffPlan,
@@ -782,6 +784,58 @@ function StudentCard() {
     )
 }
 
+// AutoPromoCard is the promo code the subscribe form applies by itself: a switch and the code.
+function AutoPromoCard() {
+    const t = useTranslations('admin')
+    const toast = useToast()
+    const { data, isLoading } = useAutoPromo()
+    const save = useSaveAutoPromo()
+    const [error, setError] = useState('')
+
+    const submit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        const enabled = f.get('enabled') === 'on'
+        const code = String(f.get('code') ?? '').trim().toUpperCase()
+        if (enabled && !code) return setError(t('autoPromoCodeNeeded'))
+        setError('')
+        save.mutate({ enabled, code }, { onSuccess: () => toast(t('autoPromoSaved')), onError: (err) => setError(apiError(err) ?? t('stateError')) })
+    }
+    return (
+        <section aria-labelledby="auto-promo-h" className={card}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="auto-promo-h" className="m-0 text-xl font-extrabold">
+                    {t('autoPromoTitle')}
+                </h2>
+                {data ? (
+                    <span className={cn('rounded-full px-2.5 py-[3px] text-[13px] font-semibold', data.enabled ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3')}>
+                        {data.enabled ? t('autoPromoOn', { code: data.code }) : t('autoPromoOff')}
+                    </span>
+                ) : null}
+            </div>
+            <p className="m-0 max-w-[760px] text-[14.5px] leading-[1.55] text-ink-3">{t('autoPromoIntro')}</p>
+            {isLoading ? <div className="sk h-16 rounded-lg" /> : null}
+            {data ? (
+                <form key={`${data.enabled}|${data.code}`} onSubmit={submit} className="flex flex-col gap-3.5">
+                    <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[200px_1fr]">
+                        <Field name="code" label={t('autoPromoCode')} defaultValue={data.code} dir="ltr" maxLength={64} />
+                        <label className="flex items-center gap-2 pb-2.5 text-[14.5px] font-medium text-ink-2">
+                            <input type="checkbox" name="enabled" defaultChecked={data.enabled} className="h-4 w-4 accent-ink" />
+                            {t('autoPromoEnabled')}
+                        </label>
+                    </div>
+                    <Problem>{error}</Problem>
+                    <div>
+                        <Button type="submit" variant="secondary" disabled={save.isPending}>
+                            {t('save')}
+                        </Button>
+                    </div>
+                </form>
+            ) : null}
+        </section>
+    )
+}
+
 // PlansScreen is « Plans et codes promo »: the prices, the limits payments-api checks for each plan, the promo
 // Limits is « Ce que chaque plan permet »: the number limits and the groups of the CV diagnosis each plan shows,
 // for a student with no subscription first. An empty number sets no limit; 0 allows none.
@@ -1046,6 +1100,7 @@ export default function PlansScreen() {
                 </div>
             </section>
             <StudentCard />
+            <AutoPromoCard />
             <IssuerCard />
             <PromoModal key={editing === undefined ? 'closed' : (editing?.id ?? 'new')} promo={editing} onClose={() => setEditing(undefined)} />
             <PlanModal

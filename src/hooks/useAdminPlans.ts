@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import PaymentService from '@/services/PaymentService'
-import type { FreeGrantInput, PlanInput, PromoInput, ReceiptIssuer, ReceiptIssuerInput, SaleInput, StudentDiscount } from '@/types/plan'
+import type { FreeGrantInput, PlanInput, PromoInput, ReceiptIssuer, ReceiptIssuerInput, SaleInput, StudentDiscount, AutoPromo } from '@/types/plan'
 import { billingKeys } from './usePlans'
 
 export const adminPlanKeys = {
@@ -8,6 +8,7 @@ export const adminPlanKeys = {
     promos: ['admin', 'promo-codes'] as const,
     sales: ['admin', 'sales'] as const,
     student: ['admin', 'student-discount'] as const,
+    autoPromo: ['admin', 'auto-promo'] as const,
     grants: ['admin', 'free-grants'] as const,
 }
 
@@ -121,6 +122,22 @@ export function useSaveStudentDiscount() {
         onSuccess: (saved) => {
             qc.setQueryData<StudentDiscount>(adminPlanKeys.student, saved)
             qc.invalidateQueries({ queryKey: billingKeys.student })
+        },
+    })
+}
+
+// useAutoPromo reads the auto promo as the admin set it; useSaveAutoPromo replaces it.
+export function useAutoPromo() {
+    return useQuery({ queryKey: adminPlanKeys.autoPromo, queryFn: async () => (await PaymentService.autoPromo()).data })
+}
+
+export function useSaveAutoPromo() {
+    const qc = useQueryClient()
+    return useMutation({
+        mutationFn: async (input: AutoPromo) => (await PaymentService.updateAutoPromo(input)).data,
+        onSuccess: (saved) => {
+            qc.setQueryData<AutoPromo>(adminPlanKeys.autoPromo, saved)
+            qc.invalidateQueries({ queryKey: billingKeys.autoPromo })
         },
     })
 }
