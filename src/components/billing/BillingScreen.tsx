@@ -10,7 +10,7 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { useToast } from '@/components/ui/Toast'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { useCheckout, useMySubscription, useMyStudentDiscount, usePayments, usePlans, useSetRenewal, useValidatePromo, useVerifyPayment } from '@/hooks/usePlans'
+import { useCheckout, useMyAutoPromo, useMySubscription, useMyStudentDiscount, usePayments, usePlans, useSetRenewal, useValidatePromo, useVerifyPayment } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
 import { atKeptPrice, type MySubscription, type Payment, type Plan, type PromoCheck } from '@/types/plan'
 import {
@@ -98,6 +98,9 @@ function Pay({ plan, extending, choice }: { plan: Plan; extending: MySubscriptio
     const validate = useValidatePromo()
     const checkout = useCheckout()
     const student = useMyStudentDiscount().data
+    const auto = useMyAutoPromo().data
+    const autoTried = useRef('')
+    const applyAuto = validate.mutate
     const [code, setCode] = useState('')
     const [promo, setPromo] = useState<{ code: string; check: PromoCheck } | null>(null)
     const [promoError, setPromoError] = useState('')
@@ -113,6 +116,14 @@ function Pay({ plan, extending, choice }: { plan: Plan; extending: MySubscriptio
     const studentPercent = student?.eligible ? student.percent : 0
     const due = afterPromo - studentOff(afterPromo, studentPercent)
     const amount = `${tnd(due, locale)} TND`
+
+    // The code the team switched on is applied once per plan and code; « Retirer » is respected afterwards.
+    useEffect(() => {
+        const c = auto?.code
+        if (!c || plan.sale || promo || autoTried.current === `${plan.id}|${c}`) return
+        autoTried.current = `${plan.id}|${c}`
+        applyAuto({ code: c, plan_id: plan.id }, { onSuccess: (check) => check.valid && setPromo({ code: c, check }) })
+    }, [auto?.code, plan.id, plan.sale, promo, applyAuto])
 
     const applyCode = (e: FormEvent) => {
         e.preventDefault()

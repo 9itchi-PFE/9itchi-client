@@ -175,6 +175,7 @@ const defaults = (): Answers => ({
     },
     'GET /payments/subscriptions/me': { subscription: null, plan: null },
     'GET /payments/student-discount/me': { eligible: false, percent: 0 },
+    'GET /payments/auto-promo': { code: '' },
     'GET /payments/admin/student-discount': { percent: 0, domains: [] },
     'GET /notification/notifications': { items: [], unread: 0 },
 })
