@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import PaymentService from '@/services/PaymentService'
-import type { FreeGrantInput, PlanInput, PromoInput, ReceiptIssuer, ReceiptIssuerInput, SaleInput, StudentDiscount, AutoPromo } from '@/types/plan'
+import type { FreeGrantInput, PlanInput, PromoInput, ReceiptIssuer, ReceiptIssuerInput, SaleInput, StudentDiscount, AutoPromo, OfferBannerSetting } from '@/types/plan'
 import { billingKeys } from './usePlans'
 
 export const adminPlanKeys = {
@@ -151,7 +151,7 @@ export function useOfferBannerSetting() {
 export function useSaveOfferBanner() {
     const qc = useQueryClient()
     return useMutation({
-        mutationFn: async (enabled: boolean) => (await PaymentService.updateOfferBanner({ enabled })).data,
+        mutationFn: async (input: OfferBannerSetting) => (await PaymentService.updateOfferBanner(input)).data,
         onSuccess: (saved) => {
             qc.setQueryData(adminPlanKeys.offerBanner, saved)
             qc.invalidateQueries({ queryKey: billingKeys.offerBanner })

@@ -17,6 +17,7 @@ import type {
     StudentDiscount,
     AutoPromo,
     Offer,
+    OfferBannerSetting,
     MyStudentDiscount,
 } from '@/types/plan'
 import { api } from './ApiService'
@@ -66,8 +67,8 @@ const PaymentService = {
     updateAutoPromo: (data: AutoPromo) => api('payments').put<AutoPromo>('/admin/auto-promo', data),
     // Offer banner: the countdown above every student page (admin: the switch).
     myOfferBanner: () => api('payments').get<{ offer: Offer | null }>('/offer-banner'),
-    offerBannerSetting: () => api('payments').get<{ enabled: boolean }>('/admin/offer-banner'),
-    updateOfferBanner: (data: { enabled: boolean }) => api('payments').put<{ enabled: boolean }>('/admin/offer-banner', data),
+    offerBannerSetting: () => api('payments').get<OfferBannerSetting>('/admin/offer-banner'),
+    updateOfferBanner: (data: OfferBannerSetting) => api('payments').put<OfferBannerSetting>('/admin/offer-banner', data),
     myAutoPromo: () => api('payments').get<{ code: string }>('/auto-promo'),
     myStudentDiscount: () => api('payments').get<MyStudentDiscount>(`/student-discount/me`),
     // cancel stops the renewal (access lasts until the period ends); resume renews again.
