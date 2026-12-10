@@ -392,6 +392,14 @@ function PlanModal({ plan, plans, onClose }: { plan: Plan | null | undefined; pl
     )
 }
 
+// both is what a code takes off in dinars and in percent of the dearest paid plan it applies to (a percentage code's
+// amount is worked out on that plan too).
+function both(p: PromoCode, plans: Plan[]): { percent: number; amount: number } {
+    const top = Math.max(0, ...plans.filter((x) => x.active && x.price > 0 && (!p.plan_ids.length || p.plan_ids.includes(x.id))).map((x) => x.price))
+    if (p.type === 'percentage') return { percent: p.value, amount: Math.round(top * p.value * 10) / 1000 }
+    return { percent: top > 0 ? Math.round((Math.min(p.value, top) / top) * 1000) / 10 : 0, amount: p.value }
+}
+
 function PromoModal({ promo, onClose }: { promo: PromoCode | null | undefined; onClose: () => void }) {
     const t = useTranslations('admin')
     const toast = useToast()
@@ -1149,7 +1157,20 @@ export default function PlansScreen() {
                                     </button>
                                 </span>
                                 <span role="cell" className="tabular-nums">
-                                    {p.type === 'percentage' ? t('offPercent', { value: p.value }) : t('offFixed', { value: dinars(p.value, locale) })}
+                                    {[
+                                        p.type === 'percentage' ? t('offPercent', { value: p.value }) : t('offFixed', { value: dinars(p.value, locale) }),
+                                        ...(both(p, all).percent > 0 && both(p, all).amount > 0
+                                            ? [
+                                                  p.type === 'percentage'
+                                                      ? t('offFixed', { value: dinars(both(p, all).amount, locale) })
+                                                      : t('offPercent', { value: both(p, all).percent }),
+                                              ]
+                                            : []),
+                                    ].map((x, i) => (
+                                        <span key={i} className={i ? 'block text-[12.5px] text-ink-3' : 'block'}>
+                                            {x}
+                                        </span>
+                                    ))}
                                 </span>
                                 <span role="cell" className="tabular-nums">
                                     {p.usage_limit ? t('usesOf', { used: p.used_count, limit: p.usage_limit }) : t('usesNoLimit', { used: p.used_count })}

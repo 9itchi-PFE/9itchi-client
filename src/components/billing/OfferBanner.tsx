@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { cn } from '@/lib/cn'
 import { useMyOfferBanner } from '@/hooks/usePlans'
+import { dinars } from './billing'
 import type { Offer } from '@/types/plan'
 
 const CLOSED = 'offer-banner-closed'
@@ -30,6 +31,7 @@ function Tile({ value, unit, className }: { value: string; unit: string; classNa
 // header of every student page. Closing it is remembered for that offer only.
 export default function OfferBanner() {
     const t = useTranslations('billing')
+    const locale = useLocale()
     const path = usePathname()
     const offer = useMyOfferBanner().data?.offer ?? null
     const [now, setNow] = useState(() => Date.now())
@@ -58,7 +60,7 @@ export default function OfferBanner() {
     return (
         <div role="region" aria-label={t('offerBannerLabel')} className={cn('relative px-4 py-2.5 pe-14 print:hidden', tone)}>
             <div className="mx-auto flex max-w-[1376px] flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                <span className="font-display text-base font-extrabold leading-[1.25] tracking-tightish sm:text-lg">{message(t, offer, last)}</span>
+                <span className="font-display text-base font-extrabold leading-[1.25] tracking-tightish sm:text-lg">{message(t, locale, offer, last)}</span>
                 <span aria-hidden="true" className="flex items-center gap-1.5" dir="ltr">
                     <Tile value={c.h} unit={t('offerUnitH')} className={tile} />
                     <Tile value={c.m} unit={t('offerUnitM')} className={tile} />
@@ -89,7 +91,10 @@ export default function OfferBanner() {
     )
 }
 
-function message(t: ReturnType<typeof useTranslations>, o: Offer, last: boolean) {
+function message(t: ReturnType<typeof useTranslations>, locale: string, o: Offer, last: boolean) {
     const key = o.kind === 'promo' ? 'offerPromo' : o.kind === 'sale' ? 'offerSale' : 'offerLaunch'
-    return t(last ? `${key}Last` : key, { code: o.code ?? '', name: o.name ?? '', percent: o.percent })
+    const pct = o.percent > 0 ? t('offerPct', { percent: o.percent }) : ''
+    const amt = o.amount ? t('offerAmt', { amount: dinars(o.amount, locale) }) : ''
+    const off = amt && pct ? t('offerBoth', { amount: amt, percent: pct }) : amt || pct
+    return t(last ? `${key}Last` : key, { code: o.code ?? '', name: o.name ?? '', off })
 }

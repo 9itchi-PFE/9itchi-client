@@ -158,8 +158,8 @@ export type OfferBannerSource = 'auto' | 'promo' | 'sale' | 'plan'
 export type OfferBannerSetting = { enabled: boolean; source: OfferBannerSource; source_id: string; ends_at: string | null }
 
 // Offer is the offer that ends first (payments-api /offer-banner): kind promo, sale or launch. key changes with the
-// offer, so a closed banner stays closed for that offer only. percent 0: unknown (a fixed-amount code).
-export type Offer = { kind: 'promo' | 'sale' | 'launch'; key: string; name?: string; code?: string; percent: number; ends_at: string }
+// offer, so a closed banner stays closed for that offer only. a fixed-amount code also has amount (TND); its percent is of the dearest plan it applies to.
+export type Offer = { kind: 'promo' | 'sale' | 'launch'; key: string; name?: string; code?: string; percent: number; amount?: number; ends_at: string }
 
 // ReceiptIssuer is the legal information printed on receipts. An empty field is not known yet: the receipt leaves a gap.
 export type ReceiptIssuer = {
