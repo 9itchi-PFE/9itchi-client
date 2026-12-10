@@ -37,6 +37,7 @@ import type { Locale, OfferBannerSource, Plan, PromoCode, Sale } from '@/types/p
 import FreeGrants from './FreeGrants'
 import { apiError } from './SourcesScreen'
 import AdminSearch from './AdminSearch'
+import PriceSimulator from './PriceSimulator'
 import { matches } from './search'
 import {
     ALLOWED,
@@ -1055,7 +1056,7 @@ export default function PlansScreen() {
     const all = plans.data ?? []
     const free = all.find((p) => p.name === FREE_PLAN)
     const paid = all.filter((p) => p.name !== FREE_PLAN)
-    const promoCols = 'grid grid-cols-[1.2fr_1fr_1fr_1fr_.8fr_96px_200px] items-center gap-3 px-4'
+    const promoCols = 'grid grid-cols-[1.2fr_1fr_1fr_1fr_.8fr_96px_224px] items-center gap-3 px-4'
     const now = new Date()
 
     const stopNow = (p: PromoCode) => {
@@ -1125,7 +1126,7 @@ export default function PlansScreen() {
                 </div>
                 {promos.data?.length ? <AdminSearch value={codeSearch} onChange={setCodeSearch} hint={t('promosSearchHint')} count={codes.length} /> : null}
                 <div role="table" aria-labelledby="promos-h" className="overflow-x-auto">
-                    <div role="row" className={cn(promoCols, 'min-w-[1020px]', head)}>
+                    <div role="row" className={cn(promoCols, 'min-w-[1044px]', head)}>
                         <span role="columnheader">{t('colCode')}</span>
                         <span role="columnheader">{t('colDiscount')}</span>
                         <span role="columnheader">{t('colUses')}</span>
@@ -1145,7 +1146,7 @@ export default function PlansScreen() {
                     {codes.map((p) => {
                         const state = promoState(p, now)
                         return (
-                            <div role="row" key={p.id} className={cn(promoCols, 'min-w-[1020px]', line)}>
+                            <div role="row" key={p.id} className={cn(promoCols, 'min-w-[1044px]', line)}>
                                 <span role="cell" className="min-w-0">
                                     <button
                                         type="button"
@@ -1194,7 +1195,10 @@ export default function PlansScreen() {
                                         {t('colAuto')}
                                     </label>
                                 </span>
-                                <span role="cell" className="flex justify-end gap-2">
+                                <span role="cell" className="flex items-center justify-end gap-2">
+                                    <Button variant="secondary" size="sm" onClick={() => setEditing(p)}>
+                                        {state === 'expired' || state === 'usedUp' ? t('promoRestart') : t('promoChange')}
+                                    </Button>
                                     {state === 'active' ? (
                                         <Button
                                             variant="secondary"
@@ -1204,26 +1208,36 @@ export default function PlansScreen() {
                                         >
                                             {t('promoStop')}
                                         </Button>
-                                    ) : (
-                                        <Button variant="secondary" size="sm" onClick={() => setEditing(p)}>
-                                            {state === 'upcoming' ? t('promoChange') : t('promoRestart')}
-                                        </Button>
-                                    )}
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
+                                    ) : null}
+                                    <button
+                                        type="button"
+                                        title={t('promoDelete')}
                                         aria-label={`${t('promoDelete')} ${p.code}`}
                                         disabled={removeCode.isPending && removeCode.variables === p.id}
                                         onClick={() => deleteCode(p)}
+                                        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong bg-white text-[#B42318] transition-colors hover:border-[#B42318] hover:bg-[#FEF3F2] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        {t('promoDeleteShort')}
-                                    </Button>
+                                        <svg
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+                                        </svg>
+                                    </button>
                                 </span>
                             </div>
                         )
                     })}
                 </div>
             </section>
+            {plans.data && promos.data ? <PriceSimulator plans={paid} promos={promos.data} /> : null}
             <StudentCard />
             <OfferBannerCard />
             <IssuerCard />

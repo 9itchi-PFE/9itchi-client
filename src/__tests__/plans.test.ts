@@ -364,3 +364,17 @@ describe('what students read about a plan', () => {
         expect('input' in built && built.input).not.toHaveProperty('details')
     })
 })
+
+describe('estimate', () => {
+    const plan = { id: 'a', price: 110 }
+    it('takes the code off first, then the student percent', async () => {
+        const { estimate } = await import('@/components/admin/plans')
+        expect(estimate(plan, { type: 'fixed', value: 16, plan_ids: [] }, 10)).toEqual({ price: 110, code: 94, student: 99, both: 84.6 })
+        expect(estimate(plan, { type: 'percentage', value: 20, plan_ids: [] }, 0)).toEqual({ price: 110, code: 88, student: null, both: null })
+    })
+    it('gives no code price in a sale or for another plan', async () => {
+        const { estimate } = await import('@/components/admin/plans')
+        expect(estimate({ ...plan, sale: { name: 's', percent: 10, ends_on: '2026-12-20' } }, { type: 'fixed', value: 5, plan_ids: [] }, 0).code).toBeNull()
+        expect(estimate(plan, { type: 'fixed', value: 5, plan_ids: ['b'] }, 0).code).toBeNull()
+    })
+})
