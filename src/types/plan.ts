@@ -152,6 +152,11 @@ export type MyStudentDiscount = {
 // AutoPromo is the promo code the subscribe form applies by itself: the admin's switch and code.
 export type AutoPromo = { enabled: boolean; code: string }
 
+// OfferBannerSetting is what the admin chose for the countdown banner: source auto follows the offer that ends first;
+// promo, sale or plan is the one source_id points to. ends_at (ISO, null: the offer's own end) replaces its end.
+export type OfferBannerSource = 'auto' | 'promo' | 'sale' | 'plan'
+export type OfferBannerSetting = { enabled: boolean; source: OfferBannerSource; source_id: string; ends_at: string | null }
+
 // Offer is the offer that ends first (payments-api /offer-banner): kind promo, sale or launch. key changes with the
 // offer, so a closed banner stays closed for that offer only. percent 0: unknown (a fixed-amount code).
 export type Offer = { kind: 'promo' | 'sale' | 'launch'; key: string; name?: string; code?: string; percent: number; ends_at: string }

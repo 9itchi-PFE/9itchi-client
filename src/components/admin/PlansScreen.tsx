@@ -33,7 +33,7 @@ import {
 import { domainsOf } from '@/components/billing/billing'
 import { useReceiptIssuer } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
-import type { Locale, Plan, PromoCode, Sale } from '@/types/plan'
+import type { Locale, OfferBannerSource, Plan, PromoCode, Sale } from '@/types/plan'
 import FreeGrants from './FreeGrants'
 import { apiError } from './SourcesScreen'
 import AdminSearch from './AdminSearch'
@@ -786,95 +786,113 @@ function StudentCard() {
     )
 }
 
-// AutoPromoCard is the promo code the subscribe form applies by itself: a switch and the code.
-function AutoPromoCard() {
-    const t = useTranslations('admin')
-    const toast = useToast()
-    const { data, isLoading } = useAutoPromo()
-    const save = useSaveAutoPromo()
-    const [error, setError] = useState('')
-
-    const submit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        const f = new FormData(e.currentTarget)
-        const enabled = f.get('enabled') === 'on'
-        const code = String(f.get('code') ?? '').trim().toUpperCase()
-        if (enabled && !code) return setError(t('autoPromoCodeNeeded'))
-        setError('')
-        save.mutate({ enabled, code }, { onSuccess: () => toast(t('autoPromoSaved')), onError: (err) => setError(apiError(err) ?? t('stateError')) })
-    }
-    return (
-        <section aria-labelledby="auto-promo-h" className={card}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="auto-promo-h" className="m-0 text-xl font-extrabold">
-                    {t('autoPromoTitle')}
-                </h2>
-                {data ? (
-                    <span className={cn('rounded-full px-2.5 py-[3px] text-[13px] font-semibold', data.enabled ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3')}>
-                        {data.enabled ? t('autoPromoOn', { code: data.code }) : t('autoPromoOff')}
-                    </span>
-                ) : null}
-            </div>
-            <p className="m-0 max-w-[760px] text-[14.5px] leading-[1.55] text-ink-3">{t('autoPromoIntro')}</p>
-            {isLoading ? <div className="sk h-16 rounded-lg" /> : null}
-            {data ? (
-                <form key={`${data.enabled}|${data.code}`} onSubmit={submit} className="flex flex-col gap-3.5">
-                    <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[200px_1fr]">
-                        <Field name="code" label={t('autoPromoCode')} defaultValue={data.code} dir="ltr" maxLength={64} />
-                        <label className="flex min-h-11 items-center gap-2 text-[14.5px] font-medium text-ink-2">
-                            <input type="checkbox" name="enabled" defaultChecked={data.enabled} className="h-4 w-4 accent-ink" />
-                            {t('autoPromoEnabled')}
-                        </label>
-                    </div>
-                    <Problem>{error}</Problem>
-                    <div>
-                        <Button type="submit" variant="secondary" disabled={save.isPending}>
-                            {t('save')}
-                        </Button>
-                    </div>
-                </form>
-            ) : null}
-        </section>
-    )
-}
-
-// OfferBannerCard is the switch of the countdown banner shown above every student page when a promo code, a sale
-// or a launch price ends within 7 days.
+// OfferBannerCard sets the countdown banner above every student page: on or off, which offer it counts down to
+// (the one that ends first, or a promo code, a sale or a plan's launch price) and, if wanted, its own end time.
 function OfferBannerCard() {
     const t = useTranslations('admin')
     const toast = useToast()
     const { data, isLoading } = useOfferBannerSetting()
+    const promos = usePromos().data ?? []
+    const sales = useSales().data ?? []
+    const plans = (useAllPlans().data ?? []).filter((p) => p.name !== FREE_PLAN)
     const save = useSaveOfferBanner()
+    const [error, setError] = useState('')
+    const [source, setSource] = useState<OfferBannerSource | null>(null)
+    const [pick, setPick] = useState<string | null>(null)
+    if (isLoading || !data) return isLoading ? <div className="sk h-24 rounded-[22px]" /> : null
+    const src = source ?? data.source
+    const id = pick ?? data.source_id
+    const items: { id: string; label: string }[] =
+        src === 'promo'
+            ? promos.map((p) => ({ id: p.id, label: p.code }))
+            : src === 'sale'
+              ? sales.map((s) => ({ id: s.id, label: s.name }))
+              : src === 'plan'
+                ? plans.map((p) => ({ id: p.id, label: p.name }))
+                : []
+    const submit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        const enabled = f.get('enabled') === 'on'
+        const end = String(f.get('ends_at') ?? '')
+        if (src !== 'auto' && !items.some((i) => i.id === id)) return setError(t('offerBannerPickNeeded'))
+        setError('')
+        save.mutate(
+            { enabled, source: src, source_id: src === 'auto' ? '' : id, ends_at: src !== 'auto' && end ? new Date(end).toISOString() : null },
+            { onSuccess: () => toast(t('offerBannerSaved')), onError: (err) => setError(apiError(err) ?? t('stateError')) },
+        )
+    }
     return (
         <section aria-labelledby="offer-banner-h" className={card}>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="offer-banner-h" className="m-0 text-xl font-extrabold">
                     {t('offerBannerTitle')}
                 </h2>
-                {data ? (
-                    <span className={cn('rounded-full px-2.5 py-[3px] text-[13px] font-semibold', data.enabled ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3')}>
-                        {data.enabled ? t('offerBannerOn') : t('offerBannerOff')}
-                    </span>
-                ) : null}
+                <span className={cn('rounded-full px-2.5 py-[3px] text-[13px] font-semibold', data.enabled ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3')}>
+                    {data.enabled ? t('offerBannerOn') : t('offerBannerOff')}
+                </span>
             </div>
             <p className="m-0 max-w-[760px] text-[14.5px] leading-[1.55] text-ink-3">{t('offerBannerIntro')}</p>
-            {isLoading ? <div className="sk h-10 rounded-lg" /> : null}
-            {data ? (
+            <form key={`${data.enabled}|${data.source}|${data.source_id}|${data.ends_at ?? ''}`} onSubmit={submit} className="flex flex-col gap-3.5">
                 <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-[14.5px] font-medium text-ink-2">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 accent-ink"
-                        checked={data.enabled}
-                        disabled={save.isPending}
-                        onChange={(e) =>
-                            save.mutate(e.target.checked, { onSuccess: () => toast(t('offerBannerSaved')), onError: (err) => toast(apiError(err) ?? t('stateError')) })
-                        }
-                    />
+                    <input type="checkbox" name="enabled" defaultChecked={data.enabled} className="h-4 w-4 accent-ink" />
                     {t('offerBannerEnabled')}
                 </label>
-            ) : null}
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <label className="flex flex-col gap-1.5 text-[13.5px] font-medium text-ink-2">
+                        {t('offerBannerSource')}
+                        <Select
+                            value={src}
+                            onChange={(e) => {
+                                setSource(e.target.value as OfferBannerSource)
+                                setPick('')
+                            }}
+                            className={inputClass}
+                        >
+                            <option value="auto">{t('offerBannerAuto')}</option>
+                            <option value="promo">{t('offerBannerPromo')}</option>
+                            <option value="sale">{t('offerBannerSale')}</option>
+                            <option value="plan">{t('offerBannerPlan')}</option>
+                        </Select>
+                    </label>
+                    {src !== 'auto' ? (
+                        <>
+                            <label className="flex flex-col gap-1.5 text-[13.5px] font-medium text-ink-2">
+                                {t('offerBannerOffer')}
+                                <Select value={id} onChange={(e) => setPick(e.target.value)} className={inputClass}>
+                                    <option value="">{t('offerBannerChoose')}</option>
+                                    {items.map((i) => (
+                                        <option key={i.id} value={i.id}>
+                                            {i.label}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </label>
+                            <label className="flex flex-col gap-1.5 text-[13.5px] font-medium text-ink-2">
+                                {t('offerBannerEndsAt')}
+                                <input type="datetime-local" name="ends_at" defaultValue={localInput(data.ends_at)} dir="ltr" className={inputClass} />
+                            </label>
+                        </>
+                    ) : null}
+                </div>
+                <p className="m-0 text-[13px] text-ink-3">{src === 'auto' ? t('offerBannerAutoHint') : t('offerBannerEndsHint')}</p>
+                <Problem>{error}</Problem>
+                <div>
+                    <Button type="submit" variant="secondary" disabled={save.isPending}>
+                        {t('save')}
+                    </Button>
+                </div>
+            </form>
         </section>
     )
+}
+
+// localInput writes an ISO instant the way a datetime-local field reads it (the admin's own time zone).
+function localInput(iso: string | null) {
+    if (!iso) return ''
+    const d = new Date(iso)
+    const p = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
 // PlansScreen is « Plans et codes promo »: the prices, the limits payments-api checks for each plan, the promo
@@ -1186,7 +1204,6 @@ export default function PlansScreen() {
                 </div>
             </section>
             <StudentCard />
-            <AutoPromoCard />
             <OfferBannerCard />
             <IssuerCard />
             <PromoModal key={editing === undefined ? 'closed' : (editing?.id ?? 'new')} promo={editing} onClose={() => setEditing(undefined)} />
