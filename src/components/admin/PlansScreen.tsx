@@ -819,7 +819,7 @@ function AutoPromoCard() {
                 <form key={`${data.enabled}|${data.code}`} onSubmit={submit} className="flex flex-col gap-3.5">
                     <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[200px_1fr]">
                         <Field name="code" label={t('autoPromoCode')} defaultValue={data.code} dir="ltr" maxLength={64} />
-                        <label className="flex items-center gap-2 pb-2.5 text-[14.5px] font-medium text-ink-2">
+                        <label className="flex min-h-11 items-center gap-2 text-[14.5px] font-medium text-ink-2">
                             <input type="checkbox" name="enabled" defaultChecked={data.enabled} className="h-4 w-4 accent-ink" />
                             {t('autoPromoEnabled')}
                         </label>
