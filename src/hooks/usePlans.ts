@@ -10,6 +10,7 @@ export const billingKeys = {
     issuer: ['receipt-issuer'] as const,
     student: ['student-discount'] as const,
     autoPromo: ['auto-promo'] as const,
+    offerBanner: ['offer-banner'] as const,
 }
 
 export function usePlans() {
@@ -38,6 +39,16 @@ export function useMyStudentDiscount() {
 // useMyAutoPromo is the code the subscribe form applies by itself ("" when the team switched it off).
 export function useMyAutoPromo() {
     return useQuery({ queryKey: billingKeys.autoPromo, queryFn: async () => (await PaymentService.myAutoPromo()).data })
+}
+
+// useMyOfferBanner is the offer to count down to (null: no banner); read again every minute.
+export function useMyOfferBanner() {
+    return useQuery({
+        queryKey: billingKeys.offerBanner,
+        queryFn: async () => (await PaymentService.myOfferBanner()).data,
+        staleTime: 60_000,
+        refetchInterval: 60_000,
+    })
 }
 
 export function useValidatePromo() {

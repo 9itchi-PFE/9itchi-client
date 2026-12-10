@@ -9,6 +9,7 @@ export const adminPlanKeys = {
     sales: ['admin', 'sales'] as const,
     student: ['admin', 'student-discount'] as const,
     autoPromo: ['admin', 'auto-promo'] as const,
+    offerBanner: ['admin', 'offer-banner'] as const,
     grants: ['admin', 'free-grants'] as const,
 }
 
@@ -138,6 +139,22 @@ export function useSaveAutoPromo() {
         onSuccess: (saved) => {
             qc.setQueryData<AutoPromo>(adminPlanKeys.autoPromo, saved)
             qc.invalidateQueries({ queryKey: billingKeys.autoPromo })
+        },
+    })
+}
+
+// useOfferBannerSetting reads the switch of the countdown banner; useSaveOfferBanner changes it.
+export function useOfferBannerSetting() {
+    return useQuery({ queryKey: adminPlanKeys.offerBanner, queryFn: async () => (await PaymentService.offerBannerSetting()).data })
+}
+
+export function useSaveOfferBanner() {
+    const qc = useQueryClient()
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await PaymentService.updateOfferBanner({ enabled })).data,
+        onSuccess: (saved) => {
+            qc.setQueryData(adminPlanKeys.offerBanner, saved)
+            qc.invalidateQueries({ queryKey: billingKeys.offerBanner })
         },
     })
 }

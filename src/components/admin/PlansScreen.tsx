@@ -23,7 +23,9 @@ import {
     useSaveReceiptIssuer,
     useSaveSale,
     useAutoPromo,
+    useOfferBannerSetting,
     useSaveAutoPromo,
+    useSaveOfferBanner,
     useSaveStudentDiscount,
     useStudentDiscount,
     useSwitchOffPlan,
@@ -836,6 +838,45 @@ function AutoPromoCard() {
     )
 }
 
+// OfferBannerCard is the switch of the countdown banner shown above every student page when a promo code, a sale
+// or a launch price ends within 7 days.
+function OfferBannerCard() {
+    const t = useTranslations('admin')
+    const toast = useToast()
+    const { data, isLoading } = useOfferBannerSetting()
+    const save = useSaveOfferBanner()
+    return (
+        <section aria-labelledby="offer-banner-h" className={card}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="offer-banner-h" className="m-0 text-xl font-extrabold">
+                    {t('offerBannerTitle')}
+                </h2>
+                {data ? (
+                    <span className={cn('rounded-full px-2.5 py-[3px] text-[13px] font-semibold', data.enabled ? 'bg-ok-bg text-ok-fg' : 'bg-fill text-ink-3')}>
+                        {data.enabled ? t('offerBannerOn') : t('offerBannerOff')}
+                    </span>
+                ) : null}
+            </div>
+            <p className="m-0 max-w-[760px] text-[14.5px] leading-[1.55] text-ink-3">{t('offerBannerIntro')}</p>
+            {isLoading ? <div className="sk h-10 rounded-lg" /> : null}
+            {data ? (
+                <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-[14.5px] font-medium text-ink-2">
+                    <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-ink"
+                        checked={data.enabled}
+                        disabled={save.isPending}
+                        onChange={(e) =>
+                            save.mutate(e.target.checked, { onSuccess: () => toast(t('offerBannerSaved')), onError: (err) => toast(apiError(err) ?? t('stateError')) })
+                        }
+                    />
+                    {t('offerBannerEnabled')}
+                </label>
+            ) : null}
+        </section>
+    )
+}
+
 // PlansScreen is « Plans et codes promo »: the prices, the limits payments-api checks for each plan, the promo
 // Limits is « Ce que chaque plan permet »: the number limits and the groups of the CV diagnosis each plan shows,
 // for a student with no subscription first. An empty number sets no limit; 0 allows none.
@@ -975,6 +1016,9 @@ export default function PlansScreen() {
     const plans = useAllPlans()
     const promos = usePromos()
     const stop = useSavePromo()
+    const removeCode = useDeletePromo()
+    const auto = useAutoPromo().data
+    const saveAuto = useSaveAutoPromo()
     // undefined: closed; null: a new code; a code: editing it.
     const [editing, setEditing] = useState<PromoCode | null | undefined>(undefined)
     // The same for plans: undefined closed, null a new plan, a plan its name and period.
@@ -985,7 +1029,7 @@ export default function PlansScreen() {
     const all = plans.data ?? []
     const free = all.find((p) => p.name === FREE_PLAN)
     const paid = all.filter((p) => p.name !== FREE_PLAN)
-    const promoCols = 'grid grid-cols-[1.2fr_1fr_1fr_1fr_.8fr_110px] items-center gap-3 px-4'
+    const promoCols = 'grid grid-cols-[1.2fr_1fr_1fr_1fr_.8fr_96px_200px] items-center gap-3 px-4'
     const now = new Date()
 
     const stopNow = (p: PromoCode) => {
@@ -994,6 +1038,25 @@ export default function PlansScreen() {
             { id: p.id, input: stopped(p) },
             { onSuccess: () => toast(t('promoStopped', { code: p.code })), onError: (e) => toast(apiError(e) ?? t('stateError')) },
         )
+    }
+    // Only one code is automatic: ticking a row makes it the one (the others are unticked), ticking it again switches the feature off.
+    const toggleAuto = (p: PromoCode) => {
+        const on = !(auto?.enabled && auto.code === p.code)
+        saveAuto.mutate(
+            { enabled: on, code: p.code },
+            { onSuccess: () => toast(t(on ? 'autoPromoSet' : 'autoPromoSaved', { code: p.code })), onError: (e) => toast(apiError(e) ?? t('stateError')) },
+        )
+    }
+    const deleteCode = (p: PromoCode) => {
+        if (!window.confirm(t('promoDeleteConfirm', { code: p.code }))) return
+        removeCode.mutate(p.id, {
+            onSuccess: () => {
+                toast(t('promoDeleted'))
+                // A deleted code cannot stay the automatic one.
+                if (auto?.code === p.code) saveAuto.mutate({ enabled: false, code: '' })
+            },
+            onError: (e) => toast(apiError(e) ?? t('stateError')),
+        })
     }
     return (
         <div className="mx-auto flex max-w-[1376px] flex-col gap-6 px-8 pb-16 pt-6 md:px-[60px]">
@@ -1036,12 +1099,13 @@ export default function PlansScreen() {
                 </div>
                 {promos.data?.length ? <AdminSearch value={codeSearch} onChange={setCodeSearch} hint={t('promosSearchHint')} count={codes.length} /> : null}
                 <div role="table" aria-labelledby="promos-h" className="overflow-x-auto">
-                    <div role="row" className={cn(promoCols, 'min-w-[860px]', head)}>
+                    <div role="row" className={cn(promoCols, 'min-w-[1020px]', head)}>
                         <span role="columnheader">{t('colCode')}</span>
                         <span role="columnheader">{t('colDiscount')}</span>
                         <span role="columnheader">{t('colUses')}</span>
                         <span role="columnheader">{t('colExpires')}</span>
                         <span role="columnheader">{t('colState')}</span>
+                        <span role="columnheader">{t('colAuto')}</span>
                         <span role="columnheader" className="sr-only">
                             {t('colAction')}
                         </span>
@@ -1055,7 +1119,7 @@ export default function PlansScreen() {
                     {codes.map((p) => {
                         const state = promoState(p, now)
                         return (
-                            <div role="row" key={p.id} className={cn(promoCols, 'min-w-[860px]', line)}>
+                            <div role="row" key={p.id} className={cn(promoCols, 'min-w-[1020px]', line)}>
                                 <span role="cell" className="min-w-0">
                                     <button
                                         type="button"
@@ -1078,7 +1142,20 @@ export default function PlansScreen() {
                                         {t(`promoState.${state}`)}
                                     </span>
                                 </span>
-                                <span role="cell" className="flex justify-end">
+                                <span role="cell">
+                                    <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-[13.5px] text-ink-2">
+                                        <input
+                                            type="checkbox"
+                                            className="h-4 w-4 accent-ink"
+                                            checked={!!auto?.enabled && auto.code === p.code}
+                                            disabled={saveAuto.isPending}
+                                            onChange={() => toggleAuto(p)}
+                                            aria-label={t('autoPromoPick', { code: p.code })}
+                                        />
+                                        {t('colAuto')}
+                                    </label>
+                                </span>
+                                <span role="cell" className="flex justify-end gap-2">
                                     {state === 'active' ? (
                                         <Button
                                             variant="secondary"
@@ -1093,6 +1170,15 @@ export default function PlansScreen() {
                                             {state === 'upcoming' ? t('promoChange') : t('promoRestart')}
                                         </Button>
                                     )}
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        aria-label={`${t('promoDelete')} ${p.code}`}
+                                        disabled={removeCode.isPending && removeCode.variables === p.id}
+                                        onClick={() => deleteCode(p)}
+                                    >
+                                        {t('promoDeleteShort')}
+                                    </Button>
                                 </span>
                             </div>
                         )
@@ -1101,6 +1187,7 @@ export default function PlansScreen() {
             </section>
             <StudentCard />
             <AutoPromoCard />
+            <OfferBannerCard />
             <IssuerCard />
             <PromoModal key={editing === undefined ? 'closed' : (editing?.id ?? 'new')} promo={editing} onClose={() => setEditing(undefined)} />
             <PlanModal

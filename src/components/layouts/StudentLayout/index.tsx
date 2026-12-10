@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react'
+import OfferBanner from '@/components/billing/OfferBanner'
 import RenewalBanner from '@/components/billing/RenewalBanner'
 import SectionGate from '@/components/billing/SectionGate'
 import NotificationsProvider from '@/components/notifications/NotificationsProvider'
@@ -8,6 +9,7 @@ export default function StudentLayout({ children }: PropsWithChildren) {
     return (
         <NotificationsProvider>
             <div className="flex min-h-screen min-h-dvh flex-col">
+                <OfferBanner />
                 <StudentHeader />
                 <RenewalBanner />
                 {/* Room for the bar of sections at the bottom of a phone. */}
