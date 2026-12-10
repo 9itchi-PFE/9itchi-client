@@ -37,7 +37,7 @@ import type { Locale, OfferBannerSource, Plan, PromoCode, Sale } from '@/types/p
 import FreeGrants from './FreeGrants'
 import { apiError } from './SourcesScreen'
 import AdminSearch from './AdminSearch'
-import PriceSimulator from './PriceSimulator'
+import PriceSimulator, { type PromoDraft } from './PriceSimulator'
 import { matches } from './search'
 import {
     ALLOWED,
@@ -401,7 +401,8 @@ function both(p: PromoCode, plans: Plan[]): { percent: number; amount: number } 
     return { percent: top > 0 ? Math.round((Math.min(p.value, top) / top) * 1000) / 10 : 0, amount: p.value }
 }
 
-function PromoModal({ promo, onClose }: { promo: PromoCode | null | undefined; onClose: () => void }) {
+// draft is a type and a value to start a new code from (the price estimate), when promo is null.
+function PromoModal({ promo, draft, onClose }: { promo: PromoCode | null | undefined; draft?: PromoDraft | null; onClose: () => void }) {
     const t = useTranslations('admin')
     const toast = useToast()
     const save = useSavePromo()
@@ -459,12 +460,19 @@ function PromoModal({ promo, onClose }: { promo: PromoCode | null | undefined; o
                 <div className="grid grid-cols-2 gap-3">
                     <label className="flex flex-col gap-1.5 text-[13.5px] font-medium text-ink-2">
                         {t('pType')}
-                        <Select name="type" defaultValue={promo?.type ?? 'fixed'} className={inputClass}>
+                        <Select name="type" defaultValue={promo?.type ?? draft?.type ?? 'fixed'} className={inputClass}>
                             <option value="fixed">{t('pFixed')}</option>
                             <option value="percentage">{t('pPercent')}</option>
                         </Select>
                     </label>
-                    <Field name="value" label={t('pValue')} required inputMode="decimal" dir="ltr" defaultValue={promo ? String(promo.value) : ''} />
+                    <Field
+                        name="value"
+                        label={t('pValue')}
+                        required
+                        inputMode="decimal"
+                        dir="ltr"
+                        defaultValue={promo ? String(promo.value) : draft ? String(draft.value) : ''}
+                    />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                     <Field name="from" type="date" label={t('pFrom')} required dir="ltr" defaultValue={dayOf(promo?.valid_from ?? new Date().toISOString())} />
@@ -1050,6 +1058,7 @@ export default function PlansScreen() {
     const [editing, setEditing] = useState<PromoCode | null | undefined>(undefined)
     // The same for plans: undefined closed, null a new plan, a plan its name and period.
     const [planEditing, setPlanEditing] = useState<Plan | null | undefined>(undefined)
+    const [draft, setDraft] = useState<PromoDraft | null>(null)
     const [codeSearch, setCodeSearch] = useState('')
     const codes = (promos.data ?? []).filter((p) => matches(codeSearch, p.code))
 
@@ -1237,11 +1246,28 @@ export default function PlansScreen() {
                     })}
                 </div>
             </section>
-            {plans.data && promos.data ? <PriceSimulator plans={paid} promos={promos.data} /> : null}
+            {plans.data && promos.data ? (
+                <PriceSimulator
+                    plans={paid}
+                    promos={promos.data}
+                    onCreate={(d) => {
+                        setDraft(d)
+                        setEditing(null)
+                    }}
+                />
+            ) : null}
             <StudentCard />
             <OfferBannerCard />
             <IssuerCard />
-            <PromoModal key={editing === undefined ? 'closed' : (editing?.id ?? 'new')} promo={editing} onClose={() => setEditing(undefined)} />
+            <PromoModal
+                key={editing === undefined ? 'closed' : `${editing?.id ?? 'new'}${draft ? `-${draft.type}-${draft.value}` : ''}`}
+                promo={editing}
+                draft={draft}
+                onClose={() => {
+                    setEditing(undefined)
+                    setDraft(null)
+                }}
+            />
             <PlanModal
                 key={planEditing === undefined ? 'plan-closed' : `plan-${planEditing?.id ?? 'new'}`}
                 plan={planEditing}
