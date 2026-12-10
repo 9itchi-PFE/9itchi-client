@@ -295,3 +295,26 @@ export function inSale(plan: Pick<Plan, 'price' | 'regular_price' | 'launch_ends
     const reduced = salePrice(usual, percent)
     return reduced < current ? { usual, price: reduced, kept: false } : { usual, price: current, kept: true }
 }
+
+// estimate is what a plan costs a student when a promo code and/or the student discount apply, the way
+// payments-api counts it: the code comes off the price first, the student percent off what is left. A plan in a sale
+// takes no code, and a code can be limited to some plans: code is then null. An estimate, not a quote: payments-api
+// prices the real checkout.
+export type Estimate = { price: number; code: number | null; student: number | null; both: number | null }
+export function estimate(
+    plan: Pick<Plan, 'id' | 'price' | 'sale'>,
+    promo: Pick<PromoCode, 'type' | 'value' | 'plan_ids'> | null,
+    studentPercent: number,
+): Estimate {
+    const round2 = (v: number) => Math.round(v * 100) / 100
+    const usable = !!promo && !plan.sale && (!promo.plan_ids.length || promo.plan_ids.includes(plan.id))
+    const code =
+        usable && promo ? (promo.type === 'percentage' ? round2(plan.price * (1 - promo.value / 100)) : Math.max(0, round2(plan.price - promo.value))) : null
+    const cut = (v: number) => round2(v * (1 - studentPercent / 100))
+    return {
+        price: plan.price,
+        code,
+        student: studentPercent > 0 ? cut(plan.price) : null,
+        both: code !== null && studentPercent > 0 ? cut(code) : null,
+    }
+}
