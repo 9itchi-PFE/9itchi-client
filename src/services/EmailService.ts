@@ -9,6 +9,7 @@ import type {
     Email,
     FollowUpDraftInput,
     GmailStatus,
+    MailProvider,
     JobMatch,
     LetterLanguage,
     MatchInput,
@@ -34,8 +35,9 @@ import { api } from './ApiService'
 const e = () => api('email')
 
 const EmailService = {
-    // connectGmail returns the Google consent page to send the browser to; Google comes back to /settings/gmail.
-    connectGmail: () => e().get<{ url: string }>(`/gmail/connect`),
+    // connectGmail returns the consent page of Google (default) or Microsoft (Outlook) to send the browser to; both
+    // come back to /settings/gmail. Connecting one mailbox replaces the other.
+    connectGmail: (provider: MailProvider = 'google') => e().get<{ url: string }>(`/gmail/connect`, { params: { provider } }),
     gmailStatus: () => e().get<GmailStatus>(`/gmail/status`),
     revokeGmail: () => e().delete<GmailStatus>(`/gmail/connection`),
     // The AI can take a while to write: this call waits longer than the others.

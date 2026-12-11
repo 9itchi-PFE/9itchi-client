@@ -86,7 +86,9 @@ export type LetterLanguage = 'fr' | 'en' | 'ar'
 export type DraftInput = { job_id: string; resume_id?: string; language: LetterLanguage; tone: Tone; fresh?: boolean }
 export type Draft = { subject: string; body: string; limit: number | null; used: number }
 
-export type GmailStatus = { connected: boolean; email?: string; connected_at?: string }
+// MailProvider is the mailbox a student sends from: Gmail (google) or Outlook (microsoft). One at a time.
+export type MailProvider = 'google' | 'microsoft'
+export type GmailStatus = { connected: boolean; provider?: MailProvider; email?: string; connected_at?: string }
 
 // tracker-api: when the recruiter's mail client loaded the email.
 export type EmailStats = { sent_at: string; first_open_at: string | null; last_open_at: string | null; open_count: number }
