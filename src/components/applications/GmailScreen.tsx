@@ -11,12 +11,19 @@ import { Icon } from '@/components/ui/icons'
 import { useToast } from '@/components/ui/Toast'
 import { useGmailStatus, useRevokeGmail } from '@/hooks/useApplications'
 import EmailService from '@/services/EmailService'
+import type { MailProvider } from '@/types/application'
 import { pendingJob } from './apply'
+
+const providers: { id: MailProvider; name: string; connectKey: 'connect' | 'connectOutlook' }[] = [
+    { id: 'google', name: 'Gmail', connectKey: 'connect' },
+    { id: 'microsoft', name: 'Outlook', connectKey: 'connectOutlook' },
+]
 
 const outcomes = ['connected', 'denied', 'error'] as const
 type Outcome = (typeof outcomes)[number]
 
-// GmailScreen is where Google sends the browser back, and where the student connects or disconnects Gmail.
+// GmailScreen is where Google and Microsoft send the browser back, and where the student connects or disconnects
+// the mailbox applications leave from: Gmail or Outlook, one at a time.
 export default function GmailScreen() {
     const t = useTranslations('gmail')
     const format = useFormatter()
@@ -52,11 +59,11 @@ export default function GmailScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [outcome])
 
-    const connect = async () => {
+    const connect = async (provider: MailProvider) => {
         if (lock.locked) return lock.paywall()
         setBusy(true)
         try {
-            const { data } = await EmailService.connectGmail()
+            const { data } = await EmailService.connectGmail(provider)
             window.location.assign(data.url)
         } catch (e) {
             setBusy(false)
@@ -86,42 +93,55 @@ export default function GmailScreen() {
                 <p className="m-0 text-base leading-[1.55] text-ink-3">{t('intro')}</p>
             </div>
             <section className="flex flex-col gap-4 rounded-[20px] border border-line-soft bg-white p-6">
-                <div className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-line-soft p-4">
-                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-fill">
-                        <Icon name="send" />
-                    </span>
-                    <span className="flex min-w-0 flex-[1_1_170px] flex-col gap-0.5">
-                        <strong className="text-[15px]">Gmail</strong>
-                        {status.isLoading ? (
-                            <Sk className="h-4 w-48 rounded" />
-                        ) : (
-                            <span className="truncate text-[13.5px] text-ink-3">
-                                {s?.connected
-                                    ? [
-                                          t('connectedAs', { email: s.email ?? '' }),
-                                          s.connected_at
-                                              ? t('since', {
-                                                    date: format.dateTime(new Date(s.connected_at), { day: 'numeric', month: 'long', year: 'numeric' }),
-                                                })
-                                              : '',
-                                      ]
-                                          .filter(Boolean)
-                                          .join(' · ')
-                                    : t('notConnected')}
+                {providers.map((p) => {
+                    // A connection made before Outlook existed has no provider: it is Gmail.
+                    const on = !!s?.connected && (s.provider ?? 'google') === p.id
+                    return (
+                        <div key={p.id} className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-line-soft p-4">
+                            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-fill">
+                                <Icon name={on ? 'check' : 'send'} />
                             </span>
-                        )}
-                    </span>
-                    {s?.connected ? (
-                        <Button variant="secondary" size="sm" className="h-10 px-3.5 text-sm" disabled={revoke.isPending} onClick={disconnect}>
-                            {t('disconnect')}
-                        </Button>
-                    ) : (
-                        <Button size="sm" className="h-10 gap-1.5 px-4 text-sm" disabled={busy || status.isLoading} onClick={connect}>
-                            {lock.locked ? <LockMark size={13} /> : null}
-                            {t('connect')}
-                        </Button>
-                    )}
-                </div>
+                            <span className="flex min-w-0 flex-[1_1_170px] flex-col gap-0.5">
+                                <strong className="text-[15px]">{p.name}</strong>
+                                {status.isLoading ? (
+                                    <Sk className="h-4 w-48 rounded" />
+                                ) : (
+                                    <span className="truncate text-[13.5px] text-ink-3">
+                                        {on
+                                            ? [
+                                                  t('connectedAs', { email: s?.email ?? '' }),
+                                                  s?.connected_at
+                                                      ? t('since', {
+                                                            date: format.dateTime(new Date(s.connected_at), { day: 'numeric', month: 'long', year: 'numeric' }),
+                                                        })
+                                                      : '',
+                                              ]
+                                                  .filter(Boolean)
+                                                  .join(' · ')
+                                            : t('notConnected')}
+                                    </span>
+                                )}
+                            </span>
+                            {on ? (
+                                <Button variant="secondary" size="sm" className="h-10 px-3.5 text-sm" disabled={revoke.isPending} onClick={disconnect}>
+                                    {t('disconnect')}
+                                </Button>
+                            ) : (
+                                <Button
+                                    size="sm"
+                                    variant={s?.connected ? 'secondary' : 'primary'}
+                                    className="h-10 gap-1.5 px-4 text-sm"
+                                    disabled={busy || status.isLoading}
+                                    onClick={() => connect(p.id)}
+                                >
+                                    {lock.locked ? <LockMark size={13} /> : null}
+                                    {t(p.connectKey)}
+                                </Button>
+                            )}
+                        </div>
+                    )
+                })}
+                {s?.connected ? <p className="m-0 text-[13.5px] text-ink-3">{t('replaceNote')}</p> : null}
                 <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[14.5px] leading-[1.5] text-ink-2">
                     {(['point1', 'point2', 'point3'] as const).map((k) => (
                         <li key={k} className="flex items-start gap-2.5">

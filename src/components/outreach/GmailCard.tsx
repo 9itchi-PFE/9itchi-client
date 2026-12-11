@@ -11,9 +11,12 @@ import { useToast } from '@/components/ui/Toast'
 import { useGmailStatus, useRevokeGmail } from '@/hooks/useApplications'
 import { cn } from '@/lib/cn'
 import EmailService from '@/services/EmailService'
+import type { MailProvider } from '@/types/application'
 
-// GmailCard shows whether emails can leave from the student's Gmail and connects it. back is the page Google
-// returns to (GmailScreen reads outreach_return).
+const providerName: Record<MailProvider, string> = { google: 'Gmail', microsoft: 'Outlook' }
+
+// GmailCard shows whether emails can leave from the student's mailbox (Gmail or Outlook) and connects one. back is
+// the page Google or Microsoft returns to (GmailScreen reads outreach_return).
 export default function GmailCard({ back, className }: { back: string; className?: string }) {
     const t = useTranslations('outreach')
     const toast = useToast()
@@ -22,12 +25,13 @@ export default function GmailCard({ back, className }: { back: string; className
     const lock = useLock('app_applications', 'app_outreach')
     const [busy, setBusy] = useState(false)
     const connected = !!gmail.data?.connected
+    const provider = providerName[gmail.data?.provider ?? 'google']
 
-    const enable = async () => {
+    const enable = async (p: MailProvider) => {
         if (lock.locked) return lock.paywall()
         setBusy(true)
         try {
-            const { data } = await EmailService.connectGmail()
+            const { data } = await EmailService.connectGmail(p)
             sessionStorage.setItem('outreach_return', back)
             window.location.assign(data.url)
         } catch (e) {
@@ -48,7 +52,7 @@ export default function GmailCard({ back, className }: { back: string; className
                     {gmail.isLoading ? (
                         <Spinner label={t('loading')} size={28} />
                     ) : connected ? (
-                        t('connectedAs', { email: gmail.data?.email ?? '' })
+                        `${t('connectedAs', { email: gmail.data?.email ?? '' })} · ${provider}`
                     ) : (
                         t('notConnected')
                     )}
@@ -59,10 +63,16 @@ export default function GmailCard({ back, className }: { back: string; className
                     {t('disable')}
                 </Button>
             ) : (
-                <Button size="sm" className="gap-1.5" disabled={busy || gmail.isLoading} onClick={enable}>
-                    {lock.locked ? <LockMark size={13} /> : null}
-                    {t('enable')}
-                </Button>
+                <span className="flex flex-wrap gap-2">
+                    <Button size="sm" className="gap-1.5" disabled={busy || gmail.isLoading} onClick={() => enable('google')}>
+                        {lock.locked ? <LockMark size={13} /> : null}
+                        {t('enable')}
+                    </Button>
+                    <Button variant="secondary" size="sm" className="gap-1.5" disabled={busy || gmail.isLoading} onClick={() => enable('microsoft')}>
+                        {lock.locked ? <LockMark size={13} /> : null}
+                        {t('enableOutlook')}
+                    </Button>
+                </span>
             )}
         </section>
     )
