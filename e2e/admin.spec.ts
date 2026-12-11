@@ -82,6 +82,8 @@ test('the overview and the statistics show the replies the students marked', asy
     await mockServices(page, {
         'GET /statistics/admin/statistics/overview': dashboard,
         'GET /statistics/admin/statistics/payments': { from: '2026-12-01', to: '2026-12-11', completed: 3, failed: 1, abandoned: 2, success_rate: 0.75, days: [{ day: '2026-12-02', completed: 3, failed: 1, abandoned: 2 }], by_stage: [{ stage: 'pending_timeout', count: 1 }], by_reason: [{ reason: 'declined', count: 1 }], by_code: [{ code: '116', count: 1 }, { code: '999', count: 1 }] },
+        'GET /payments/admin/payments/failures': { total: 1, items: [{ id: 'p1', user_id: 'u1', plan_name: 'Premium', amount_millimes: 35000, status: 'failed', stage: 'return_failed', reason: 'declined', provider: 'flouci', provider_ref: 'fl-pay-123', method: 'card', code: '116', detail: 'bank said no', created_at: '2026-12-02T10:00:00Z' }] },
+        'GET /account/admin/users/u1': { id: 'u1', name: 'Amel Ben Salah', email: 'amel@example.tn', role: 'candidate', status: 'active', language: 'fr', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z' },
     })
     await signIn(page, ADMIN)
     await expect(page.getByText('50 % ouvertes par le recruteur · 3 réponses')).toBeVisible()
@@ -92,6 +94,12 @@ test('the overview and the statistics show the replies the students marked', asy
     await expect(page.getByText('Abandonnés', { exact: true }).first()).toBeVisible()
     await expect(page.getByText('Solde insuffisant (116)')).toBeVisible()
     await expect(page.getByText('Code 999')).toBeVisible()
+    // The failed payments table names the student.
+    await expect(page.getByRole('link', { name: /Amel Ben Salah/ })).toHaveAttribute('href', '/admin/users/u1')
+    await expect(page.getByText('35,000 TND')).toBeVisible()
+    await expect(page.getByText('fl-pay-123')).toBeVisible()
+    await expect(page.getByText('2026-12-02 10:00:00 UTC')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copier pour Flouci' })).toBeVisible()
     // The site traffic: the Umami share board inside the page, and a link to open it on its own.
     await expect(page.getByRole('heading', { name: 'Trafic du site' })).toBeVisible()
     await expect(page.frameLocator('iframe[title="Trafic du site"]').getByText('Umami board')).toBeVisible()
