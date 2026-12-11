@@ -11,6 +11,7 @@ import { Segmented } from '@/components/ui/Segmented'
 import { useToast } from '@/components/ui/Toast'
 import { Select } from '@/components/ui/Select'
 import { useGmailStatus } from '@/hooks/useApplications'
+import { mailboxName } from '@/lib/mailbox'
 import { useAttachmentNames, useSendEmail } from '@/hooks/useEmails'
 import { quotaReason } from '@/utils/quota'
 import type { LetterLanguage, Tone } from '@/types/application'
@@ -79,6 +80,7 @@ export default function EmailComposer({
 
     const written = !!(subject || body)
     const connected = !!gmail.data?.connected
+    const provider = mailboxName(gmail.data)
     const time = when === 'later' ? fromTunisInput(at) : null
     const timeOk = when === 'now' || scheduleOk(time)
     const ready = connected && emailOk(to) && !!subject.trim() && !!body.trim() && timeOk && (!attach || !!resumeId)
@@ -241,7 +243,7 @@ export default function EmailComposer({
                             value={at}
                             onChange={(e) => setAt(e.target.value)}
                         />
-                        <span className="text-[12.5px] font-normal text-ink-3">{timeOk ? t('atHint') : t('atInvalid')}</span>
+                        <span className="text-[12.5px] font-normal text-ink-3">{timeOk ? t('atHint', { provider }) : t('atInvalid')}</span>
                     </label>
                 ) : null}
             </div>
@@ -251,7 +253,7 @@ export default function EmailComposer({
             <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" className="flex-[1_1_200px] sm:flex-none" disabled={!lock.locked && (!ready || send.isPending)} onClick={submit}>
                     {lock.locked ? <LockMark /> : <Icon name={when === 'later' ? 'clock' : 'send'} />}{' '}
-                    {send.isPending ? t('sending') : when === 'later' ? t('schedule') : t('send')}
+                    {send.isPending ? t('sending') : when === 'later' ? t('schedule') : t('send', { provider })}
                 </Button>
                 {!connected && !gmail.isLoading ? <span className="text-[12.5px] text-ink-3">{t('needGmail')}</span> : null}
             </div>
