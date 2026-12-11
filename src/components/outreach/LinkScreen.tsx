@@ -123,6 +123,7 @@ export default function LinkScreen() {
                     <CompanyRecruiters
                         key={result.url}
                         company={result.draft.offer.company ?? ''}
+                        domain={result.draft.offer.domain}
                         goal={result.draft.offer.title || undefined}
                         onPick={setTo}
                     />
