@@ -81,13 +81,17 @@ test('the overview and the statistics show the replies the students marked', asy
     const dashboard = { metrics: { email_sent: metric(20), email_opened: metric(10), replies: metric(3), user_registered: metric(5) } }
     await mockServices(page, {
         'GET /statistics/admin/statistics/overview': dashboard,
-        'GET /statistics/admin/statistics/payments': { from: '2026-12-01', to: '2026-12-11', completed: 3, failed: 1, success_rate: 0.75, days: [{ day: '2026-12-02', completed: 3, failed: 1 }], by_stage: [{ stage: 'pending_timeout', count: 1 }], by_reason: [{ reason: 'abandoned', count: 1 }] },
+        'GET /statistics/admin/statistics/payments': { from: '2026-12-01', to: '2026-12-11', completed: 3, failed: 1, abandoned: 2, success_rate: 0.75, days: [{ day: '2026-12-02', completed: 3, failed: 1, abandoned: 2 }], by_stage: [{ stage: 'pending_timeout', count: 1 }], by_reason: [{ reason: 'declined', count: 1 }], by_code: [{ code: '116', count: 1 }, { code: '999', count: 1 }] },
     })
     await signIn(page, ADMIN)
     await expect(page.getByText('50 % ouvertes par le recruteur · 3 réponses')).toBeVisible()
     await page.route('https://e2e.test/umami/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>Umami board</p>' }))
     await page.goto('/admin/stats')
     await expect(page.getByText('Réponses reçues')).toBeVisible()
+    // The payments report: abandoned is its own figure, and a bank code reads as its cause (an unknown one as its code).
+    await expect(page.getByText('Abandonnés', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('Solde insuffisant (116)')).toBeVisible()
+    await expect(page.getByText('Code 999')).toBeVisible()
     // The site traffic: the Umami share board inside the page, and a link to open it on its own.
     await expect(page.getByRole('heading', { name: 'Trafic du site' })).toBeVisible()
     await expect(page.frameLocator('iframe[title="Trafic du site"]').getByText('Umami board')).toBeVisible()

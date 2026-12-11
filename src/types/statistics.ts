@@ -7,10 +7,15 @@ export type PaymentReport = {
     to: string
     completed: number
     failed: number
+    // abandoned: payments the student left without paying; not a failure and not in success_rate.
+    abandoned: number
+    // success_rate: completed / (completed + failed), 0..1; null when none finished.
     success_rate: number | null
-    days: { day: string; completed: number; failed: number }[]
+    days: { day: string; completed: number; failed: number; abandoned: number }[]
     by_stage: { stage: string; count: number }[]
     by_reason: { reason: string; count: number }[]
+    // by_code: the bank or Flouci code of the failed payments.
+    by_code: { code: string | number; count: number }[]
 }
 export type Dashboard = { from: string; to: string; metrics: Record<string, MetricSummary> }
 
