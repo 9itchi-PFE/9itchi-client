@@ -34,6 +34,8 @@ export type BookBrief = { id: string; company: string; sector: string | null; ti
 // Full offer from GET /jobs/:id.
 export type Job = Omit<JobSummary, 'snippet'> & {
     description: string
+    // The company's own site when the offer shows it ("" when not): sent to the recruiter lookup.
+    company_domain?: string
     book: BookBrief | null
     created_at: string
     updated_at: string

@@ -862,6 +862,7 @@ export default function ApplyScreen({ id }: { id: string }) {
                                     {toMode === 'find' ? (
                                         <CompanyRecruiters
                                             company={job.company}
+                                            domain={job.company_domain || undefined}
                                             goal={job.title || undefined}
                                             onPick={(email) => {
                                                 setTo(email)
