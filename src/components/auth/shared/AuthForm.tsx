@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Select, type SelectProps } from '@/components/ui/Select'
 import { cn } from '@/lib/cn'
+import { trackAuthStart } from '@/lib/track'
 
 const control = 'box-border h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-[15px] font-normal text-ink placeholder:text-ink-4'
 
@@ -79,16 +80,16 @@ function MicrosoftLogo() {
     )
 }
 
-export function SsoButtons() {
+export function SsoButtons({ flow = 'signin' }: { flow?: 'signin' | 'signup' }) {
     const t = useTranslations('auth')
     return (
         <>
             <div className="flex flex-col gap-2.5">
-                <a href={`${accountUrl()}/auth/google`} className={ssoClass}>
+                <a href={`${accountUrl()}/auth/google`} onClick={() => trackAuthStart(flow, 'google')} className={ssoClass}>
                     <img src="/img/google.png" alt="" width={20} height={20} />
                     {t('google')}
                 </a>
-                <a href={`${accountUrl()}/auth/microsoft`} className={ssoClass}>
+                <a href={`${accountUrl()}/auth/microsoft`} onClick={() => trackAuthStart(flow, 'microsoft')} className={ssoClass}>
                     <MicrosoftLogo />
                     {t('microsoft')}
                 </a>

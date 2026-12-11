@@ -1,6 +1,7 @@
 import { errorStatus } from '@/services/ApiService'
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import JobService from '@/services/JobService'
+import { track } from '@/lib/track'
 import type { Book, Job, JobList, JobQuery } from '@/types/job'
 import type { CompanyLogo } from '@/types/logo'
 import { getServiceBaseUrl } from '@/configs/services.config'
@@ -89,7 +90,10 @@ export function useToggleSave() {
     const qc = useQueryClient()
     return useMutation({
         mutationFn: ({ id, saved }: { id: string; saved: boolean }) => (saved ? JobService.saveJob(id) : JobService.unsaveJob(id)),
-        onMutate: ({ id, saved }) => markSaved(qc, id, saved),
+        onMutate: ({ id, saved }) => {
+            if (saved) track('offer_save')
+            markSaved(qc, id, saved)
+        },
         onError: (_e, { id, saved }) => markSaved(qc, id, !saved),
         onSettled: () => {
             qc.invalidateQueries({ queryKey: jobKeys.counts })

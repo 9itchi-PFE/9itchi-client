@@ -42,7 +42,7 @@ export default function AccountMenu() {
     }, [open])
     const item = 'block rounded-lg px-3 py-2 text-sm font-medium text-ink-2 no-underline hover:bg-fill hover:text-ink'
     return (
-        <div ref={ref} className="relative">
+        <div ref={ref} className="relative" data-track-ignore>
             <button
                 type="button"
                 aria-label={unread + chatUnread > 0 ? t('accountUnread') : t('account')}

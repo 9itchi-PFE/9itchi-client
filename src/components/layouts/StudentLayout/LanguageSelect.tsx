@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { Select } from '@/components/ui/Select'
 import { LOCALE_COOKIE, isLocale } from '@/i18n/locales'
+import { track } from '@/lib/track'
 import AccountService from '@/services/AccountService'
 
 const labels = { fr: 'FR', en: 'EN', ar: 'عربي' } as const
@@ -29,6 +30,7 @@ export default function LanguageSelect({ remember = true }: { remember?: boolean
                 onChange={(e) => {
                     const next = e.target.value
                     if (!isLocale(next)) return
+                    track('language_change', { lang: next })
                     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
                     // Signed out (public pages): only the cookie; there is no account to tell.
                     if (remember)

@@ -8,7 +8,7 @@ import axios from 'axios'
 import AuthService, { type SignUpResponse } from '@/services/AuthService'
 import { useSchools } from '@/hooks/useSchools'
 import { schoolChoices, schoolLabel } from '@/lib/schools'
-import { track } from '@/lib/track'
+import { track, trackAuthStart } from '@/lib/track'
 import { AuthField, AuthHeading, AuthSelect, FormError, SsoButtons, submitClass } from '../shared/AuthForm'
 import AuthLoading from '../shared/AuthLoading'
 import { openSession } from '../shared/session'
@@ -52,6 +52,7 @@ const SignUp = () => {
         setErrors(next)
         if (Object.keys(next).length) return
         setBusy(true)
+        trackAuthStart('signup', 'password')
         try {
             const { data } = await AuthService.signUp({ name, email, password, school, language: locale })
             track('signup_done')
@@ -80,7 +81,7 @@ const SignUp = () => {
     return (
         <>
             <AuthHeading title={t('signupTitle')} subtitle={t('signupSubtitle')} switchLabel={t('signupSwitch')} switchHref="/auth/signin" />
-            <SsoButtons />
+            <SsoButtons flow="signup" />
             <form onSubmit={submit} className="flex flex-col gap-3.5" noValidate>
                 <FormError message={errors.form ?? ''} />
                 <AuthField

@@ -7,6 +7,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { cn } from '@/lib/cn'
+import PaymentsCard from './PaymentsCard'
 import { Kpi } from './SourcesScreen'
 import { rangeOf, rate, share, total, weekly, type Period } from './stats'
 
@@ -30,7 +31,8 @@ export default function StatsScreen({ trafficUrl }: { trafficUrl?: string }) {
     const t = useTranslations('admin')
     const locale = useLocale()
     const [period, setPeriod] = useState<Period>('30')
-    const { data, isLoading, isError, isPlaceholderData } = useAdminStats(rangeOf(period))
+    const range = rangeOf(period)
+    const { data, isLoading, isError, isPlaceholderData } = useAdminStats(range)
 
     const signups = total(data, 'user_registered')
     const sent = total(data, 'email_sent')
@@ -125,6 +127,7 @@ export default function StatsScreen({ trafficUrl }: { trafficUrl?: string }) {
                     </section>
                 </div>
             </div>
+            <PaymentsCard range={range} />
             {trafficUrl ? (
                 <section aria-labelledby="traffic-h" className={card}>
                     <div className="flex flex-wrap items-start justify-between gap-3">

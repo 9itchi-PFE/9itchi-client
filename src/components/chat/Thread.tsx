@@ -46,7 +46,7 @@ export function Thread({ conversation, viewer, className }: { conversation: Conv
         }
     }
     return (
-        <div className={cn('flex min-h-0 flex-col', className)}>
+        <div className={cn('flex min-h-0 flex-col', className)} data-track-ignore>
             <div
                 role="log"
                 aria-live="polite"

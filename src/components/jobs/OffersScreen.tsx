@@ -12,6 +12,7 @@ import { jobKeys, useBooks, useJob, useJobCounts, useJobList, useToggleSave } fr
 import { useSections } from '@/hooks/useSections'
 import { useMyCv } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
+import { pagePath, track } from '@/lib/track'
 import JobService from '@/services/JobService'
 import type { ScoreItem } from '@/types/application'
 import type { Tab } from '@/types/job'
@@ -47,7 +48,13 @@ export default function OffersScreen() {
     const filters = useMemo(() => fromSearch(params), [params])
     const key = toSearch(filters)
     const href = (f: Filters) => `/jobs${toSearch(f)}`
-    const go = (f: Filters) => router.replace(href(f), { scroll: false })
+    // Only the name of what changed is counted (a filter, a tab), never its value: a search is personal.
+    const go = (f: Filters) => {
+        for (const k of Object.keys(f) as (keyof Filters)[]) {
+            if (f[k] !== filters[k]) track('offer_filter', { page: pagePath(window.location.pathname), filter: k })
+        }
+        router.replace(href(f), { scroll: false })
+    }
 
     const cv = useMyCv()
     const [shown, setShown] = useState({ key, pages: 1 })

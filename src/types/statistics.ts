@@ -2,6 +2,16 @@
 // email_failed, payment_completed...) or sums an amount (revenue_millimes).
 export type MetricPoint = { day: string; value: number }
 export type MetricSummary = { total: number; series: MetricPoint[] }
+export type PaymentReport = {
+    from: string
+    to: string
+    completed: number
+    failed: number
+    success_rate: number | null
+    days: { day: string; completed: number; failed: number }[]
+    by_stage: { stage: string; count: number }[]
+    by_reason: { reason: string; count: number }[]
+}
 export type Dashboard = { from: string; to: string; metrics: Record<string, MetricSummary> }
 
 // Credit tracker: what an AI provider or a plugin consumed this month against the quota the admin set.

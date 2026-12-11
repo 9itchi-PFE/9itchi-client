@@ -1,6 +1,6 @@
 'use client'
 
-import type { MouseEvent } from 'react'
+import { useEffect, type MouseEvent } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 import { LockMark, useLock } from '@/components/billing/Lock'
@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useJob } from '@/hooks/useJobs'
 import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
+import { pagePath, track } from '@/lib/track'
 import type { ScoreItem } from '@/types/application'
 import type { JobSummary } from '@/types/job'
 import AiMatch from './AiMatch'
@@ -61,6 +62,7 @@ export default function OfferDetail({
         e.preventDefault()
         applyLock.paywall()
     }
+    useEffect(() => track('offer_view', { page: pagePath(window.location.pathname) }), [summary.id])
     const full = useJob(summary.id).data
     const job = full && full.id === summary.id ? full : null
     const source = sourceName(summary.source)
@@ -112,6 +114,8 @@ export default function OfferDetail({
                     <Link
                         href={applyHref}
                         onClick={onApply}
+                        data-track="offer_apply_click"
+                        data-track-kind={summary.easy_apply ? 'easy' : 'prepare'}
                         className="flex h-[54px] items-center justify-center gap-2.5 rounded-[14px] bg-ink text-base font-semibold text-white no-underline hover:bg-black hover:text-white"
                     >
                         {applyLock.locked ? <LockMark size={16} className="text-lime" /> : summary.easy_apply ? <Bolt /> : null}
@@ -124,6 +128,8 @@ export default function OfferDetail({
                         <Link
                             href={`${applyHref}?cv=1`}
                             onClick={onApply}
+                            data-track="offer_apply_click"
+                            data-track-kind="cv"
                             className="flex h-11 items-center justify-center rounded-xl border border-line-strong bg-white text-[14.5px] font-semibold text-ink no-underline hover:text-ink"
                         >
                             {t('sendCv')}
@@ -131,6 +137,8 @@ export default function OfferDetail({
                     ) : (
                         <a
                             href={summary.source_url}
+                            data-track="offer_apply_click"
+                            data-track-kind="source"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex h-11 items-center justify-center rounded-xl border border-line-strong bg-white text-[14.5px] font-semibold text-ink no-underline hover:text-ink"

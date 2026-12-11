@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import { getServiceBaseUrl, type ServiceName } from '@/configs/services.config'
+import { trackUiError } from '@/lib/track'
 
 const instances = new Map<ServiceName, AxiosInstance>()
 
@@ -55,6 +56,15 @@ export function api(service: ServiceName): AxiosInstance {
             authToken = token
             config.headers.set('Authorization', `Bearer ${token}`)
             return self(config)
+        })
+        // A server failure or a lost connection is counted as ui_error (code only; no message, no body). The checks the
+        // student can fix (401, 402, 4xx) are not errors of the page.
+        instance.interceptors.response.use(undefined, (err) => {
+            const status = axios.isAxiosError(err) ? err.response?.status : undefined
+            if (typeof window !== 'undefined' && axios.isAxiosError(err) && err.code !== 'ERR_CANCELED' && (status === undefined || status >= 500)) {
+                trackUiError(status ?? 'network', service)
+            }
+            throw err
         })
         instances.set(service, instance)
     }
