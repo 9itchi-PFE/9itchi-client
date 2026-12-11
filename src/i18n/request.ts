@@ -20,5 +20,7 @@ export default getRequestConfig(async () => {
         locale,
         messages: (await import(`../../messages/${locale}.json`)).default,
         timeZone: 'Africa/Tunis',
+        // Global default for format.relativeTime: without it next-intl logs ENVIRONMENT_FALLBACK on each call.
+        now: new Date(),
     }
 })

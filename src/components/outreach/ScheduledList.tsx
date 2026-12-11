@@ -178,7 +178,7 @@ export default function ScheduledList({
                             </span>
                             <span className="truncate text-[13px] text-ink-3">{e.subject}</span>
                         </span>
-                        {e.sent_at ? <span className="flex-none text-[12.5px] text-ink-3">{format.relativeTime(new Date(e.sent_at))}</span> : null}
+                        {e.sent_at ? <span className="flex-none text-[12.5px] text-ink-3">{format.relativeTime(new Date(e.sent_at), new Date())}</span> : null}
                     </li>
                 ))}
             </ul>
