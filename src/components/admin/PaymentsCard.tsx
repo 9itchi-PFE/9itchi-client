@@ -45,7 +45,7 @@ function Breakdown({ id, title, rows, none }: { id: string; title: string; rows:
 export default function PaymentsCard({ range }: { range: { from: string; to: string } }) {
     const t = useTranslations('admin')
     const { data, isError, isPlaceholderData } = usePaymentStats(range)
-    const weeks = weekly([data?.days.map((d) => ({ day: d.day, value: d.completed })), data?.days.map((d) => ({ day: d.day, value: d.failed }))])
+    const weeks = weekly([data?.days?.map((d) => ({ day: d.day, value: d.completed })), data?.days?.map((d) => ({ day: d.day, value: d.failed }))])
     const tallest = Math.max(1, ...weeks.flatMap((w) => w.values))
     return (
         <div aria-busy={!data && !isError} className={cn('flex flex-col gap-5', isPlaceholderData && 'opacity-60')}>
@@ -58,8 +58,8 @@ export default function PaymentsCard({ range }: { range: { from: string; to: str
             <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-3">
                 <Kpi
                     label={t('payRate')}
-                    value={data ? (data.success_rate === null ? '–' : `${Math.round(data.success_rate)}%`) : undefined}
-                    sub={data && data.success_rate === null ? t('payRateNone') : t('payRateSub')}
+                    value={data ? (data.success_rate == null ? '–' : `${Math.round(data.success_rate * 100)}%`) : undefined}
+                    sub={data && data.success_rate == null ? t('payRateNone') : t('payRateSub')}
                 />
                 <Kpi label={t('payCompleted')} value={data?.completed} sub={t('payCompletedSub')} />
                 <Kpi label={t('payFailed')} value={data?.failed} sub={t('payFailedSub')} />

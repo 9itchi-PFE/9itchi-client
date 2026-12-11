@@ -81,6 +81,7 @@ test('the overview and the statistics show the replies the students marked', asy
     const dashboard = { metrics: { email_sent: metric(20), email_opened: metric(10), replies: metric(3), user_registered: metric(5) } }
     await mockServices(page, {
         'GET /statistics/admin/statistics/overview': dashboard,
+        'GET /statistics/admin/statistics/payments': { from: '2026-12-01', to: '2026-12-11', completed: 3, failed: 1, success_rate: 0.75, days: [{ day: '2026-12-02', completed: 3, failed: 1 }], by_stage: [{ stage: 'pending_timeout', count: 1 }], by_reason: [{ reason: 'abandoned', count: 1 }] },
     })
     await signIn(page, ADMIN)
     await expect(page.getByText('50 % ouvertes par le recruteur · 3 réponses')).toBeVisible()
