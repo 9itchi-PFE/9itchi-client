@@ -28,6 +28,7 @@ import { useJob, useSimilarJobs } from '@/hooks/useJobs'
 import { useMyCv, useResume, useResumes } from '@/hooks/useResumes'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { cn } from '@/lib/cn'
+import { mailboxName } from '@/lib/mailbox'
 import { quotaReason } from '@/utils/quota'
 import EmailService from '@/services/EmailService'
 import ResumeService from '@/services/ResumeService'
@@ -834,7 +835,7 @@ export default function ApplyScreen({ id }: { id: string }) {
                             {onSite && !self ? (
                                 <Button variant="secondary" className="w-full gap-2" disabled={busy} onClick={() => setByEmail(true)}>
                                     <Icon name="send" size={16} />
-                                    {t('byEmail')}
+                                    {t('byEmail', { provider: mailboxName(gmail.data) })}
                                 </Button>
                             ) : null}
                             {job.easy_apply ? (
