@@ -14,8 +14,20 @@ import { initials } from './outreach'
 
 // CompanyRecruiters finds the recruiter at the company of an offer read from a link. It costs one Recruiter Radar
 // search only when someone is found; the people found join the radar list. Choosing one fills the recipient. The
-// company read from the offer can be corrected, or typed when the offer did not name it.
-export default function CompanyRecruiters({ company, goal, onPick }: { company: string; goal?: string; onPick: (email: string) => void }) {
+// company read from the offer can be corrected, or typed when the offer did not name it. domain is the company's own
+// site when the offer showed it: it is sent so the people are looked up at that company, not at a namesake; it is
+// dropped as soon as the student changes the name.
+export default function CompanyRecruiters({
+    company,
+    domain,
+    goal,
+    onPick,
+}: {
+    company: string
+    domain?: string
+    goal?: string
+    onPick: (email: string) => void
+}) {
     const t = useTranslations('outreach.link.recruiter')
     const find = useCompanyRecruiters()
     // A Recruiter Radar search: without outreach in the plan it opens the subscription offer.
@@ -40,7 +52,7 @@ export default function CompanyRecruiters({ company, goal, onPick }: { company: 
                     onSubmit={(e) => {
                         e.preventDefault()
                         if (lock.locked) return lock.paywall()
-                        if (typed) find.mutate({ company: typed, goal })
+                        if (typed) find.mutate({ company: typed, goal, domain: domain && typed === company.trim() ? domain : undefined })
                     }}
                 >
                     <label className="flex min-w-0 flex-[1_1_220px] flex-col gap-1.5 text-[13.5px] font-medium text-ink-2">

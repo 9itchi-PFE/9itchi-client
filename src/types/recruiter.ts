@@ -63,7 +63,8 @@ export type LinkDraft = {
     limit: number | null
     used: number
     job_id: string | null
-    offer: { source: string; title: string; company: string }
+    // domain is the company's own site when the offer shows it.
+    offer: { source: string; title: string; company: string; domain?: string }
 }
 
 // EmailEdit is what changes in a scheduled email (PATCH /emails/:id); absent fields stay as they are,
