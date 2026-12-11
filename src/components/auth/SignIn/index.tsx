@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { signIn } from 'next-auth/react'
+import { trackAuthStart, trackSigninDone } from '@/lib/track'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
 import { AuthField, AuthHeading, FormError, SsoButtons, submitClass } from '../shared/AuthForm'
 import { landingPath } from '../shared/landing'
@@ -26,6 +27,7 @@ const SignIn = () => {
         const form = new FormData(e.currentTarget)
         setBusy(true)
         setError('')
+        trackAuthStart('signin', 'password')
         const email = String(form.get('email') ?? '').trim()
         const res = await signIn('credentials', { email, password: form.get('password'), redirect: false })
         if (res?.code === 'email_not_verified') {
@@ -42,6 +44,7 @@ const SignIn = () => {
             return
         }
         setOpening(true)
+        trackSigninDone('password')
         router.replace(await landingPath(params.get(REDIRECT_URL_KEY)))
     }
 

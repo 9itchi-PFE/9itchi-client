@@ -13,7 +13,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useCheckout, useMyAutoPromo, useMySubscription, useMyStudentDiscount, usePayments, usePlans, useSetRenewal, useValidatePromo, useVerifyPayment } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
 import { pagePath, track, trackCheckoutReturn } from '@/lib/track'
-import { atKeptPrice, type MySubscription, type Payment, type Plan, type PromoCheck } from '@/types/plan'
+import { atKeptPrice, planKey, type MySubscription, type Payment, type Plan, type PromoCheck } from '@/types/plan'
 import {
     KEEP_DAYS,
     RENEW_DAYS,
@@ -52,7 +52,7 @@ function PlanChoice({ plans, chosen, onChoose }: { plans: Plan[]; chosen: Plan; 
     const locale = useLocale()
     const length = useLength()
     const choose = (p: Plan) => {
-        track('plan_select', { plan: p.id })
+        track('plan_select', { plan: planKey(p) })
         onChoose(p)
     }
     return (

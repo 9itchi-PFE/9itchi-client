@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { signIn } from 'next-auth/react'
+import { trackSigninDone } from '@/lib/track'
 import { landingPath } from '../shared/landing'
 import AuthLoading from '../shared/AuthLoading'
 
@@ -24,6 +25,7 @@ const OAuthCallback = () => {
         ;(async () => {
             const res = await signIn('tokens', { access_token: access, refresh_token: refresh, redirect: false })
             if (!res || res.error) return router.replace('/auth/signin?error=google_failed')
+            trackSigninDone()
             router.replace(await landingPath(null))
         })()
     }, [router])

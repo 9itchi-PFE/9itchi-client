@@ -84,6 +84,9 @@ export type MySubscription = {
 }
 
 // atKeptPrice is plan at the launch price a student keeps, today's price struck through; plan as it is otherwise.
+// planKey is how analytics names a plan: its name in lower case (never its id).
+export const planKey = (p: Plan) => p.name.toLowerCase()
+
 export function atKeptPrice(plan: Plan, kept?: number | null): Plan {
     if (kept == null || kept >= plan.price) return plan
     const usual = plan.regular_price && plan.regular_price > plan.price ? plan.regular_price : plan.price

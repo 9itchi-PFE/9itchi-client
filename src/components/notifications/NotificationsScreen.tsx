@@ -163,7 +163,7 @@ export default function NotificationsScreen() {
                     <h2 id={`notif-${g.key}`} className={cn(eyebrow, 'm-0')}>
                         {g.label}
                     </h2>
-                    <ul className="m-0 list-none overflow-hidden rounded-[18px] border border-line-soft bg-white p-0">
+                    <ul data-track-ignore className="m-0 list-none overflow-hidden rounded-[18px] border border-line-soft bg-white p-0">
                         {g.items.map((n) => (
                             <Row key={n.id} n={n} onOpen={(id) => !n.read && markRead.mutate(id)} />
                         ))}

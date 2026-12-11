@@ -78,7 +78,7 @@ export default async function OfferList({ list, data, filters = {} }: { list: Li
                         <span className="self-start rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold">{t('ctaTag')}</span>
                         <h2 className="m-0 text-[22px] font-extrabold leading-tight">{t('ctaTitle')}</h2>
                         <p className="m-0 text-[15px] leading-relaxed text-ink-2">{t('ctaText')}</p>
-                        <ButtonLink href="/auth/signup" size="lg">
+                        <ButtonLink href="/auth/signup" data-track-label="offers_signup" size="lg">
                             {t('signUp')}
                         </ButtonLink>
                         <Link href="/auth/signin" className="hit text-center text-sm font-semibold no-underline">

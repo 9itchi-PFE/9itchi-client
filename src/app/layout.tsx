@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import Analytics from '@/components/Analytics'
+import AnalyticsIdentity from '@/components/AnalyticsIdentity'
 import AuthProvider from '@/components/auth/AuthProvider'
 import AxiosProvider from '@/components/axios/AxiosProvider'
 import QueryProvider from '@/components/QueryProvider'
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                     <AuthProvider>
                         <QueryProvider>
                             <AxiosProvider>
+                                {umami && <AnalyticsIdentity />}
                                 <ToastProvider>{children}</ToastProvider>
                             </AxiosProvider>
                         </QueryProvider>

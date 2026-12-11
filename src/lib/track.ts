@@ -1,6 +1,9 @@
-// Funnel events sent to Umami (no cookies, no personal data). The script is on the page only when the server has
+// Events sent to Umami (no cookies, no personal data). The script is on the page only when the server has
 // UMAMI_WEBSITE_ID (root layout); without it track does nothing. Never put a name, an email, CV text or a search
-// in an event: only the step and where it happened.
+// in an event: ids, enums and the page path (ids folded) only. The two automatic click events carry a link's target
+// path (no query, no fragment; an external link only its host) and a button's own label (at most 40 characters);
+// they are off on pages where people's text shows (see IGNORED_PAGES) and inside data-track-ignore. Sessions are
+// segmented by role, plan name and language only (identify). Nothing is counted for an admin.
 // TRACK_EVENTS is the whole list: a data-track="<event>" attribute outside it fires nothing. Data is ids, enums and the
 // page path only (see Analytics for data-track-* attributes).
 export const TRACK_EVENTS = [
@@ -29,14 +32,27 @@ export const TRACK_EVENTS = [
     'alert_subscribe',
     'ui_error',
     'cta_click',
+    'link_click',
+    'button_click',
+    'signin_start',
+    'signin_done',
+    'signup_start',
+    'scroll_depth',
 ] as const
 export type TrackEvent = (typeof TRACK_EVENTS)[number]
 
 export const isTrackEvent = (name: string): name is TrackEvent => (TRACK_EVENTS as readonly string[]).includes(name)
 
-type Umami = { track: (event: string, data?: Record<string, string | number>) => void }
+type Data = Record<string, string | number>
+type Umami = { track: (event: string, data?: Data) => void; identify?: (data: Data) => void }
 
-export function track(event: TrackEvent, data?: Record<string, string | number>) {
+// adminSession is true while an admin is signed in: nothing of an admin's browsing is counted.
+let adminSession = false
+
+const isAdminPath = (path: string) => /^\/admin(\/|$)/.test(path)
+
+export function track(event: TrackEvent, data?: Data) {
+    if (adminSession) return
     try {
         ;(globalThis as { umami?: Umami }).umami?.track(event, data)
     } catch {
@@ -52,10 +68,127 @@ export function trackDeclared(target: Element | null, page: string) {
     if (!el || !event || !isTrackEvent(event)) return
     const extra: Record<string, string> = {}
     for (const [k, v] of Object.entries(el.dataset)) {
-        if (k.startsWith('track') && k.length > 5 && v !== undefined) extra[k[5].toLowerCase() + k.slice(6)] = v
+        if (k.startsWith('track') && k !== 'trackIgnore' && k.length > 5 && v !== undefined) extra[k[5].toLowerCase() + k.slice(6)] = v
     }
     track(event, { page, ...extra })
 }
+
+export type Identity = { role: 'candidate' | 'admin'; plan: string; lang: string }
+let identified = ''
+let waiting: Identity | null = null
+
+// identify tells Umami what kind of visitor this is (role, plan name, language: never an email, a name or an id) so
+// the board can be filtered by it. null = signed out. An admin is not identified: it is just not counted. Asked again
+// with the same traits it does nothing; asked before the script has loaded it waits for flushIdentity.
+export function identify(who: Identity | null) {
+    adminSession = who?.role === 'admin'
+    waiting = who && !adminSession ? who : null
+    if (!waiting) identified = ''
+    flushIdentity()
+}
+
+export function flushIdentity() {
+    if (!waiting) return
+    const key = JSON.stringify(waiting)
+    if (key === identified) return
+    try {
+        const umami = (globalThis as { umami?: Umami }).umami
+        if (!umami?.identify) return
+        umami.identify({ ...waiting })
+        identified = key
+    } catch {
+        // Analytics never breaks a page.
+    }
+}
+
+// beforeSend is the Umami script's data-before-send hook: it drops everything for an admin and for /admin pages, and
+// folds ids out of the page path so every offer is one page.
+export function beforeSend(_type: string, payload: { url?: string }) {
+    if (adminSession) return false
+    if (typeof payload?.url !== 'string') return payload
+    let path = payload.url
+    try {
+        path = new URL(payload.url, 'http://x').pathname
+    } catch {
+        // Keep the raw value.
+    }
+    if (isAdminPath(path)) return false
+    return { ...payload, url: pagePath(payload.url) }
+}
+
+// Pages where people's own text shows (CVs, messages, profile): no automatic click event there.
+const IGNORED_PAGES = /^\/(admin|support)(\/|$)|^\/resumes\/:id|^\/emails\/compose|^\/settings$/
+export const isIgnoredPage = (page: string) => IGNORED_PAGES.test(page)
+
+// autoClick counts every click on a link (link_click: where it goes) or a button (button_click: its label), unless an
+// element on the way up says data-track-ignore, the page is in IGNORED_PAGES, the click is on a field, or the element
+// has its own data-track (the declared event wins).
+export function autoClick(target: Element | null, page: string, origin = globalThis.location?.origin ?? '') {
+    if (!target || isIgnoredPage(page) || target.closest('[data-track]') || target.closest('[data-track-ignore]') || target.closest('input, textarea, select')) return
+    const a = target.closest<HTMLElement>('a[href]')
+    if (a) {
+        let url: URL
+        try {
+            url = new URL(a.getAttribute('href') ?? '', origin || 'http://x')
+        } catch {
+            return
+        }
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return
+        const external = !!origin && url.origin !== origin
+        const label = a.dataset.trackLabel
+        track('link_click', { page, to: external ? url.hostname : pagePath(url.pathname), external: external ? 1 : 0, ...(label ? { label } : {}) })
+        return
+    }
+    const b = target.closest<HTMLElement>('button, [role="button"]')
+    if (!b) return
+    const label = (b.dataset.trackLabel || b.getAttribute('aria-label') || (b.textContent ?? '').replace(/\s+/g, ' ').trim()).slice(0, 40)
+    if (label) track('button_click', { page, label })
+}
+
+const errorsSeen = new Map<string, number>()
+let errorsSent = 0
+
+// trackUiError counts a failure the student met: where (route, ids folded) and a code (HTTP status, 'network' or 'js'),
+// never a message or a body. The same (where, code) counts once per 30 s, 20 at most per page load.
+export function trackUiError(code: string | number, service?: string, now = Date.now(), path = globalThis.location?.pathname ?? '/') {
+    const where = pagePath(path)
+    const key = `${where}|${code}`
+    const last = errorsSeen.get(key)
+    if ((last !== undefined && now - last < 30_000) || errorsSent >= 20) return
+    errorsSeen.set(key, now)
+    errorsSent++
+    track('ui_error', { where, code, ...(service ? { service } : {}) })
+}
+
+export function resetUiErrors() {
+    errorsSeen.clear()
+    errorsSent = 0
+}
+
+// Sign-in funnel. The provider of a Google or Microsoft round trip is kept for the tab so the way back can name it.
+const PROVIDER_KEY = 'auth_provider'
+
+export function trackAuthStart(flow: 'signin' | 'signup', provider: 'password' | 'google' | 'microsoft' | 'linkedin') {
+    track(`${flow}_start`, { provider })
+    try {
+        sessionStorage.setItem(PROVIDER_KEY, provider)
+    } catch {
+        // Without storage the way back says 'oauth'.
+    }
+}
+
+export function trackSigninDone(provider?: string) {
+    let from = provider
+    try {
+        from ??= sessionStorage.getItem(PROVIDER_KEY) ?? undefined
+        sessionStorage.removeItem(PROVIDER_KEY)
+    } catch {
+        // See trackAuthStart.
+    }
+    track('signin_done', { provider: from ?? 'oauth' })
+}
+
+export const isPublicPage = (page: string) => /^\/$|^\/(offres|comment-ca-marche)(\/|$)/.test(page)
 
 const returned = new Set<string>()
 

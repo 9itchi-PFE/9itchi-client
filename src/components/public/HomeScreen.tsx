@@ -52,7 +52,7 @@ export default function HomeScreen({ board, explore }: { board?: { offers: numbe
                         ) : null}
                         <p className="m-0 max-w-[560px] text-lg leading-relaxed text-ink-2">{t('heroText')}</p>
                         <div className="flex flex-wrap gap-3">
-                            <ButtonLink href="/auth/signup" size="lg">
+                            <ButtonLink href="/auth/signup" data-track-label="hero_signup" size="lg">
                                 {t('heroCta')}
                             </ButtonLink>
                             <ButtonLink href="/auth/signin" size="lg" variant="secondary" data-track="cta_click" data-track-label="hero_signin">

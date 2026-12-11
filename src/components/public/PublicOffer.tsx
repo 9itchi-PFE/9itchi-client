@@ -195,7 +195,7 @@ export default function PublicOffer({ id }: { id: string }) {
                     <p className="m-0 text-[15px] leading-relaxed text-ink-2">
                         {o.closed ? t('ctaClosedText') : count > 0 ? t('ctaText', { count }) : t('ctaTextNoFree')}
                     </p>
-                    <ButtonLink href="/auth/signup" size="lg">
+                    <ButtonLink href="/auth/signup" data-track-label="offer_signup" size="lg">
                         {t('signUp')}
                     </ButtonLink>
                     <Link href={`/auth/signin?callbackUrl=${encodeURIComponent(inside)}`} className="hit text-center text-sm font-semibold no-underline">
@@ -265,7 +265,7 @@ function Source({ offer: o, id }: { offer: PublicJob; id: string }) {
                 </h2>
                 <p className="m-0 text-[15px] leading-relaxed text-ink-2">{t('sourceBookText')}</p>
                 {o.closed ? null : (
-                    <ButtonLink href="/auth/signup" className="mt-1 self-start bg-violet hover:bg-violet-hover">
+                    <ButtonLink href="/auth/signup" data-track-label="offer_foot_signup" className="mt-1 self-start bg-violet hover:bg-violet-hover">
                         {t('readBook')}
                     </ButtonLink>
                 )}

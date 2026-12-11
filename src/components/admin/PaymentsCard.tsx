@@ -6,6 +6,9 @@ import { cn } from '@/lib/cn'
 import { Kpi } from './SourcesScreen'
 import { share, weekly } from './stats'
 
+const STAGES = ['checkout_error', 'return_failed', 'pending_timeout']
+const REASONS = ['provider_unavailable', 'provider_error', 'declined', 'abandoned', 'unknown']
+
 const card = 'flex flex-col gap-4 rounded-[22px] border border-line bg-white p-5'
 
 function Bar({ label, value, max }: { label: string; value: number; max: number }) {
@@ -94,8 +97,8 @@ export default function PaymentsCard({ range }: { range: { from: string; to: str
                         ))}
                     </ul>
                 </section>
-                <Breakdown id="pay-stage-h" title={t('payStages')} rows={(data?.by_stage ?? []).map((r) => ({ label: r.stage, count: r.count }))} none={t('payNone')} />
-                <Breakdown id="pay-reason-h" title={t('payReasons')} rows={(data?.by_reason ?? []).map((r) => ({ label: r.reason, count: r.count }))} none={t('payNone')} />
+                <Breakdown id="pay-stage-h" title={t('payStages')} rows={(data?.by_stage ?? []).map((r) => ({ label: STAGES.includes(r.stage) ? t(`payStage_${r.stage}`) : r.stage, count: r.count }))} none={t('payNone')} />
+                <Breakdown id="pay-reason-h" title={t('payReasons')} rows={(data?.by_reason ?? []).map((r) => ({ label: REASONS.includes(r.reason) ? t(`payReason_${r.reason}`) : r.reason, count: r.count }))} none={t('payNone')} />
             </div>
         </div>
     )
