@@ -7,6 +7,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { useAdminStats } from '@/hooks/useAdminStats'
 import { cn } from '@/lib/cn'
+import PaymentFailures from './PaymentFailures'
 import PaymentsCard from './PaymentsCard'
 import { Kpi } from './SourcesScreen'
 import { rangeOf, rate, share, total, weekly, type Period } from './stats'
@@ -128,6 +129,7 @@ export default function StatsScreen({ trafficUrl }: { trafficUrl?: string }) {
                 </div>
             </div>
             <PaymentsCard range={range} />
+            <PaymentFailures range={range} />
             {trafficUrl ? (
                 <section aria-labelledby="traffic-h" className={card}>
                     <div className="flex flex-wrap items-start justify-between gap-3">

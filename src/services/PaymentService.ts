@@ -5,6 +5,7 @@ import type {
     Gift,
     MySubscription,
     Payment,
+    PaymentFailure,
     Plan,
     PlanInput,
     PromoCheck,
@@ -50,6 +51,9 @@ const PaymentService = {
     listPayments: () => api('payments').get<{ items: Payment[] }>(`/payments`),
     // userSubscription and userPayments are the plan and the completed payments of one student (admin).
     userSubscription: (userId: string) => api('payments').get<MySubscription>(`/admin/users/${userId}/subscription`),
+    // paymentFailures lists the payments that failed or were abandoned between two days (admin), newest first.
+    paymentFailures: (params: { from: string; to: string; kind: string; limit: number }) =>
+        api('payments').get<{ items: PaymentFailure[]; total: number }>(`/admin/payments/failures`, { params }),
     userPayments: (userId: string) => api('payments').get<{ items: Payment[] }>(`/admin/users/${userId}/payments`),
     // userGifts are the days the team gave a student; giveDays adds some (1 to 365 days, no payment).
     userGifts: (userId: string) => api('payments').get<{ items: Gift[] }>(`/admin/users/${userId}/gifts`),

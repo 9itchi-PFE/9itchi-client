@@ -1,3 +1,6 @@
+export const STAGES = ['checkout_error', 'return_failed', 'pending_timeout']
+export const REASONS = ['provider_unavailable', 'provider_error', 'declined', 'abandoned', 'unknown']
+
 // The causes a bank or Flouci gives for a payment that did not go through, by code (messages: admin.payCause_<cause>).
 export const PAY_CAUSES = [
     'cvv',

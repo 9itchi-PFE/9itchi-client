@@ -111,6 +111,24 @@ export type PromoCheck = { valid: boolean; discount_amount: number; final_price:
 // Checkout: payment_url is empty when nothing is due (a 100 % code activates directly).
 export type Checkout = { payment_url: string; payment_id: string }
 
+// PaymentFailure is a payment that failed or was abandoned (admin report); any text may be "".
+export type PaymentFailure = {
+    id?: string
+    user_id?: string
+    plan_name?: string
+    amount_millimes?: number
+    // provider_ref: the Flouci payment_id (id is our developer_tracking_id).
+    provider?: string
+    provider_ref?: string
+    status?: string
+    stage?: string
+    reason?: string
+    method?: string
+    code?: string | number
+    detail?: string
+    created_at?: string
+}
+
 // Payment is one payment and its receipt. Amounts are integer millimes (1/1000 TND).
 export type Payment = {
     id: string

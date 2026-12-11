@@ -3,12 +3,9 @@
 import { useTranslations } from 'next-intl'
 import { usePaymentStats } from '@/hooks/useAdminStats'
 import { cn } from '@/lib/cn'
-import { causeOf } from './payCodes'
+import { REASONS, STAGES, causeOf } from './payCodes'
 import { Kpi } from './SourcesScreen'
 import { share, weekly } from './stats'
-
-const STAGES = ['checkout_error', 'return_failed', 'pending_timeout']
-const REASONS = ['provider_unavailable', 'provider_error', 'declined', 'abandoned', 'unknown']
 
 const card = 'flex flex-col gap-4 rounded-[22px] border border-line bg-white p-5'
 
