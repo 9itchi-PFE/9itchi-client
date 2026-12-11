@@ -55,7 +55,8 @@ const PaymentService = {
     userGifts: (userId: string) => api('payments').get<{ items: Gift[] }>(`/admin/users/${userId}/gifts`),
     giveDays: (userId: string, days: number) => api('payments').post<Gift>(`/admin/users/${userId}/gifts`, { days }),
     // verifyPayment asks where a payment stands after the return from Flouci (payments-api re-checks it with Flouci).
-    verifyPayment: (id: string) => api('payments').post<Payment>(`/payments/${id}/verify`),
+    // outcome=failed says the browser came back from a failed payment page (payments-api records why it failed).
+    verifyPayment: (id: string, outcome?: 'failed') => api('payments').post<Payment>(`/payments/${id}/verify`, undefined, { params: outcome ? { outcome } : undefined }),
     // receiptIssuer is who issues the receipts (legal name, address, tax id, VAT wording), as the admin filled it in.
     receiptIssuer: () => api('payments').get<ReceiptIssuer>(`/receipt-issuer`),
     updateReceiptIssuer: (data: ReceiptIssuerInput) => api('payments').put<ReceiptIssuer>(`/admin/receipt-issuer`, data),

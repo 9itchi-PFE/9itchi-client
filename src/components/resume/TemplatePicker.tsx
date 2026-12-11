@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast'
 import { resumeKeys, usePhoto, useResume, useResumes } from '@/hooks/useResumes'
 import { useTemplates } from '@/hooks/useTemplates'
 import { cn } from '@/lib/cn'
+import { track } from '@/lib/track'
 import ResumeService from '@/services/ResumeService'
 import { normalize, type Layout, type Template } from '@/types/resume'
 import CvPreview from './CvPreview'
@@ -50,6 +51,7 @@ export default function TemplatePicker() {
             if (picked.id !== resume?.template_id) {
                 await ResumeService.createVersion(id, 'template_changed')
                 const { data } = await ResumeService.updateResume(id, { template_id: picked.id })
+                track('template_change', { template: picked.id })
                 qc.setQueryData(resumeKeys.one(id), data)
                 qc.invalidateQueries({ queryKey: resumeKeys.versions(id) })
                 qc.invalidateQueries({ queryKey: resumeKeys.check(id) })

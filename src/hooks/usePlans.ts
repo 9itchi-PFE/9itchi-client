@@ -58,7 +58,7 @@ export function useValidatePromo() {
 export function useCheckout() {
     return useMutation({
         mutationFn: async (input: { plan_id: string; promo_code?: string }) => (await PaymentService.checkout(input)).data,
-        onMutate: () => track('checkout_start'),
+        onMutate: (input) => track('checkout_start', { plan: input.plan_id }),
     })
 }
 
@@ -66,7 +66,7 @@ export function useCheckout() {
 export function useVerifyPayment() {
     const qc = useQueryClient()
     return useMutation({
-        mutationFn: async (id: string) => (await PaymentService.verifyPayment(id)).data,
+        mutationFn: async (input: { id: string; outcome?: 'failed' }) => (await PaymentService.verifyPayment(input.id, input.outcome)).data,
         onSuccess: (p) => {
             if (p.status !== 'completed') return
             qc.invalidateQueries({ queryKey: billingKeys.subscription })

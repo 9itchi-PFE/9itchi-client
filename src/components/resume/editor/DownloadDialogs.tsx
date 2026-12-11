@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { resumeKeys } from '@/hooks/useResumes'
 import { usePlans } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
+import { track } from '@/lib/track'
 import { errorStatus } from '@/services/ApiService'
 import ResumeService from '@/services/ResumeService'
 import type { Downloads, Resume } from '@/types/resume'
@@ -71,6 +72,7 @@ export default function DownloadDialogs({
             const { data: file } = await ResumeService.exportResume(resume.id, fmt)
             const { data: blob } = await ResumeService.downloadFile(resume.id, file.id)
             saveBlob(blob, file.filename)
+            track('cv_export', { format: fmt })
             toast(t('toastSub', { file: file.filename, template: templateName }))
             close()
         } catch (err) {

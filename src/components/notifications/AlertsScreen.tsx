@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { useAlertPreferences, useSetAlertPreference } from '@/hooks/useNotifications'
 import { cn } from '@/lib/cn'
+import { track } from '@/lib/track'
 import type { AlertPreference } from '@/types/notification'
 
 const eyebrow = 'font-mono text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3'
@@ -66,7 +67,7 @@ export default function AlertsScreen() {
     }
 
     const set = lock.guard((next: AlertPreference) =>
-        save.mutate(next, { onError: (e) => (isAxiosError(e) && e.response?.status === 402 ? lock.paywall() : toast(t('notSaved'))) }),
+        save.mutate(next, { onSuccess: () => track('alert_subscribe'), onError: (e) => (isAxiosError(e) && e.response?.status === 402 ? lock.paywall() : toast(t('notSaved'))) }),
     )
     return (
         <main className={main}>

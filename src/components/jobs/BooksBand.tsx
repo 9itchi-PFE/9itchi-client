@@ -12,6 +12,7 @@ export function BookTile({ book, index }: { book: Book; index: number }) {
     return (
         <Link
             href={`/books/${book.id}`}
+            data-track="book_open"
             className="flex min-w-0 flex-[1_1_200px] items-center gap-3 rounded-xl border border-line-soft bg-white p-3 text-ink no-underline hover:text-ink"
         >
             <BookCover year={book.year} color={COVERS[index % COVERS.length]} />

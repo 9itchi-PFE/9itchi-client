@@ -9,3 +9,12 @@ export function useAdminStats(range: { from: string; to: string }) {
         placeholderData: keepPreviousData,
     })
 }
+
+// usePaymentStats reads how the payments went (completed, failed, and why) between two days.
+export function usePaymentStats(range: { from: string; to: string }) {
+    return useQuery({
+        queryKey: ['admin', 'stats', 'payments', range.from, range.to],
+        queryFn: async () => (await StatisticsService.payments(range)).data,
+        placeholderData: keepPreviousData,
+    })
+}

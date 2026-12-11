@@ -55,7 +55,7 @@ export default function HomeScreen({ board, explore }: { board?: { offers: numbe
                             <ButtonLink href="/auth/signup" size="lg">
                                 {t('heroCta')}
                             </ButtonLink>
-                            <ButtonLink href="/auth/signin" size="lg" variant="secondary">
+                            <ButtonLink href="/auth/signin" size="lg" variant="secondary" data-track="cta_click" data-track-label="hero_signin">
                                 {t('heroSecondary')}
                             </ButtonLink>
                         </div>

@@ -1,4 +1,4 @@
-import type { Dashboard, Integration, IntegrationKey, IntegrationKeyCreate, IntegrationKeyUpdate, IntegrationUpdate, Integrations } from '@/types/statistics'
+import type { Dashboard, Integration, PaymentReport, IntegrationKey, IntegrationKeyCreate, IntegrationKeyUpdate, IntegrationUpdate, Integrations } from '@/types/statistics'
 import { api } from './ApiService'
 
 type Range = { from: string; to: string }
@@ -10,6 +10,8 @@ const StatisticsService = {
     emails: (params?: Range) => api('statistics').get<Dashboard>(`/admin/statistics/emails`, { params }),
     subscriptions: (params?: Range) => api('statistics').get<Dashboard>(`/admin/statistics/subscriptions`, { params }),
     revenue: (params?: Range) => api('statistics').get<Dashboard>(`/admin/statistics/revenue`, { params }),
+    // payments is the success rate of the payments, per day, with where and why the failed ones stopped.
+    payments: (params?: Range) => api('statistics').get<PaymentReport>(`/admin/statistics/payments`, { params }),
     integrations: () => api('statistics').get<Integrations>(`/admin/integrations`),
     updateIntegration: (provider: string, data: IntegrationUpdate) => api('statistics').put<Integration>(`/admin/integrations/${provider}`, data),
     // Keys of a provider: 'env-' ids come from the server configuration and are refused here (400).

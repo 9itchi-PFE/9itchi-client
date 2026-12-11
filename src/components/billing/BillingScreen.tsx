@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useCheckout, useMyAutoPromo, useMySubscription, useMyStudentDiscount, usePayments, usePlans, useSetRenewal, useValidatePromo, useVerifyPayment } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
+import { pagePath, track, trackCheckoutReturn } from '@/lib/track'
 import { atKeptPrice, type MySubscription, type Payment, type Plan, type PromoCheck } from '@/types/plan'
 import {
     KEEP_DAYS,
@@ -50,6 +51,10 @@ function PlanChoice({ plans, chosen, onChoose }: { plans: Plan[]; chosen: Plan; 
     const t = useTranslations('billing')
     const locale = useLocale()
     const length = useLength()
+    const choose = (p: Plan) => {
+        track('plan_select', { plan: p.id })
+        onChoose(p)
+    }
     return (
         <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
             <legend className="mb-2 p-0 text-[15px] font-semibold">{t('choosePlan')}</legend>
@@ -67,7 +72,7 @@ function PlanChoice({ plans, chosen, onChoose }: { plans: Plan[]; chosen: Plan; 
                         )}
                     >
                         <span className="flex items-center gap-3">
-                            <input type="radio" name="plan" checked={on} onChange={() => onChoose(p)} className="h-4 w-4 accent-ink" />
+                            <input type="radio" name="plan" checked={on} onChange={() => choose(p)} className="h-4 w-4 accent-ink" />
                             <span className="flex flex-col gap-0.5">
                                 <strong className="text-[16px] font-semibold">{text.label}</strong>
                                 {text.tagline ? <span className="text-sm text-ink-3">{text.tagline}</span> : null}
@@ -134,6 +139,7 @@ function Pay({ plan, extending, choice }: { plan: Plan; extending: MySubscriptio
             { code: c, plan_id: plan.id },
             {
                 onSuccess: (check) => {
+                    track('promo_apply', { status: check.valid ? 'valid' : 'invalid' })
                     if (!check.valid) return setPromoError(t(promoReason(check.reason)))
                     setPromo({ code: c, check })
                     setCode('')
@@ -366,16 +372,22 @@ function Back({ back, plan, onRetry }: { back: Return; plan: Plan | undefined; o
         let timer: ReturnType<typeof setTimeout>
         let stopped = false
         const ask = () =>
-            verify(back.id, {
-                onSuccess: (p) => {
-                    if (stopped) return
-                    setPayment(p)
-                    // Flouci can take a few seconds to confirm: ask a few more times before giving up.
-                    if (p.status === 'pending' && back.outcome === 'success' && ++tries.current < 8) timer = setTimeout(ask, 2500)
-                    else if (p.status === 'pending') setGaveUp(true)
+            verify(
+                { id: back.id, outcome: back.outcome === 'failed' ? 'failed' : undefined },
+                {
+                    onSuccess: (p) => {
+                        if (stopped) return
+                        setPayment(p)
+                        // Flouci can take a few seconds to confirm: ask a few more times before giving up.
+                        if (p.status === 'pending' && back.outcome === 'success' && ++tries.current < 8) timer = setTimeout(ask, 2500)
+                        else {
+                            trackCheckoutReturn(back.id, p.status)
+                            if (p.status === 'pending') setGaveUp(true)
+                        }
+                    },
+                    onError: () => !stopped && setGaveUp(true),
                 },
-                onError: () => !stopped && setGaveUp(true),
-            })
+            )
         tries.current = 0
         ask()
         return () => {
@@ -520,6 +532,10 @@ export default function BillingScreen() {
     const [switchTo, setSwitchTo] = useState<Plan | null>(null)
 
     const back = fromReturn(params)
+    const returning = !!back
+    useEffect(() => {
+        if (!returning) track('pricing_view', { page: pagePath(window.location.pathname) })
+    }, [returning])
     const offered = paidPlans(plans.data?.items)
     const lapsedId = sub.data?.lapsed?.plan_id
     const plan = offered.find((p) => p.id === chosenId) ?? offered.find((p) => p.id === lapsedId) ?? offered[0]

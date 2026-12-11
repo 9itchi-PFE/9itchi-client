@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { useToast } from '@/components/ui/Toast'
 import { useGmailStatus, useRevokeGmail } from '@/hooks/useApplications'
+import { track } from '@/lib/track'
 import EmailService from '@/services/EmailService'
 import type { MailProvider } from '@/types/application'
 import { pendingJob } from './apply'
@@ -64,6 +65,7 @@ export default function GmailScreen() {
         setBusy(true)
         try {
             const { data } = await EmailService.connectGmail(provider)
+            track('gmail_connect', { provider })
             window.location.assign(data.url)
         } catch (e) {
             setBusy(false)

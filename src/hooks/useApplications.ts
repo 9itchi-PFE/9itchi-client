@@ -80,7 +80,10 @@ export function useRevokeGmail() {
 }
 
 export function useDraft() {
-    return useMutation({ mutationFn: async (input: DraftInput) => (await EmailService.draftEmail(input)).data })
+    return useMutation({
+        mutationFn: async (input: DraftInput) => (await EmailService.draftEmail(input)).data,
+        onSuccess: () => track('letter_generate'),
+    })
 }
 
 // put stores an application as email-api returned it, without waiting for the list to be read again.

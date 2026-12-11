@@ -11,6 +11,7 @@ import { LogoReading } from '@/components/ui/Logo'
 import { useMySubscription } from '@/hooks/usePlans'
 import { useResume, useResumes, useResumeSlots, resumeKeys } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
+import { track } from '@/lib/track'
 import ResumeService from '@/services/ResumeService'
 import { errorStatus } from '@/services/ApiService'
 import { uploadFailure } from '@/utils/resumeSlots'
@@ -62,11 +63,16 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
         if (id && (status === 'done' || status === 'none')) qc.invalidateQueries({ queryKey: resumeKeys.list })
     }, [id, status, qc])
 
+    useEffect(() => {
+        if (id && status === 'done') track('cv_import_done')
+    }, [id, status])
+
     const upload = async (file: File) => {
         setFailure(null)
         if (file.size > MAX_UPLOAD) return setFailure({ file: file.name, reason: 'size' })
         if (!/\.(pdf|docx|jpe?g|png)$/i.test(file.name)) return setFailure({ file: file.name, reason: 'type' })
         setUploading(true)
+        track('cv_import_start')
         try {
             const { data } = await ResumeService.uploadResume(file)
             qc.setQueryData(resumeKeys.one(data.resume.id), data.resume)
