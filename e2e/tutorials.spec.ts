@@ -47,6 +47,8 @@ test('a student opens the list, watches a video, and the player reports progress
     const seen = await mockServices(page, { 'GET /account/tutorials': { items: VIDEOS, welcome: null } })
     await signIn(page, STUDENT)
     await page.goto('/jobs')
+    // One of the two videos is not watched yet: the button says so.
+    await expect(page.getByRole('link', { name: 'Tutos, 1 à voir' })).toBeVisible()
     await page.getByRole('link', { name: 'Tutos' }).click()
     await expect(page.getByText('1 / 2 vus')).toBeVisible()
     await page.getByRole('link', { name: /Bienvenue sur 9itchi/ }).click()

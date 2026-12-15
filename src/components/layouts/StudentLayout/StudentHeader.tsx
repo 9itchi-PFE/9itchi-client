@@ -4,11 +4,13 @@ import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { remainingCount } from '@/components/tutorials/progress'
 import { CountBadge } from '@/components/ui/CountBadge'
 import { Icon, type IconName } from '@/components/ui/icons'
 import { Logo } from '@/components/ui/Logo'
 import { NotificationsContext } from '@/context/NotificationsContext'
 import { useApplications } from '@/hooks/useApplications'
+import { useTutorials } from '@/hooks/useTutorials'
 import { cn } from '@/lib/cn'
 import AccountMenu from './AccountMenu'
 import LanguageSelect from './LanguageSelect'
@@ -34,6 +36,8 @@ export default function StudentHeader() {
     const t = useTranslations('header')
     const path = usePathname()
     const { unread } = useContext(NotificationsContext)
+    // The play button counts the videos not watched to the end, so a student who missed it sees there is something to watch.
+    const left = remainingCount(useTutorials().data?.items ?? [])
     const applications = countOf(useApplications().data)
     // On the CV editor the header slides away once the page is scrolled, to leave the room to the preview.
     const [scrolled, setScrolled] = useState(false)
@@ -86,11 +90,12 @@ export default function StudentHeader() {
                         <LanguageSelect />
                         <Link
                             href="/tutos"
-                            aria-label={t('tutorials')}
+                            aria-label={left ? t('tutorialsLeft', { count: left }) : t('tutorials')}
                             aria-current={under('/tutos') ? 'page' : undefined}
-                            className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-white text-ink-2 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-lime"
+                            className="relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-white text-ink-2 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-lime"
                         >
                             <Icon name="play" />
+                            <CountBadge count={left} label={t('tutorialsLeft', { count: left })} className="absolute -end-1 -top-1" />
                         </Link>
                         <Link
                             href="/notifications"

@@ -279,7 +279,8 @@
         "stepAccount": "Compte",
         "stepCv": "Ton CV",
         "stepWishes": "Ce que tu veux",
-        "tutorials": "Tutos"
+        "tutorials": "Tutos",
+        "tutorialsLeft": "Tutos, {count, plural, one {# à voir} other {# à voir}}"
     },
     "import": {
         "title": "Préparons ton CV",

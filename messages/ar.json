@@ -279,7 +279,8 @@
         "stepAccount": "الحساب",
         "stepCv": "سيرتك الذاتية",
         "stepWishes": "ما تبحث عنه",
-        "tutorials": "الدروس"
+        "tutorials": "الدروس",
+        "tutorialsLeft": "الدروس، {count, plural, one {درس واحد متبقٍّ} two {درسان متبقيان} few {# دروس متبقية} many {# درسًا متبقيًا} other {# درس متبقٍّ}}"
     },
     "import": {
         "title": "لنجهّز سيرتك الذاتية",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clock, dueHeartbeat, HEARTBEAT_SECONDS, resumeAt, seenCount } from '@/components/tutorials/progress'
+import { clock, dueHeartbeat, HEARTBEAT_SECONDS, resumeAt, remainingCount, seenCount } from '@/components/tutorials/progress'
 
 describe('tutorial progress', () => {
     it('writes a duration as minutes and seconds', () => {
@@ -24,6 +24,8 @@ describe('tutorial progress', () => {
     })
 
     it('counts the watched videos', () => {
+        expect(remainingCount([{ completed: true }, { completed: false }, { completed: false }])).toBe(2)
+        expect(remainingCount([])).toBe(0)
         expect(seenCount([])).toBe(0)
         expect(seenCount([{ completed: true }, { completed: false }, { completed: true }])).toBe(2)
     })
