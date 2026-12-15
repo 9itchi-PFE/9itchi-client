@@ -129,3 +129,21 @@ test('the team searches the schools, and the PFE books through job-api', async (
     await expect.poll(() => asked.at(-1)).toBe('Société')
     await expect(page.getByText('Rien ne correspond à « Société ».')).toBeVisible()
 })
+
+test('the team sees the CVs a student imported', async ({ page }) => {
+    const id = '0e2e0000-0000-4000-8000-0000000000a1'
+    await mockServices(page, {
+        [`GET /account/admin/users/${id}`]: { id, name: 'Amel Ben Salah', email: 'amel@example.tn', role: 'candidate', status: 'active', language: 'fr', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z' },
+        [`GET /resume/admin/users/${id}/usage`]: [404, {}],
+        [`GET /email/admin/users/${id}/usage`]: [404, {}],
+        [`GET /resume/admin/users/${id}/uploads`]: { items: [{ id: 'f1', resume_id: 'r1', kind: 'original', format: 'docx', filename: 'amel-cv.docx', content_type: 'application/octet-stream', size_bytes: 3, sha256: '', created_at: '2026-02-01T00:00:00Z' }] },
+    })
+    await signIn(page, ADMIN)
+    await expect(page).toHaveURL(/\/admin$/)
+    await page.goto(`/admin/users/${id}`)
+    await page.getByRole('button', { name: 'CV importés' }).click()
+    await expect(page.getByRole('dialog').getByText('amel-cv.docx')).toBeVisible()
+    const saved = page.waitForEvent('download')
+    await page.getByRole('dialog').getByRole('button', { name: 'Télécharger' }).click()
+    expect((await saved).suggestedFilename()).toBe('amel-cv.docx')
+})
