@@ -85,6 +85,14 @@ export default function StudentHeader() {
                     <div className="flex items-center gap-2 justify-self-end sm:gap-2.5">
                         <LanguageSelect />
                         <Link
+                            href="/tutos"
+                            aria-label={t('tutorials')}
+                            aria-current={under('/tutos') ? 'page' : undefined}
+                            className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-white text-ink-2 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-lime"
+                        >
+                            <Icon name="play" />
+                        </Link>
+                        <Link
                             href="/notifications"
                             aria-label={unread ? t('notificationsUnread', { count: unread }) : t('notifications')}
                             className="relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-white text-ink-2"

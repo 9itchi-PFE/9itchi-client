@@ -91,6 +91,7 @@ const paths = {
             <path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />
         </>
     ),
+    play: <path d="M8 5v14l11-7z" />,
     check: <path d="m5 12 5 5 9-10" />,
     arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
     bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,

@@ -29,6 +29,7 @@ type Key =
     | 'navTemplates'
     | 'navSchools'
     | 'navVerification'
+    | 'navTutorials'
 
 // exact keeps Accueil from lighting up on every admin page; also lists other sections an item stays active on.
 const nav: { key: Key; href: string; exact?: boolean; also?: string[] }[] = [
@@ -44,6 +45,7 @@ const nav: { key: Key; href: string; exact?: boolean; also?: string[] }[] = [
     { key: 'navTemplates', href: '/admin/templates' },
     { key: 'navSchools', href: '/admin/schools' },
     { key: 'navVerification', href: '/admin/verification' },
+    { key: 'navTutorials', href: '/admin/tutos' },
 ]
 
 const studentsNav = nav.find((n) => n.key === 'navStudents')!
