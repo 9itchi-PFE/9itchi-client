@@ -2789,6 +2789,12 @@
         }
     },
     "chat": {
+        "openHelp": "فتح المساعدة",
+        "closeHelp": "إغلاق المساعدة",
+        "image": "صورة",
+        "addImage": "إضافة صورة",
+        "removeImage": "إزالة",
+        "imageError": "صورة JPEG أو PNG أو WebP أو GIF لا تتجاوز 5 ميغابايت.",
         "helpTitle": "مساعدة",
         "helpSubtitle": "اكتب إلى فريق 9itchi. نجيبك هنا، عادةً خلال اليوم.",
         "helpError": "تعذّر فتح المحادثة. أعد تحميل الصفحة.",

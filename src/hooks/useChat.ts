@@ -52,7 +52,8 @@ export function useMessages(id: string) {
 export function useSendMessage(id: string) {
     const qc = useQueryClient()
     return useMutation({
-        mutationFn: async (content: string) => (await ChatService.sendMessage(id, content)).data,
+        mutationFn: async ({ content, image }: { content: string; image?: File | null }) =>
+            (image ? await ChatService.sendImage(id, image, content) : await ChatService.sendMessage(id, content)).data,
         onSuccess: (message) => {
             qc.setQueryData<Message[]>(chatKeys.messages(id), (old) => (old?.some((m) => m.id === message.id) ? old : [...(old ?? []), message]))
             qc.invalidateQueries({ queryKey: chatKeys.conversations })

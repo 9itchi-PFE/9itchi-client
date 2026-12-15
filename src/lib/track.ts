@@ -38,6 +38,7 @@ export const TRACK_EVENTS = [
     'signin_done',
     'signup_start',
     'scroll_depth',
+    'support_open',
 ] as const
 export type TrackEvent = (typeof TRACK_EVENTS)[number]
 

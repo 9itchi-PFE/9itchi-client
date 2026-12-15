@@ -114,6 +114,7 @@ export default function Page() {
                                     'Email delivery: Mailgun (transactional email) and Google (Gmail sending you authorize).',
                                     'AI and document parsing: Groq, Google, OpenAI, LlamaCloud.',
                                     'Real-time notifications and chat: Ably.',
+                                    'Images you send in the support chat: Cloudinary.',
                                     'Payments: our payment providers (e.g. Flouci).',
                                     'Authorities, when legally required.',
                                 ]}

@@ -2789,6 +2789,12 @@
         }
     },
     "chat": {
+        "openHelp": "Open help",
+        "closeHelp": "Close help",
+        "image": "Image",
+        "addImage": "Add an image",
+        "removeImage": "Remove",
+        "imageError": "JPEG, PNG, WebP or GIF image of 5 MB at most.",
         "helpTitle": "Help",
         "helpSubtitle": "Write to the 9itchi team. We answer here, usually within the day.",
         "helpError": "The conversation could not be opened. Reload the page.",

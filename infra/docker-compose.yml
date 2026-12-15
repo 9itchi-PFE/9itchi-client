@@ -104,6 +104,9 @@ services:
     environment:
       <<: *common-env
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/chat?sslmode=disable
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
 
   9itchi-payments-api:
     <<: *go-service

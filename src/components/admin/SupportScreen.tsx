@@ -45,7 +45,7 @@ function InboxRow({ conversation, active, onPick }: { conversation: Conversation
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                     <bdi className={cn('truncate text-[14.5px]', unread ? 'font-extrabold' : 'font-bold')}>{who.name || t('student')}</bdi>
-                    <bdi className="truncate text-[13px] text-ink-3">{conversation.last_message?.content ?? t('noMessage')}</bdi>
+                    <bdi className="truncate text-[13px] text-ink-3">{conversation.last_message ? conversation.last_message.content || t('image') : t('noMessage')}</bdi>
                 </span>
                 {conversation.resolved_at && !unread ? (
                     <span className="flex-none rounded-full bg-fill px-2 py-[2px] text-[11.5px] font-semibold text-ink-3">{t('resolved')}</span>

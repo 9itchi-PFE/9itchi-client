@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react'
 import OfferBanner from '@/components/billing/OfferBanner'
 import RenewalBanner from '@/components/billing/RenewalBanner'
 import SectionGate from '@/components/billing/SectionGate'
+import SupportLauncher from '@/components/chat/SupportLauncher'
 import NotificationsProvider from '@/components/notifications/NotificationsProvider'
 import WelcomeTutorial from '@/components/tutorials/WelcomeTutorial'
 import StudentHeader from './StudentHeader'
@@ -18,6 +19,7 @@ export default function StudentLayout({ children }: PropsWithChildren) {
                 <main className="flex-1 pb-[76px] lg:pb-0">
                     <SectionGate>{children}</SectionGate>
                 </main>
+                <SupportLauncher />
             </div>
         </NotificationsProvider>
     )
