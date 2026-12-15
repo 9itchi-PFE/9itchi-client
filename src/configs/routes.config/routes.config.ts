@@ -11,6 +11,7 @@ export const protectedRoutes: Record<string, string[]> = {
     '/emails': [CANDIDATE],
     '/notifications': [CANDIDATE, ADMIN],
     '/support': [CANDIDATE],
+    '/tutos': [CANDIDATE],
     '/settings': [CANDIDATE],
     '/preferences': [CANDIDATE],
     '/admin': [ADMIN],

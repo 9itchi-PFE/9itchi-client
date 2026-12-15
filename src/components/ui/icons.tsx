@@ -99,6 +99,7 @@ const paths = {
         </>
     ),
     chat: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+    play: <path d="M8 5v14l11-7z" />,
     check: <path d="m5 12 5 5 9-10" />,
     arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
     bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,

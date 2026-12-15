@@ -278,7 +278,8 @@
         "steps": "Sign-up steps",
         "stepAccount": "Account",
         "stepCv": "Your CV",
-        "stepWishes": "What you want"
+        "stepWishes": "What you want",
+        "tutorials": "Tutorials"
     },
     "import": {
         "title": "Let’s get your CV ready",
@@ -574,7 +575,7 @@
         "addLine": "+ Add a line",
         "removeLine": "Remove the line",
         "addItem": "+ Add",
-        "addEntry": "+ Add an entry",
+        "addEntry": "+ Add entry",
         "removeEntry": "Remove entry",
         "removeItem": "Remove",
         "prev": "Previous",
@@ -602,7 +603,6 @@
         "untitled": "Untitled",
         "showEntry": "Show {name}",
         "hideEntry": "Hide {name}",
-        "addEntry": "+ Add entry",
         "editEntry": "Edit entry",
         "done": "Done",
         "scorePlanTitle": "Your CV check is part of the subscription",
@@ -2274,7 +2274,34 @@
         "searchFound": "{count, plural, =0 {no result} one {# result} other {# results}}",
         "trafficTitle": "Site traffic",
         "trafficNote": "Visitors, page views, sources and funnel steps (« Create an account » clicks, sign-up, preferences, application, subscription), measured by Umami without cookies. Pick the period in the board.",
-        "trafficOpen": "Open in Umami"
+        "trafficOpen": "Open in Umami",
+        "navTutorials": "Tutorials",
+        "tutTitle": "Video tutorials",
+        "tutSubtitle": "The videos students see under “Tutorials”.",
+        "tutAdd": "Add a tutorial",
+        "tutAddTitle": "New tutorial",
+        "tutEditTitle": "Edit tutorial",
+        "tutFile": "Video (MP4, WebM or MOV, 500 MB max)",
+        "tutName": "Title",
+        "tutDescription": "Description",
+        "tutWelcome": "Pop up on opening",
+        "tutWelcomeHint": "Each student sees it once, on their next visit. Replaces the current one.",
+        "tutDraft": "Draft",
+        "tutPublish": "Publish",
+        "tutPublished": "Published",
+        "tutUploading": "Uploading the video…",
+        "tutSaved": "Tutorial saved",
+        "tutTitleRequired": "Give it a title.",
+        "tutFileRequired": "Choose a video.",
+        "tutFileType": "This file is not a video.",
+        "tutFileSize": "Video too large (500 MB max).",
+        "tutEmpty": "No video yet.",
+        "tutRetry": "Try again",
+        "tutEdit": "Edit",
+        "tutEditNamed": "Edit {name}",
+        "tutStats": "Started: {plays} · Finished: {completions}",
+        "tutProcessing": "Preparing…",
+        "tutFailed": "Upload failed"
     },
     "apply": {
         "back": "Back to the offer",
@@ -3270,5 +3297,22 @@
             "allCompanies": "All companies",
             "topics": "{count, plural, one {# subject in its PFE book} other {# subjects in its PFE book}}"
         }
+    },
+    "tutorials": {
+        "title": "Tutorials",
+        "subtitle": "From importing your CV to the company’s answer, step by step.",
+        "progress": "{seen} / {total} watched",
+        "seen": "Watched",
+        "started": "In progress",
+        "toSee": "To watch",
+        "loading": "Loading tutorials",
+        "error": "The tutorials could not be loaded.",
+        "retry": "Try again",
+        "empty": "No tutorial yet.",
+        "back": "← All tutorials",
+        "next": "Up next",
+        "notFound": "This tutorial no longer exists.",
+        "seeAll": "See all tutorials",
+        "skip": "Skip"
     }
 }

@@ -278,7 +278,8 @@
         "steps": "مراحل التسجيل",
         "stepAccount": "الحساب",
         "stepCv": "سيرتك الذاتية",
-        "stepWishes": "ما تبحث عنه"
+        "stepWishes": "ما تبحث عنه",
+        "tutorials": "الدروس"
     },
     "import": {
         "title": "لنجهّز سيرتك الذاتية",
@@ -574,7 +575,7 @@
         "addLine": "+ أضف سطرًا",
         "removeLine": "احذف السطر",
         "addItem": "+ أضف",
-        "addEntry": "+ أضف إدخالاً",
+        "addEntry": "+ إضافة عنصر",
         "removeEntry": "إزالة الإدخال",
         "removeItem": "احذف",
         "prev": "السابق",
@@ -602,7 +603,6 @@
         "untitled": "بدون عنوان",
         "showEntry": "إظهار {name}",
         "hideEntry": "إخفاء {name}",
-        "addEntry": "+ إضافة عنصر",
         "editEntry": "تعديل العنصر",
         "done": "تم",
         "scorePlanTitle": "تشخيص سيرتك جزء من الاشتراك",
@@ -2274,7 +2274,34 @@
         "searchFound": "{count, plural, =0 {لا نتيجة} one {نتيجة واحدة} other {# نتيجة}}",
         "trafficTitle": "زيارات الموقع",
         "trafficNote": "الزوار، الصفحات المعروضة، المصادر ومراحل المسار (النقر على « إنشاء حساب »، التسجيل، التفضيلات، الترشح، الاشتراك)، يقيسها Umami دون ملفات تعريف الارتباط. اختر الفترة داخل اللوحة.",
-        "trafficOpen": "فتح في Umami"
+        "trafficOpen": "فتح في Umami",
+        "navTutorials": "الدروس",
+        "tutTitle": "دروس الفيديو",
+        "tutSubtitle": "الفيديوهات التي يراها الطلبة في «الدروس».",
+        "tutAdd": "أضف درسًا",
+        "tutAddTitle": "درس جديد",
+        "tutEditTitle": "تعديل الدرس",
+        "tutFile": "فيديو (MP4 أو WebM أو MOV، 500 ميغابايت كحد أقصى)",
+        "tutName": "العنوان",
+        "tutDescription": "الوصف",
+        "tutWelcome": "عرضه عند فتح الموقع",
+        "tutWelcomeHint": "يراه كل طالب مرة واحدة في زيارته القادمة. يعوّض الحالي.",
+        "tutDraft": "مسودة",
+        "tutPublish": "نشر",
+        "tutPublished": "منشور",
+        "tutUploading": "جارٍ رفع الفيديو…",
+        "tutSaved": "تم حفظ الدرس",
+        "tutTitleRequired": "أدخل عنوانًا.",
+        "tutFileRequired": "اختر فيديو.",
+        "tutFileType": "هذا الملف ليس فيديو.",
+        "tutFileSize": "الفيديو كبير جدًا (500 ميغابايت كحد أقصى).",
+        "tutEmpty": "لا يوجد فيديو بعد.",
+        "tutRetry": "أعد المحاولة",
+        "tutEdit": "تعديل",
+        "tutEditNamed": "تعديل {name}",
+        "tutStats": "بدأ: {plays} · أكمل: {completions}",
+        "tutProcessing": "جارٍ التحضير…",
+        "tutFailed": "فشل الرفع"
     },
     "apply": {
         "back": "العودة إلى العرض",
@@ -3270,5 +3297,22 @@
             "allCompanies": "كل الشركات",
             "topics": "{count, plural, one {موضوع واحد في كتيب PFE} other {# موضوعًا في كتيب PFE}}"
         }
+    },
+    "tutorials": {
+        "title": "الدروس",
+        "subtitle": "من استيراد السيرة الذاتية إلى ردّ المؤسسة، خطوة بخطوة.",
+        "progress": "تمت مشاهدة {seen} من {total}",
+        "seen": "تمت المشاهدة",
+        "started": "قيد المشاهدة",
+        "toSee": "للمشاهدة",
+        "loading": "جارٍ تحميل الدروس",
+        "error": "تعذّر تحميل الدروس.",
+        "retry": "أعد المحاولة",
+        "empty": "لا توجد دروس بعد.",
+        "back": "كل الدروس",
+        "next": "التالي",
+        "notFound": "هذا الدرس لم يعد موجودًا.",
+        "seeAll": "شاهد كل الدروس",
+        "skip": "تخطٍّ"
     }
 }
