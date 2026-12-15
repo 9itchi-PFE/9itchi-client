@@ -17,7 +17,7 @@ export type Conversation = {
 
 export type ConversationList = { items: Conversation[]; total: number; page: number; page_size: number }
 
-export type Message = { id: string; conversation_id: string; sender_id: string; content: string; created_at: string }
+export type Message = { id: string; conversation_id: string; sender_id: string; content: string; image_url?: string; created_at: string }
 
 // Messages come newest first.
 export type MessageList = { items: Message[]; total: number; page: number; page_size: number }

@@ -91,6 +91,14 @@ const paths = {
             <path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />
         </>
     ),
+    image: (
+        <>
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="1.8" />
+            <path d="m4 18 5-5 4 4 3-3 4 4" />
+        </>
+    ),
+    chat: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
     check: <path d="m5 12 5 5 9-10" />,
     arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
     bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,

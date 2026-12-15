@@ -38,3 +38,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export function picked(param: string | null, conversations: Pick<Conversation, 'id'>[]): string {
     return param && uuid.test(param) && conversations.some((c) => c.id === param) ? param : ''
 }
+
+// The pictures chat-api takes; it checks the bytes again.
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+export const imageAllowed = (file: { type: string; size: number }) => IMAGE_TYPES.includes(file.type) && file.size > 0 && file.size <= MAX_IMAGE_BYTES

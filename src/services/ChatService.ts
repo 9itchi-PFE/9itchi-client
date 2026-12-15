@@ -15,6 +15,13 @@ const ChatService = {
     ablyToken: () => api('chat').get(`/chat/ably-token`),
     listMessages: (id: string, params?: { page?: number; page_size?: number }) => api('chat').get<MessageList>(`/conversations/${id}/messages`, { params }),
     sendMessage: (id: string, content: string) => api('chat').post<Message>(`/conversations/${id}/messages`, { content }),
+    // sendImage sends a picture, with what was typed as its caption.
+    sendImage: (id: string, image: File, content: string) => {
+        const form = new FormData()
+        form.append('image', image)
+        form.append('content', content)
+        return api('chat').post<Message>(`/conversations/${id}/images`, form)
+    },
 }
 
 export default ChatService
