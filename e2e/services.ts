@@ -102,7 +102,7 @@ type Handler = (req: Request, url: URL) => unknown | Promise<unknown>
 // [status, body] sets the status.
 export type Answers = Record<string, unknown>
 
-const defaults = (): Answers => ({
+export const defaults = (): Answers => ({
     'GET /account/users/me': {
         id: STUDENT.id,
         name: 'Prénom Nom',
