@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { isAxiosError } from 'axios'
@@ -9,6 +9,7 @@ import { tnd } from '@/components/billing/billing'
 import { initials } from '@/components/layouts/StudentLayout/AccountMenu'
 import { Button } from '@/components/ui/Button'
 import { inputClass, TextArea } from '@/components/ui/Field'
+import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
 import { useToast } from '@/components/ui/Toast'
 import {
@@ -27,11 +28,14 @@ import {
     useStudentPayments,
     useStudentResumeUsage,
     useStudentSubscription,
+    useStudentUploads,
     useSuspendUser,
 } from '@/hooks/useAdminUsers'
 import { useStartConversation } from '@/hooks/useChat'
 import { cn } from '@/lib/cn'
+import ResumeService from '@/services/ResumeService'
 import type { Application, ApplicationStatus } from '@/types/application'
+import type { ResumeFile } from '@/types/resume'
 import { apiError } from './SourcesScreen'
 import { statusPill } from './StudentsScreen'
 import { emailUsageRows, refund, resumeUsageRows, studentId, type Refund, type UsageLevel, type UsageRow } from './students'
@@ -286,6 +290,62 @@ function Payments({ id }: { id: string }) {
     )
 }
 
+// Uploads is the CV files the student imported. A PDF or a picture opens in a new tab, a Word file is saved.
+function Uploads({ id, open, onClose }: { id: string; open: boolean; onClose: () => void }) {
+    const t = useTranslations('admin')
+    const format = useFormatter()
+    const toast = useToast()
+    const { data, isLoading, isError } = useStudentUploads(id, open)
+
+    const show = async (file: ResumeFile) => {
+        // The tab is opened during the click: after the download the browser would block it.
+        const tab = file.format === 'docx' ? null : window.open('', '_blank')
+        try {
+            const url = URL.createObjectURL((await ResumeService.userUpload(id, file.id)).data)
+            if (tab) tab.location.href = url
+            else {
+                const a = document.createElement('a')
+                a.href = url
+                a.download = file.filename
+                a.click()
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 60_000)
+        } catch {
+            tab?.close()
+            toast(t('sUploadError'))
+        }
+    }
+
+    return (
+        <Modal open={open} onClose={onClose} title={t('sUploads')} width={560}>
+            {isLoading ? <div className="sk h-24 rounded-lg" /> : null}
+            {isError ? (
+                <p role="alert" className="m-0 text-sm text-[#B42318]">
+                    {t('sPartError')}
+                </p>
+            ) : null}
+            {data && data.length === 0 ? <p className="m-0 text-sm text-ink-3">{t('sNoUploads')}</p> : null}
+            {data?.length ? (
+                <ul className="m-0 flex list-none flex-col p-0">
+                    {data.map((file) => (
+                        <li key={file.id} className="flex items-center justify-between gap-3 border-b border-line-soft py-3 last:border-b-0">
+                            <span className="min-w-0">
+                                <bdi className="block truncate text-[14.5px] font-bold">{file.filename}</bdi>
+                                <span className="block text-xs text-ink-3">
+                                    {format.dateTime(new Date(file.created_at), { day: 'numeric', month: 'short', year: 'numeric' })}
+                                </span>
+                            </span>
+                            <Button variant="secondary" className="flex-none" onClick={() => show(file)}>
+                                {file.format === 'docx' ? t('sDownloadFile') : t('sOpenFile')}
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
+            ) : null}
+        </Modal>
+    )
+}
+
 // StudentScreen is the file of one student: who they are, and what the team can do with the account.
 export default function StudentScreen({ id }: { id: string }) {
     const t = useTranslations('admin')
@@ -305,6 +365,8 @@ export default function StudentScreen({ id }: { id: string }) {
     const tl = useTranslations('common')
     const remove = useDeleteUser()
     const [problem, setProblem] = useState('')
+    const [uploads, setUploads] = useState(false)
+    const closeUploads = useCallback(() => setUploads(false), [])
     const missing = !studentId(id) || (isAxiosError(error) && error.response?.status === 404)
     const day = (iso: string) => format.dateTime(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric' })
     const paid = sub.data && !sub.data.is_free ? sub.data.subscription : null
@@ -427,6 +489,9 @@ export default function StudentScreen({ id }: { id: string }) {
                             </p>
                         ) : null}
                         <div className="flex flex-col gap-2.5">
+                            <Button variant="secondary" onClick={() => setUploads(true)}>
+                                {t('sUploads')}
+                            </Button>
                             <Button
                                 variant="secondary"
                                 disabled={write.isPending}
@@ -484,6 +549,7 @@ export default function StudentScreen({ id }: { id: string }) {
                         <Payments id={user.id} />
                         <Note id={user.id} />
                     </div>
+                    <Uploads id={user.id} open={uploads} onClose={closeUploads} />
                 </div>
             ) : null}
         </div>

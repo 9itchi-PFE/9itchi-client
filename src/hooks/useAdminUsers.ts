@@ -12,7 +12,7 @@ export const adminUserKeys = {
     one: (id: string) => ['admin', 'users', 'one', id] as const,
     part: (
         id: string,
-        what: 'subscription' | 'payments' | 'applications' | 'gmail' | 'cv' | 'note' | 'gifts' | 'downloads' | 'sent-with-cv' | 'email-usage' | 'resume-usage',
+        what: 'subscription' | 'payments' | 'applications' | 'gmail' | 'cv' | 'note' | 'gifts' | 'downloads' | 'sent-with-cv' | 'email-usage' | 'resume-usage' | 'uploads',
     ) => ['admin', 'users', 'one', id, what] as const,
 }
 
@@ -125,6 +125,16 @@ export function useStudentResumeUsage(id: string) {
         queryKey: adminUserKeys.part(id, 'resume-usage'),
         queryFn: async () => (await ResumeService.userUsage(id)).data,
         enabled: !!id,
+        retry: 1,
+    })
+}
+
+// useStudentUploads lists the files a student imported, once the team asks for them.
+export function useStudentUploads(id: string, open: boolean) {
+    return useQuery({
+        queryKey: adminUserKeys.part(id, 'uploads'),
+        queryFn: async () => (await ResumeService.userUploads(id)).data.items,
+        enabled: open && !!id,
         retry: 1,
     })
 }

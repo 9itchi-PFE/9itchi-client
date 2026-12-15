@@ -36,6 +36,9 @@ const ResumeService = {
     // rewriteUsage is the plan's monthly limit of AI rewrites (null: no limit) and how many the student made.
     rewriteUsage: () => r().get<{ limit: number | null; used: number }>('/me/rewrites'),
     userCV: (userId: string) => r().get<UserCV>(`/admin/users/${userId}/cv`),
+    // userUploads is the files a student imported; userUpload is one of them (admin).
+    userUploads: (userId: string) => r().get<{ items: ResumeFile[] }>(`/admin/users/${userId}/uploads`),
+    userUpload: (userId: string, fileId: string) => r().get<Blob>(`/admin/users/${userId}/uploads/${fileId}`, { responseType: 'blob' }),
     // chooseEditable keeps this CV editable beyond the plan's CV limit; the others become read-only.
     chooseEditable: (id: string) => r().put<Resume>(`/resumes/${id}/editable`),
     updateResume: (id: string, data: { title?: string; template_id?: string; content?: ResumeContent }) => r().put<Resume>(`/resumes/${id}`, data),
