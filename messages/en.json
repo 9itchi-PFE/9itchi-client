@@ -279,7 +279,8 @@
         "stepAccount": "Account",
         "stepCv": "Your CV",
         "stepWishes": "What you want",
-        "tutorials": "Tutorials"
+        "tutorials": "Tutorials",
+        "tutorialsLeft": "Tutorials, {count, plural, one {# left to watch} other {# left to watch}}"
     },
     "import": {
         "title": "Let’s get your CV ready",

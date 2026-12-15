@@ -12,4 +12,5 @@ export const dueHeartbeat = (current: number, lastSent: number) => Math.abs(curr
 // resumeAt starts where the student stopped, except at the very start or end of the video.
 export const resumeAt = (position: number, duration: number) => (position > 3 && position < duration - 5 ? position : 0)
 
+export const remainingCount = (items: { completed: boolean }[]) => items.filter((t) => !t.completed).length
 export const seenCount = (items: { completed: boolean }[]) => items.filter((t) => t.completed).length
