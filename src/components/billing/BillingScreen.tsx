@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
 import { Sk } from '@/components/jobs/OfferStates'
+import SellLines from './SellLines'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
 import { useToast } from '@/components/ui/Toast'
@@ -21,12 +22,14 @@ import {
     daysLeft,
     dinars,
     fromReturn,
+    forgetOrigin,
     lengthOf,
     millimes,
     paidPlans,
     perMonth,
     planText,
     promoReason,
+    recallOrigin,
     studentOff,
     regularOf,
     tnd,
@@ -111,6 +114,12 @@ function Pay({ plan, extending, choice }: { plan: Plan; extending: MySubscriptio
     const [promoError, setPromoError] = useState('')
     const [leaving, setLeaving] = useState(false)
 
+    // Back from Flouci with the browser's back button restores this page as it was left, button disabled: free it.
+    useEffect(() => {
+        const restored = (e: PageTransitionEvent) => e.persisted && setLeaving(false)
+        window.addEventListener('pageshow', restored)
+        return () => window.removeEventListener('pageshow', restored)
+    }, [])
     const price = millimes(plan.price)
     const regular = regularOf(plan)
     const launchEnd = dayAt(plan.launch_ends_on)
@@ -301,7 +310,9 @@ function Pay({ plan, extending, choice }: { plan: Plan; extending: MySubscriptio
                     </form>
                 )}
 
-                {student?.needs_verified_email ? (
+                {studentPercent > 0 ? (
+                    <p className="m-0 rounded-xl bg-ok-bg px-4 py-3 text-sm font-semibold text-ok-fg">{t('studentApplied', { percent: studentPercent })}</p>
+                ) : student?.needs_verified_email ? (
                     <p className="m-0 rounded-xl bg-violet-soft px-4 py-3 text-[13.5px] leading-[1.5] text-violet-hover">
                         {t('studentVerify', { percent: student.percent, domain: student.domain ?? '' })}
                     </p>
@@ -359,14 +370,27 @@ function Pay({ plan, extending, choice }: { plan: Plan; extending: MySubscriptio
 }
 
 // Back is what the page shows when the browser returns from Flouci: payments-api is asked what really happened.
-function Back({ back, plan, onRetry }: { back: Return; plan: Plan | undefined; onRetry: () => void }) {
+// Three answers: paid (continue where the student was), refused (a new payment for the same plan and code in one
+// click), not confirmed yet (check again; a new payment is offered apart, the first may still be charged).
+function Back({ back, onRetry }: { back: Return; onRetry: () => void }) {
     const t = useTranslations('billing')
-    const locale = useLocale()
+    const tc = useTranslations('common')
     const format = useFormatter()
+    const router = useRouter()
+    const toast = useToast()
     const { mutate: verify } = useVerifyPayment()
+    const checkout = useCheckout('retry')
     const [payment, setPayment] = useState<Payment | null>(null)
     const [gaveUp, setGaveUp] = useState(false)
+    const [attempt, setAttempt] = useState(0)
+    const [leaving, setLeaving] = useState(false)
     const tries = useRef(0)
+
+    useEffect(() => {
+        const restored = (e: PageTransitionEvent) => e.persisted && setLeaving(false)
+        window.addEventListener('pageshow', restored)
+        return () => window.removeEventListener('pageshow', restored)
+    }, [])
 
     useEffect(() => {
         let timer: ReturnType<typeof setTimeout>
@@ -394,11 +418,38 @@ function Back({ back, plan, onRetry }: { back: Return; plan: Plan | undefined; o
             stopped = true
             clearTimeout(timer)
         }
-    }, [back.id, back.outcome, verify])
+    }, [back.id, back.outcome, verify, attempt])
+
+    const checkAgain = () => {
+        setPayment(null)
+        setGaveUp(false)
+        setAttempt((a) => a + 1)
+    }
+    // A new payment for the same plan and code, straight to Flouci; a code that is no longer valid sends back to the form.
+    const retry = () => {
+        if (!payment?.plan_id) return onRetry()
+        checkout.mutate(
+            { plan_id: payment.plan_id, promo_code: payment.promo_code || undefined },
+            {
+                onSuccess: (c) => {
+                    if (!c.payment_url) return router.replace(`/settings/billing?payment=success&id=${c.payment_id}`)
+                    setLeaving(true)
+                    window.location.assign(c.payment_url)
+                },
+                onError: (e) => {
+                    const status = isAxiosError(e) ? e.response?.status : undefined
+                    if (status === 400) onRetry()
+                    else toast(status === 503 || status === 502 ? t('gatewayDown') : tc('error'))
+                },
+            },
+        )
+    }
+    const retrying = checkout.isPending || leaving
 
     const box =
         'mx-auto box-border flex w-full max-w-[620px] flex-col items-center gap-3.5 rounded-3xl border-[1.5px] border-ink bg-white px-10 py-11 text-center shadow-pop'
     if (payment?.status === 'completed') {
+        const origin = recallOrigin()
         return (
             <section aria-live="polite" className={box}>
                 <span className={cn(eyebrow, 'text-ink-3')}>{t('backOk')}</span>
@@ -412,8 +463,8 @@ function Back({ back, plan, onRetry }: { back: Return; plan: Plan | undefined; o
                         : t('okTextShort')}
                 </p>
                 <div className="mt-2 flex flex-wrap justify-center gap-2.5">
-                    <ButtonLink href="/jobs" size="lg" className="h-12 rounded-xl px-5 text-[15px]">
-                        {t('okContinue')}
+                    <ButtonLink href={origin ?? '/jobs'} onClick={forgetOrigin} size="lg" className="h-12 rounded-xl px-5 text-[15px]">
+                        {origin ? t('okBack') : t('okContinue')}
                     </ButtonLink>
                     <ButtonLink href={`/settings/billing/receipts/${payment.id}`} variant="secondary" size="lg" className="h-12 rounded-xl px-5 text-[15px]">
                         {t('seeReceipt')}
@@ -432,18 +483,23 @@ function Back({ back, plan, onRetry }: { back: Return; plan: Plan | undefined; o
                 <p className="m-0 max-w-[460px] text-base leading-[1.6] text-ink-3">{unsure ? t('unsureText') : t('koText')}</p>
                 <div className="mt-2 flex flex-wrap justify-center gap-2.5">
                     {unsure ? (
-                        <Button size="lg" className="h-12 rounded-xl px-5 text-[15px]" onClick={() => window.location.reload()}>
+                        <Button size="lg" className="h-12 rounded-xl px-5 text-[15px]" onClick={checkAgain}>
                             {t('checkAgain')}
                         </Button>
                     ) : (
-                        <Button size="lg" className="h-12 rounded-xl px-5 text-[15px]" onClick={onRetry}>
-                            {plan ? t('retry', { amount: `${dinars(plan.price, locale)} DT` }) : t('retryShort')}
+                        <Button size="lg" className="h-12 rounded-xl px-5 text-[15px]" disabled={retrying} onClick={retry}>
+                            {leaving ? t('toFlouci') : t('retryShort')}
                         </Button>
                     )}
-                    <ButtonLink href="/jobs" variant="secondary" size="lg" className="h-12 rounded-xl px-5 text-[15px]">
+                    <ButtonLink href={recallOrigin() ?? '/jobs'} variant="secondary" size="lg" className="h-12 rounded-xl px-5 text-[15px]">
                         {t('backToOffers')}
                     </ButtonLink>
                 </div>
+                {unsure && payment ? (
+                    <Button variant="link" className="text-sm font-semibold" disabled={retrying} onClick={retry}>
+                        {leaving ? t('toFlouci') : t('pendingRetry')}
+                    </Button>
+                ) : null}
                 <p className="m-0 text-[13px] text-ink-3">{t('koRef', { ref: payment?.provider_ref || back.id.slice(0, 8) })}</p>
             </section>
         )
@@ -544,7 +600,7 @@ export default function BillingScreen() {
     if (back) {
         return (
             <main className={cn(main, 'pt-12')}>
-                <Back back={back} plan={plan} onRetry={() => router.replace('/settings/billing')} />
+                <Back back={back} onRetry={() => router.replace('/settings/billing')} />
             </main>
         )
     }
@@ -579,6 +635,7 @@ export default function BillingScreen() {
                 <div className="flex flex-col gap-3">
                     <h1 className="m-0 max-w-[760px] text-[30px] sm:text-[44px] font-extrabold leading-[1.05]">{t('sellTitle')}</h1>
                     <p className="m-0 max-w-[700px] text-[17px] leading-[1.55] text-ink-3">{t('sellText')}</p>
+                    <SellLines />
                 </div>
                 {sub.data.is_free && sub.data.granted ? (
                     <p role="status" className="m-0 rounded-[14px] bg-ok-bg px-4 py-3 text-[15px] leading-[1.55] text-ok-fg">

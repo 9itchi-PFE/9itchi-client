@@ -70,6 +70,22 @@ test('a payment refused by Flouci says nothing was charged and offers to try aga
     await expect(page.getByRole('button', { name: /Réessayer/ })).toBeVisible()
 })
 
+test('trying again after a refusal opens a new payment for the same plan and code, straight to Flouci', async ({ page }) => {
+    const seen = await mockServices(
+        page,
+        free({
+            [`POST /payments/payments/${PAYMENT_ID}/verify`]: payment('failed', 31500),
+            'POST /payments/subscriptions/checkout': { payment_url: 'https://flouci.test/pay/retry', payment_id: PAYMENT_ID },
+        }),
+    )
+    await page.route('https://flouci.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Flouci (simulé)</h1>' }))
+    await signIn(page, STUDENT)
+    await page.goto(`/settings/billing?payment=failed&id=${PAYMENT_ID}`)
+    await page.getByRole('button', { name: 'Réessayer' }).click()
+    await expect(page).toHaveURL('https://flouci.test/pay/retry')
+    expect(seen.find((r) => r.path === '/payments/subscriptions/checkout')?.body).toEqual({ plan_id: MONTH.id, promo_code: 'CLUB10' })
+})
+
 test('a code that does not exist is refused before going to Flouci', async ({ page }) => {
     const seen = await mockServices(
         page,

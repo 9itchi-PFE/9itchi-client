@@ -93,8 +93,12 @@ export default function OfferBanner() {
 
 function message(t: ReturnType<typeof useTranslations>, locale: string, o: Offer, last: boolean) {
     const key = o.kind === 'promo' ? 'offerPromo' : o.kind === 'sale' ? 'offerSale' : 'offerLaunch'
+    return t(last ? `${key}Last` : key, { code: o.code ?? '', name: o.name ?? '', off: offerOff(t, locale, o) })
+}
+
+// offerOff writes what the offer takes off: « −16 % », « −5 DT » or both.
+export function offerOff(t: ReturnType<typeof useTranslations>, locale: string, o: Offer) {
     const pct = o.percent > 0 ? t('offerPct', { percent: o.percent }) : ''
     const amt = o.amount ? t('offerAmt', { amount: dinars(o.amount, locale) }) : ''
-    const off = amt && pct ? t('offerBoth', { amount: amt, percent: pct }) : amt || pct
-    return t(last ? `${key}Last` : key, { code: o.code ?? '', name: o.name ?? '', off })
+    return amt && pct ? t('offerBoth', { amount: amt, percent: pct }) : amt || pct
 }

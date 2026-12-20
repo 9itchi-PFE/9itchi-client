@@ -69,6 +69,18 @@
                 "planText": "You can see everything. Subscribe to act: import and edit your CV, read PFE books, apply, reach recruiters and get alerts.",
                 "usedTitle": "This action is closed for now",
                 "usedText": "You can still see everything."
+            },
+            "books": {
+                "planTitle": "See every topic of this company",
+                "planText": "Subscribe to open all the topics of this book and read its original PDF."
+            },
+            "download": {
+                "planTitle": "Download your CV without the 9itchi stamp",
+                "planText": "Subscribe to download your CV as a clean PDF, without the 9itchi stamp."
+            },
+            "apply": {
+                "planTitle": "Apply from your own Gmail",
+                "planText": "Subscribe to send your applications from your own Gmail address and see when each one is opened."
             }
         },
         "search": {
@@ -1310,6 +1322,9 @@
         "closed": "Closed",
         "see": "See the offer",
         "pdfOpen": "See page {page} of the PDF",
+        "moreLockedTitle": "{count, plural, one {+ # more topic in this book} other {+ # more topics in this book}}",
+        "moreLockedText": "The first topics are yours. Subscribe to see the rest and read the original PDF.",
+        "moreLockedCta": "See all topics",
         "downloading": "Downloading…"
     },
     "admin": {
@@ -2641,6 +2656,13 @@
         "unsureTitle": "Flouci has not confirmed yet",
         "unsureText": "The payment can take a few minutes to be confirmed. Do not pay a second time: check again in a moment.",
         "checkAgain": "Check again",
+        "pendingRetry": "Not charged? Start a new payment",
+        "okBack": "Back to where I was",
+        "proof": "Your applications leave from your own Gmail address, and you see when each one is opened.",
+        "offerNowPromo": "{off} with the code {code} · until {date}",
+        "offerNowSale": "{name} {off} · until {date}",
+        "offerNowLaunch": "Launch price {name} {off} · until {date}",
+        "studentApplied": "Student discount applied: −{percent}% on your price",
         "backChecking": "Back from Flouci",
         "checkingTitle": "Checking your payment…",
         "checkingText": "A few seconds. Do not close this page.",
