@@ -16,7 +16,9 @@ export default function AxiosProvider({ children }: PropsWithChildren) {
     useEffect(() => {
         setTokenRenewer(async () => {
             const next = await update({ forceRefresh: true })
-            if (!next?.accessToken || next.error) {
+            // No answer at all (network, 5xx) is not a verdict: keep the session, only a refused renewal signs out.
+            if (!next) return undefined
+            if (!next.accessToken || next.error) {
                 await signOut({ redirectTo: '/auth/signin' })
                 return undefined
             }
