@@ -72,7 +72,8 @@ export default {
         }),
     ],
     pages: { signIn: '/auth/signin' },
-    session: { strategy: 'jwt' },
+    // The cookie must outlive account-api's refresh token (30 d), which is what really ends a session.
+    session: { strategy: 'jwt', maxAge: 30 * 24 * 60 * 60 },
     callbacks: {
         async jwt({ token, user, trigger, session }) {
             if (user) {
