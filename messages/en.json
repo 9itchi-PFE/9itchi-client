@@ -2821,6 +2821,10 @@
             "tips": {
                 "label": "Tips to improve your CV",
                 "desc": "Once a week at most"
+            },
+            "onboarding": {
+                "label": "Getting started on 9itchi",
+                "desc": "One reminder to import your CV, one to send your first application, by email only"
             }
         }
     },
@@ -3355,5 +3359,16 @@
         "notFound": "This tutorial no longer exists.",
         "seeAll": "See all tutorials",
         "skip": "Skip"
+    },
+    "nextSteps": {
+        "title": "Next: your first application",
+        "gmailTitle": "Connect your Gmail",
+        "gmailText": "Your applications leave from your own address. One minute, only once.",
+        "offerTitle": "Pick an offer",
+        "offerText": "Browse the reviewed PFE offers and open the one you like.",
+        "easyTitle": "Apply in 1 click",
+        "easyText": "Your CV and a letter written for the offer leave from your Gmail. You read it before it is sent.",
+        "ctaGmail": "Connect my Gmail",
+        "ctaOffer": "See the offers"
     }
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { Button, ButtonLink } from '@/components/ui/Button'
+import NextSteps from '@/components/applications/NextSteps'
 import { useTemplates } from '@/hooks/useTemplates'
 import type { Resume } from '@/types/resume'
 import { allSkills, join, splitLanguage } from '../cvText'
@@ -87,6 +88,7 @@ export default function ImportResult({ resume, fileName, onOther }: { resume: Re
                         <li>{t('changeTemplate', { name: tt(`${layout}.name`) })}</li>
                     </ul>
                 </div>
+                <NextSteps />
                 <ButtonLink href="/preferences" size="lg" className="h-[52px] text-base">
                     {t('continue')}
                 </ButtonLink>

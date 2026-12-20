@@ -2821,6 +2821,10 @@
             "tips": {
                 "label": "Conseils pour améliorer ton CV",
                 "desc": "Une fois par semaine au plus"
+            },
+            "onboarding": {
+                "label": "Premiers pas sur 9itchi",
+                "desc": "Un rappel pour importer ton CV, un pour envoyer ta première candidature, par email seulement"
             }
         }
     },
@@ -3355,5 +3359,16 @@
         "notFound": "Ce tuto n’existe plus.",
         "seeAll": "Voir tous les tutos",
         "skip": "Passer"
+    },
+    "nextSteps": {
+        "title": "Ensuite : ta première candidature",
+        "gmailTitle": "Connecte ton Gmail",
+        "gmailText": "Tes candidatures partent de ta propre adresse. Une minute, une seule fois.",
+        "offerTitle": "Choisis une offre",
+        "offerText": "Parcours les offres PFE vérifiées et ouvre celle qui te plaît.",
+        "easyTitle": "Postule en 1 clic",
+        "easyText": "Ton CV et une lettre écrite pour l’offre partent de ton Gmail. Tu relis avant l’envoi.",
+        "ctaGmail": "Connecter mon Gmail",
+        "ctaOffer": "Voir les offres"
     }
 }
