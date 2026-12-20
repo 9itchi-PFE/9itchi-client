@@ -26,6 +26,7 @@ export function GoogleCta({ to, source, className }: { to?: string; source: stri
             )}
         >
             <span aria-hidden className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a 18 px logo, like the SSO buttons */}
                 <img src="/img/google.png" alt="" width={18} height={18} />
             </span>
             {t('google')}
