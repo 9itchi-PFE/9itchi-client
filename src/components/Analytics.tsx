@@ -12,7 +12,7 @@ import { autoClick, beforeSend, flushIdentity, isPublicPage, pagePath, track, tr
 //  - any other link or button is link_click / button_click (autoClick; data-track-ignore turns it off for a subtree).
 // It also counts script errors (ui_error) and how far a public page was read (scroll_depth 50, 90).
 // Page views: query strings are left out (searches, reset codes; fragments never reach it), ids are folded and /admin
-// is dropped by beforeSend. domain: only that host is counted, so local and test runs add nothing.
+// is dropped by beforeSend, which also drops bots (navigator.webdriver, crawler and headless user agents). domain: only that host is counted, so local and test runs add nothing.
 export default function Analytics({ websiteId, domain }: { websiteId: string; domain: string }) {
     const pathname = usePathname()
     // The Script reads the hook by its global name; set it before the script can load.

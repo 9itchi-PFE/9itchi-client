@@ -25,8 +25,9 @@ const OAuthCallback = () => {
         ;(async () => {
             const res = await signIn('tokens', { access_token: access, refresh_token: refresh, redirect: false })
             if (!res || res.error) return router.replace('/auth/signin?error=google_failed')
-            trackSigninDone()
-            router.replace(await landingPath(null))
+            const to = await landingPath(null)
+            trackSigninDone(undefined, to === '/resumes/upload')
+            router.replace(to)
         })()
     }, [router])
     return <AuthLoading title={t('callback')} text={t('callbackText')} />

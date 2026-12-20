@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { TRACK_EVENTS, autoClick, beforeSend, identify, isPublicPage, pagePath, resetUiErrors, track, trackCheckoutReturn, trackDeclared, trackUiError } from '@/lib/track'
+import { AxiosError } from 'axios'
+import { TRACK_EVENTS, autoClick, beforeSend, checkoutFailReason, identify, isBot, isPublicPage, pagePath, quotaReasonOf, resetUiErrors, searchBucket, track, trackAuthStart, trackCheckoutFailed, trackCheckoutReturn, trackDeclared, trackOfferSearch, trackQuotaHit, trackSigninDone, trackUiError } from '@/lib/track'
 
 describe('track', () => {
     afterEach(() => {
@@ -217,5 +218,98 @@ describe('isPublicPage', () => {
     it('is the public pages only', () => {
         expect(['/', '/offres', '/offres/:id', '/comment-ca-marche'].every(isPublicPage)).toBe(true)
         expect(['/jobs', '/offresx', '/admin'].some(isPublicPage)).toBe(false)
+    })
+})
+
+describe('bots', () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('flags an automated browser and the usual crawlers, not a phone with bot in its name', () => {
+        expect(isBot('Mozilla/5.0', true)).toBe(true)
+        expect(isBot('Mozilla/5.0 (Linux; Android 12) HeadlessChrome/120.0 Safari/537.36')).toBe(true)
+        expect(isBot('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).toBe(true)
+        expect(isBot('python-requests/2.31')).toBe(true)
+        expect(isBot('Mozilla/5.0 (Linux; Android 11; CUBOT X30) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36', false)).toBe(false)
+        expect(isBot('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36', false)).toBe(false)
+    })
+
+    it('beforeSend drops every payload of a bot', () => {
+        vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0', webdriver: true })
+        expect(beforeSend('pageview', { url: '/offres' })).toBe(false)
+        vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 Chrome/120.0', webdriver: false })
+        expect(beforeSend('pageview', { url: '/offres' })).toEqual({ url: '/offres' })
+    })
+})
+
+describe('new events', () => {
+    const store = () => {
+        const m = new Map<string, string>()
+        return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
+    }
+    afterEach(() => {
+        vi.unstubAllGlobals()
+        delete (globalThis as unknown as { umami?: unknown }).umami
+    })
+
+    it('names the provider of a first OAuth sign-in once per browser, and signs in only afterwards', () => {
+        vi.stubGlobal('sessionStorage', store())
+        vi.stubGlobal('localStorage', store())
+        const u = withUmami()
+        trackAuthStart('signin', 'google')
+        u.track.mockClear()
+        trackSigninDone(undefined, true)
+        trackAuthStart('signin', 'google')
+        u.track.mockClear()
+        trackSigninDone(undefined, true)
+        expect(u.track.mock.calls).toEqual([['signin_done', { provider: 'google' }]])
+        trackSigninDone('password')
+        expect(u.track).toHaveBeenLastCalledWith('signin_done', { provider: 'password' })
+    })
+
+    it('a first OAuth sign-in sends signup_done with the provider', () => {
+        vi.stubGlobal('sessionStorage', store())
+        vi.stubGlobal('localStorage', store())
+        const u = withUmami()
+        trackAuthStart('signin', 'microsoft')
+        u.track.mockClear()
+        trackSigninDone(undefined, true)
+        expect(u.track.mock.calls).toEqual([
+            ['signin_done', { provider: 'microsoft' }],
+            ['signup_done', { provider: 'microsoft', inferred: 1 }],
+        ])
+    })
+
+    it('reads the quota reason from the lock keys', () => {
+        expect(quotaReasonOf(['app_books'])).toBe('books')
+        expect(quotaReasonOf(['app_resumes'])).toBe('cv_export')
+        expect(quotaReasonOf(['app_applications'])).toBe('apply')
+        expect(quotaReasonOf(['ai_scores_per_day'])).toBe('ai')
+        expect(quotaReasonOf(['app_outreach', 'app_applications'])).toBe('outreach')
+        expect(quotaReasonOf(['app_alerts'])).toBe('alerts')
+        expect(quotaReasonOf(['nope'])).toBeUndefined()
+        const u = withUmami()
+        trackQuotaHit('apply', '/jobs')
+        expect(u.track).toHaveBeenCalledWith('quota_hit', { reason: 'apply', page: '/jobs' })
+    })
+
+    it('says why a checkout failed from the HTTP answer only', () => {
+        const http = (status?: number, error = '') => new AxiosError('x', undefined, undefined, undefined, status ? ({ status, data: { error } } as never) : undefined)
+        expect(checkoutFailReason(http())).toBe('network')
+        expect(checkoutFailReason(http(400, 'invalid promo code'))).toBe('promo')
+        expect(checkoutFailReason(http(401))).toBe('auth')
+        expect(checkoutFailReason(http(503))).toBe('gateway')
+        expect(checkoutFailReason(http(500))).toBe('server')
+        expect(checkoutFailReason(http(404))).toBe('plan')
+        expect(checkoutFailReason(new Error('x'))).toBe('other')
+        const u = withUmami()
+        trackCheckoutFailed(http(503))
+        expect(u.track).toHaveBeenCalledWith('checkout_failed', { reason: 'gateway' })
+    })
+
+    it('counts an offer search by bucket of results, never by its text', () => {
+        expect(['0', '1', '5', '6', '40'].map((n) => searchBucket(Number(n)))).toEqual(['0', '1-5', '1-5', '6+', '6+'])
+        const u = withUmami()
+        trackOfferSearch(0, '/jobs')
+        expect(u.track).toHaveBeenCalledWith('offer_search', { page: '/jobs', results: '0' })
     })
 })

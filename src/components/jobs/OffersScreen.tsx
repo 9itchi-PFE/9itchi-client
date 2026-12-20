@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
@@ -12,7 +12,7 @@ import { jobKeys, useBooks, useJob, useJobCounts, useJobList, useToggleSave } fr
 import { useSections } from '@/hooks/useSections'
 import { useMyCv } from '@/hooks/useResumes'
 import { cn } from '@/lib/cn'
-import { pagePath, track } from '@/lib/track'
+import { pagePath, track, trackOfferSearch } from '@/lib/track'
 import JobService from '@/services/JobService'
 import type { ScoreItem } from '@/types/application'
 import type { Tab } from '@/types/job'
@@ -78,6 +78,16 @@ export default function OffersScreen() {
 
     const items = list.data?.items ?? []
     const empty = list.isSuccess && !list.isPlaceholderData && items.length === 0
+
+    // The outcome of a typed search (how many results, in a bucket), once per search; the text is never sent.
+    const searched = useRef('')
+    const searchKey = `${filters.q.trim()}|${filters.location.trim()}`
+    const total = list.isSuccess && !list.isPlaceholderData ? list.data.total : null
+    useEffect(() => {
+        if (total === null || !searching(filters) || searched.current === searchKey) return
+        searched.current = searchKey
+        trackOfferSearch(total)
+    }, [total, searchKey, filters])
 
     // On « Pour toi » sorted by match, the AI scores the first offers once a day; the list never waits for it.
     const aiScores = !sections.loading && sections.opens('ai_scores_per_day')

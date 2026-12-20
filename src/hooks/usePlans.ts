@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { track } from '@/lib/track'
+import { track, trackCheckoutFailed } from '@/lib/track'
 import PaymentService from '@/services/PaymentService'
 import { planKey, type MySubscription, type Plan } from '@/types/plan'
 
@@ -65,6 +65,7 @@ export function useCheckout() {
             const plan = qc.getQueryData<{ items: Plan[] }>(billingKeys.plans)?.items.find((p) => p.id === input.plan_id)
             track('checkout_start', { plan: plan ? planKey(plan) : 'unknown' })
         },
+        onError: (e) => trackCheckoutFailed(e),
     })
 }
 

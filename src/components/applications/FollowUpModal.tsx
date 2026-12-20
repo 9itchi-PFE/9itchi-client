@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { useFollowUp, useFollowUpDraft } from '@/hooks/useApplications'
 import { cn } from '@/lib/cn'
+import { trackQuotaHit } from '@/lib/track'
 import type { Application, LetterLanguage } from '@/types/application'
 import { quotaReason } from '@/utils/quota'
 import { applyError } from './apply'
@@ -59,7 +60,10 @@ export function FollowUpModal({ a, onClose }: { a: Application; onClose: () => v
                 onError: (e) => {
                     const status = isAxiosError(e) ? e.response?.status : undefined
                     const message = isAxiosError(e) ? String((e.response?.data as { error?: string } | undefined)?.error ?? '') : ''
-                    if (status === 402) return setPlan(true)
+                    if (status === 402) {
+                        trackQuotaHit('outreach')
+                        return setPlan(true)
+                    }
                     const kind = applyError(status, message)
                     toast(kind === 'gmail' ? t('followUpGmail') : kind === 'already' ? t('followUpAlready') : tc('error'))
                 },
