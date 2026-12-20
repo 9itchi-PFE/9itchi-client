@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { RESUME_ID, STUDENT, mockServices, signIn } from './services'
+import { JOBS, RESUME_ID, STUDENT, mockServices, signIn } from './services'
 
 // The Free plan closes every section but the offers (app_<section> = 0 in its quotas): the student still sees them,
 // only their actions are locked.
@@ -19,6 +19,39 @@ test('a free student sees every section', async ({ page }) => {
     await page.goto('/applications')
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await expect(page.getByText('Cette partie fait partie de l’abonnement')).toHaveCount(0)
+})
+
+test('a free student reads the first topics of a book, the rest is blurred behind the lock with its count', async ({ page }) => {
+    const BOOK_ID = '0e2e0000-0000-4000-8000-0000000000b1'
+    const jobs = Array.from({ length: 8 }, (_, i) => ({ ...JOBS[0], id: `0e2e0000-0000-4000-8000-00000000c0${i}`, title: `Sujet numéro ${i + 1}`, book_id: BOOK_ID }))
+    await mockServices(page, {
+        ...free,
+        [`GET /job/books/${BOOK_ID}`]: {
+            id: BOOK_ID,
+            company: 'Entreprise Alpha',
+            sector: 'Informatique',
+            city: 'Sfax',
+            title: 'Book PFE 2027',
+            summary: '',
+            year: 2027,
+            published_on: '2026-10-01',
+            pdf_url: null,
+            pages: 12,
+            open_jobs: 8,
+            for_you: 0,
+            created_at: '2026-10-01T09:00:00Z',
+            has_pdf: false,
+            jobs,
+        },
+    })
+    await signIn(page, STUDENT)
+    await page.goto(`/books/${BOOK_ID}`)
+    for (const n of [1, 2, 3]) await expect(page.getByRole('button', { name: new RegExp(`Sujet numéro ${n}\\b`) })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Sujet numéro 4\b/ })).toHaveCount(0)
+    const note = page.getByRole('note').filter({ hasText: '5 autres sujets' })
+    await expect(note).toBeVisible()
+    await note.getByRole('button', { name: 'Voir tous les sujets' }).click()
+    await expect(page.getByRole('dialog').getByText('Vois tous les sujets de cette entreprise')).toBeVisible()
 })
 
 test('a locked action opens the subscription offer', async ({ page }) => {
@@ -46,5 +79,5 @@ test('the imported CV is shown, its actions locked', async ({ page }) => {
     await page.goto(`/resumes/${RESUME_ID}`)
     const download = page.getByRole('button', { name: /Télécharger/ })
     await download.first().click()
-    await expect(page.getByRole('dialog').getByText('Cette action fait partie de l’abonnement')).toBeVisible()
+    await expect(page.getByRole('dialog').getByText('Télécharge ton CV sans le tampon 9itchi')).toBeVisible()
 })

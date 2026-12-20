@@ -69,6 +69,18 @@
                 "planText": "Tu peux tout voir. Abonne-toi pour agir : importer et modifier ton CV, lire les livres PFE, postuler, prospecter et recevoir les alertes.",
                 "usedTitle": "Cette action est fermée pour le moment",
                 "usedText": "Tu peux tout voir en attendant."
+            },
+            "books": {
+                "planTitle": "Vois tous les sujets de cette entreprise",
+                "planText": "Abonne-toi pour ouvrir tous les sujets de ce livre et lire son PDF d’origine."
+            },
+            "download": {
+                "planTitle": "Télécharge ton CV sans le tampon 9itchi",
+                "planText": "Abonne-toi pour télécharger ton CV en PDF propre, sans le tampon 9itchi, dans tous les modèles."
+            },
+            "apply": {
+                "planTitle": "Postule depuis ton propre Gmail",
+                "planText": "Abonne-toi pour envoyer tes candidatures depuis ta propre adresse Gmail et voir quand chacune est ouverte."
             }
         },
         "search": {
@@ -1310,6 +1322,9 @@
         "closed": "Fermé",
         "see": "Voir l’offre",
         "pdfOpen": "Voir la page {page} du PDF",
+        "moreLockedTitle": "{count, plural, one {+ # autre sujet dans ce livre} other {+ # autres sujets dans ce livre}}",
+        "moreLockedText": "Les premiers sujets sont à toi. Abonne-toi pour voir les autres et lire le PDF d’origine.",
+        "moreLockedCta": "Voir tous les sujets",
         "downloading": "Téléchargement…"
     },
     "admin": {
@@ -2641,6 +2656,13 @@
         "unsureTitle": "Flouci n’a pas encore confirmé",
         "unsureText": "Le paiement peut mettre quelques minutes à être confirmé. Ne paie pas une deuxième fois : vérifie de nouveau dans un instant.",
         "checkAgain": "Vérifier de nouveau",
+        "pendingRetry": "Pas débité ? Lancer un nouveau paiement",
+        "okBack": "Revenir où j’en étais",
+        "proof": "Tes candidatures partent de ta propre adresse Gmail, et tu vois quand chacune est ouverte.",
+        "offerNowPromo": "{off} avec le code {code} · jusqu’au {date}",
+        "offerNowSale": "{name} {off} · jusqu’au {date}",
+        "offerNowLaunch": "Prix de lancement {name} {off} · jusqu’au {date}",
+        "studentApplied": "Réduction étudiant appliquée : −{percent} % sur ton prix",
         "backChecking": "Retour de Flouci",
         "checkingTitle": "On vérifie ton paiement…",
         "checkingText": "Quelques secondes. Ne ferme pas cette page.",

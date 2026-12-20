@@ -129,6 +129,83 @@ export function studentOff(due: number, percent: number): number {
     return Math.floor((due * Math.min(percent, 100)) / 100)
 }
 
+// LockReason is what a locked action is about: the Paywall speaks of it ('action' = the generic text).
+export const LOCK_REASONS = ['action', 'books', 'download', 'apply'] as const
+export type LockReason = (typeof LOCK_REASONS)[number]
+
+export const isLockReason = (r: unknown): r is LockReason => typeof r === 'string' && (LOCK_REASONS as readonly string[]).includes(r)
+
+// reasonOf names a lock from the quota keys it guards (useLock): the books, the applications, else generic.
+export function reasonOf(keys: readonly string[]): LockReason {
+    if (keys.includes('app_books')) return 'books'
+    if (keys.includes('app_applications')) return 'apply'
+    return 'action'
+}
+
+// CLEAR_TOPICS is how many topics of a book a student without the books sees clear; the rest is blurred behind the lock.
+export const CLEAR_TOPICS = 3
+export const BLURRED_TOPICS = 3
+
+// topicSplit cuts a book's topics for a locked student: the first ones clear, a few blurred behind the lock, and how
+// many the lock hides in all. An open section shows everything (hidden 0).
+export function topicSplit<T>(topics: readonly T[], locked: boolean): { clear: T[]; blurred: T[]; hidden: number } {
+    if (!locked || topics.length <= CLEAR_TOPICS) return { clear: [...topics], blurred: [], hidden: 0 }
+    return {
+        clear: topics.slice(0, CLEAR_TOPICS),
+        blurred: topics.slice(CLEAR_TOPICS, CLEAR_TOPICS + BLURRED_TOPICS),
+        hidden: topics.length - CLEAR_TOPICS,
+    }
+}
+
+// The page the student was on before the subscription screen (the Paywall and the banner lead there from anywhere): kept
+// in sessionStorage, which survives the trip to Flouci and back in the same tab, so « continue » can return to it.
+const ORIGIN_KEY = 'billing:origin'
+export const ORIGIN_TTL_MS = 2 * 60 * 60 * 1000
+
+// safeOrigin keeps a path of this site only: no other address, nothing on the subscription screen, the sign-in or the API.
+export function safeOrigin(path: string | null | undefined): string | null {
+    if (!path || path.length > 300 || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return null
+    if (/^\/(settings\/billing|auth|api|onboarding)(\/|\?|#|$)/.test(path)) return null
+    return path
+}
+
+// parseOrigin reads what rememberOrigin stored; null when unreadable, unsafe or older than ORIGIN_TTL_MS.
+export function parseOrigin(raw: string | null, now = Date.now()): string | null {
+    try {
+        const v = JSON.parse(raw ?? '') as { path?: unknown; at?: unknown }
+        if (typeof v.path !== 'string' || typeof v.at !== 'number' || now - v.at > ORIGIN_TTL_MS || now < v.at) return null
+        return safeOrigin(v.path)
+    } catch {
+        return null
+    }
+}
+
+export function rememberOrigin(path: string, now = Date.now()) {
+    const p = safeOrigin(path)
+    if (!p) return
+    try {
+        window.sessionStorage.setItem(ORIGIN_KEY, JSON.stringify({ path: p, at: now }))
+    } catch {
+        // No storage: « continue » goes to the offers.
+    }
+}
+
+export function recallOrigin(): string | null {
+    try {
+        return parseOrigin(window.sessionStorage.getItem(ORIGIN_KEY))
+    } catch {
+        return null
+    }
+}
+
+export function forgetOrigin() {
+    try {
+        window.sessionStorage.removeItem(ORIGIN_KEY)
+    } catch {
+        // See rememberOrigin.
+    }
+}
+
 // domainsOf reads the student domains the admin typed, one per line or separated by commas or spaces.
 export function domainsOf(text: string): string[] {
     const out: string[] = []

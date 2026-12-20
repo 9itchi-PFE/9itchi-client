@@ -173,8 +173,8 @@ function Editor({ resume: initial }: { resume: Resume }) {
                 : t('savedAt', { time: format.dateTime(savedAt, { hour: '2-digit', minute: '2-digit' }) })
 
     const openDownload = () => {
-        if (sectionLock.locked) return sectionLock.paywall()
-        if (process.env.NEXT_PUBLIC_UNLIMITED_DOWNLOADS === 'true') setDownload('sub')
+        if (sectionLock.locked) return sectionLock.paywall('download')
+        if (process.env.NEXT_PUBLIC_UNLIMITED_DOWNLOADS         === 'true') setDownload('sub')
         else setDownload(downloadMode(isSubscriber, downloads))
     }
 

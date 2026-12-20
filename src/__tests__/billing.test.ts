@@ -1,24 +1,83 @@
 import { describe, expect, it } from 'vitest'
 import {
+    ORIGIN_TTL_MS,
     daysLeft,
     dinars,
     fromReturn,
+    isLockReason,
     lengthOf,
     lines,
     millimes,
     months,
     paidPlan,
     paidPlans,
+    parseOrigin,
     perMonth,
     planText,
     promoReason,
+    reasonOf,
     regularOf,
     renewal,
+    safeOrigin,
     tnd,
+    topicSplit,
 } from '@/components/billing/billing'
 import { atKeptPrice, type Plan, type Subscription } from '@/types/plan'
 
 const plan = (over: Partial<Plan>): Plan => ({ id: 'p', name: 'Mensuel', price: 35, duration_days: 30, quotas: {}, active: true, ...over })
+
+describe('what a lock is about', () => {
+    it('is read from the quota keys, the books and the applications first', () => {
+        expect(reasonOf(['app_books'])).toBe('books')
+        expect(reasonOf(['app_applications'])).toBe('apply')
+        expect(reasonOf(['app_applications', 'app_outreach'])).toBe('apply')
+        expect(reasonOf(['app_resumes'])).toBe('action')
+        expect(reasonOf([])).toBe('action')
+    })
+    it('ignores what is not a reason (a click event passed as is)', () => {
+        expect(isLockReason('download')).toBe(true)
+        expect(isLockReason({ type: 'click' })).toBe(false)
+        expect(isLockReason('nope')).toBe(false)
+    })
+})
+
+describe('the topics of a book behind the lock', () => {
+    const topics = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+    it('shows everything when the section is open', () => {
+        expect(topicSplit(topics, false)).toEqual({ clear: topics, blurred: [], hidden: 0 })
+    })
+    it('leaves the first ones clear, blurs a few and counts all the hidden ones', () => {
+        expect(topicSplit(topics, true)).toEqual({ clear: ['a', 'b', 'c'], blurred: ['d', 'e', 'f'], hidden: 6 })
+        expect(topicSplit(topics.slice(0, 5), true)).toEqual({ clear: ['a', 'b', 'c'], blurred: ['d', 'e'], hidden: 2 })
+    })
+    it('hides nothing of a short book', () => {
+        expect(topicSplit(['a', 'b', 'c'], true)).toEqual({ clear: ['a', 'b', 'c'], blurred: [], hidden: 0 })
+        expect(topicSplit([], true).hidden).toBe(0)
+    })
+})
+
+describe('the page to come back to after paying', () => {
+    const at = 1_000_000
+    it('keeps a path of this site only, never the subscription screen or the sign-in', () => {
+        expect(safeOrigin('/books/12?x=1')).toBe('/books/12?x=1')
+        expect(safeOrigin('//evil.test/x')).toBeNull()
+        expect(safeOrigin('https://evil.test')).toBeNull()
+        expect(safeOrigin('/\\evil.test')).toBeNull()
+        expect(safeOrigin('/settings/billing?payment=failed&id=1')).toBeNull()
+        expect(safeOrigin('/settings/billing/receipts/1')).toBeNull()
+        expect(safeOrigin('/auth/signin')).toBeNull()
+        expect(safeOrigin('/settings/gmail')).toBe('/settings/gmail')
+        expect(safeOrigin('')).toBeNull()
+    })
+    it('forgets it after two hours, and when it cannot be read', () => {
+        const raw = JSON.stringify({ path: '/jobs', at })
+        expect(parseOrigin(raw, at + 60_000)).toBe('/jobs')
+        expect(parseOrigin(raw, at + ORIGIN_TTL_MS + 1)).toBeNull()
+        expect(parseOrigin('not json', at)).toBeNull()
+        expect(parseOrigin(null, at)).toBeNull()
+        expect(parseOrigin(JSON.stringify({ path: '//x.test', at }), at)).toBeNull()
+    })
+})
 
 describe('amounts', () => {
     it('counts in millimes and writes three decimals', () => {

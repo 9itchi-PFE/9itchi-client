@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 import { isAxiosError } from 'axios'
 import { LockMark, useLock } from '@/components/billing/Lock'
+import { topicSplit } from '@/components/billing/billing'
+import { Button } from '@/components/ui/Button'
 import { Bolt, Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
@@ -320,7 +322,9 @@ export default function BookScreen({ id }: { id: string }) {
     const topics = book?.jobs ?? []
     const counts = TOPICS.map((tp) => [tp, topics.filter((j) => j.topic === tp).length] as const).filter(([, n]) => n > 0)
     const list = field === 'all' ? topics : topics.filter((j) => j.topic === field)
-    const shown = all ? list : list.slice(0, SHOWN)
+    // Without the books, the first topics are clear and the rest sits blurred behind the lock, with its count.
+    const split = topicSplit(list, bookLock.locked)
+    const shown = bookLock.locked ? split.clear : all ? list : list.slice(0, SHOWN)
     const selected = topics.find((j) => j.id === selectedId) ?? topics[0]
     const current = page ?? selected?.pdf_page ?? 1
 
@@ -449,7 +453,29 @@ export default function BookScreen({ id }: { id: string }) {
                                 }
                             />
                         ))}
-                        {list.length > shown.length ? (
+                        {split.hidden > 0 ? (
+                            <div className="relative">
+                                <div aria-hidden inert className="pointer-events-none flex select-none flex-col gap-3 opacity-80 blur-[5px]">
+                                    {split.blurred.map((j) => (
+                                        <TopicCard key={j.id} job={j} cvSkills={[]} selected={false} onSelect={() => {}} locked />
+                                    ))}
+                                </div>
+                                <div className="absolute inset-0 flex items-center justify-center p-3">
+                                    <div
+                                        role="note"
+                                        className="flex w-full max-w-[380px] flex-col items-center gap-2 rounded-[18px] border border-ink bg-white p-5 text-center shadow-pop"
+                                    >
+                                        <LockMark size={22} />
+                                        <strong className="text-[15.5px]">{t('moreLockedTitle', { count: split.hidden })}</strong>
+                                        <span className="text-[13.5px] leading-[1.5] text-ink-3">{t('moreLockedText')}</span>
+                                        <Button size="sm" onClick={() => bookLock.paywall('books')}>
+                                            {t('moreLockedCta')}
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : null}
+                        {!bookLock.locked && list.length > shown.length ? (
                             <span className="text-[13px] text-ink-3">
                                 {t('shown', { shown: shown.length, total: list.length })} ·{' '}
                                 <button

@@ -57,13 +57,15 @@ export function useValidatePromo() {
     return useMutation({ mutationFn: async (input: { code: string; plan_id: string }) => (await PaymentService.validatePromo(input)).data })
 }
 
-export function useCheckout() {
+// useCheckout opens a payment; from says where the attempt comes from (the form, or « try again » after a return from
+// Flouci) so repeated starts can be told apart.
+export function useCheckout(from: 'form' | 'retry' = 'form') {
     const qc = useQueryClient()
     return useMutation({
         mutationFn: async (input: { plan_id: string; promo_code?: string }) => (await PaymentService.checkout(input)).data,
         onMutate: (input) => {
             const plan = qc.getQueryData<{ items: Plan[] }>(billingKeys.plans)?.items.find((p) => p.id === input.plan_id)
-            track('checkout_start', { plan: plan ? planKey(plan) : 'unknown' })
+            track('checkout_start', { plan: plan ? planKey(plan) : 'unknown', from })
         },
         onError: (e) => trackCheckoutFailed(e),
     })
