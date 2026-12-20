@@ -12,7 +12,7 @@ import { Sk } from '@/components/jobs/OfferStates'
 import { city, deadline, sourceName } from '@/components/jobs/offer'
 import { Button, ButtonLink, buttonClass } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
-import { Icon } from '@/components/ui/icons'
+import { Bolt, Icon } from '@/components/ui/icons'
 import { LogoReading } from '@/components/ui/Logo'
 import { Modal } from '@/components/ui/Modal'
 import { Segmented } from '@/components/ui/Segmented'
@@ -40,6 +40,7 @@ import {
     applyError,
     compose,
     followUpOn,
+    gmailPath,
     live,
     localInput,
     ownIndex,
@@ -459,6 +460,8 @@ export default function ApplyScreen({ id }: { id: string }) {
     // chose to send a 1-click offer from their own mailbox.
     const onSite = !job.easy_apply
     const external = self || (onSite && !byEmail)
+    // With the mailbox connected, sending from Gmail is the main button of the manual panel.
+    const fromGmail = gmailPath(!!gmail.data?.connected, onSite, self)
     const source = sourceName(job.source)
     const place = city(job, o('remote'))
     const suggested = slots()
@@ -801,6 +804,17 @@ export default function ApplyScreen({ id }: { id: string }) {
 
                     {external ? (
                         <>
+                            {fromGmail ? (
+                                <Button
+                                    size="lg"
+                                    className="h-[54px] w-full gap-2 text-base"
+                                    disabled={busy}
+                                    onClick={() => (fromGmail === 'email' ? setByEmail(true) : setSelf(false))}
+                                >
+                                    {fromGmail === 'email' ? <Icon name="send" size={16} /> : <Bolt />}
+                                    {fromGmail === 'email' ? t('byEmail', { provider: mailboxName(gmail.data) }) : t('selfBack')}
+                                </Button>
+                            ) : null}
                             <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
                                 <li>
                                     <button type="button" className={stepBtn} disabled={busy} onClick={downloadCv}>
@@ -830,18 +844,24 @@ export default function ApplyScreen({ id }: { id: string }) {
                                 ) : null}
                             </ol>
                             <span className="text-[13px] text-ink-3">{t('selfCount', { done: doneCount, total: job.source_url ? 3 : 2 })}</span>
-                            <Button size="lg" className="h-[54px] w-full gap-2 text-base" disabled={busy} onClick={sentMyself}>
+                            <Button
+                                variant={fromGmail ? 'secondary' : 'primary'}
+                                size="lg"
+                                className="h-[54px] w-full gap-2 text-base"
+                                disabled={busy}
+                                onClick={sentMyself}
+                            >
                                 {applyLock.locked ? <LockMark size={16} /> : null}
                                 {onSite ? t('selfDone', { source }) : t('selfSent')}
                             </Button>
                             <p className="-mt-2 mb-0 text-center text-[13px] leading-[1.5] text-ink-3">{t('selfNote')}</p>
-                            {onSite && !self ? (
+                            {onSite && !self && !fromGmail ? (
                                 <Button variant="secondary" className="w-full gap-2" disabled={busy} onClick={() => setByEmail(true)}>
                                     <Icon name="send" size={16} />
                                     {t('byEmail', { provider: mailboxName(gmail.data) })}
                                 </Button>
                             ) : null}
-                            {job.easy_apply ? (
+                            {job.easy_apply && !fromGmail ? (
                                 <Button variant="link" className="self-center text-sm" onClick={() => setSelf(false)}>
                                     {t('selfBack')}
                                 </Button>

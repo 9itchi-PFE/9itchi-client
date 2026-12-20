@@ -229,3 +229,12 @@ export function overview(items: Application[], opens: Record<string, string>, no
 
 // rate is a share as a whole percent, null when there is nothing to divide.
 export const rate = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : null)
+
+// gmailPath is the way out of Gmail that the apply screen puts first once the mailbox is connected: for an offer that
+// takes applications on its own site, sending from Gmail to the recruiter; for a 1-click offer the student left
+// for the manual steps, going back to 1 click. null: nothing to promote (not connected, or already on that path).
+export function gmailPath(connected: boolean, onSite: boolean, self: boolean): 'email' | 'easy' | null {
+    if (!connected) return null
+    if (onSite) return self ? null : 'email'
+    return self ? 'easy' : null
+}

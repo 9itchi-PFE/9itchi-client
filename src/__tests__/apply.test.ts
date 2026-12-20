@@ -16,7 +16,9 @@ import {
     validTime,
     overview,
     rate,
+    gmailPath,
 } from '@/components/applications/apply'
+import { nextSteps } from '@/components/applications/nextSteps'
 import type { Application } from '@/types/application'
 
 const long = 'Élève ingénieure en dernière année de génie logiciel, je recherche un stage de fin d’études de six mois.'
@@ -183,5 +185,38 @@ describe('overview', () => {
         expect(overview(items, { e1: '2026-11-21T10:00:00Z' }, now)).toEqual({ sent: 4, fromGmail: 3, opened: 2, replied: 1, followUps: 2 })
         expect(rate(1, 4)).toBe(25)
         expect(rate(0, 0)).toBeNull()
+    })
+})
+
+describe('sending from Gmail first', () => {
+    it('promotes the Gmail path only once the mailbox is connected and the student is on the manual panel', () => {
+        expect(gmailPath(false, true, false)).toBeNull()
+        expect(gmailPath(false, false, true)).toBeNull()
+        // An offer that takes applications on its own site: send to the recruiter from Gmail.
+        expect(gmailPath(true, true, false)).toBe('email')
+        expect(gmailPath(true, true, true)).toBeNull()
+        // A 1-click offer the student left for the manual steps: back to 1 click.
+        expect(gmailPath(true, false, true)).toBe('easy')
+        expect(gmailPath(true, false, false)).toBeNull()
+    })
+})
+
+describe('next steps after the CV', () => {
+    it('starts with Gmail, then the offers, and ends on the 1-click apply that has no link', () => {
+        const before = nextSteps(false)
+        expect(before.map((s) => [s.key, s.done, s.current])).toEqual([
+            ['gmail', false, true],
+            ['offer', false, false],
+            ['easy', false, false],
+        ])
+        expect(before[0].href).toBe('/settings/gmail')
+        const after = nextSteps(true)
+        expect(after.map((s) => [s.key, s.done, s.current])).toEqual([
+            ['gmail', true, false],
+            ['offer', false, true],
+            ['easy', false, false],
+        ])
+        expect(after[1].href).toBe('/jobs')
+        expect(after[2].href).toBeUndefined()
     })
 })

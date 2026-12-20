@@ -66,9 +66,14 @@ export default function AlertsScreen() {
         )
     }
 
-    const set = lock.guard((next: AlertPreference) =>
-        save.mutate(next, { onSuccess: () => track('alert_subscribe'), onError: (e) => (isAxiosError(e) && e.response?.status === 402 ? lock.paywall() : toast(t('notSaved'))) }),
-    )
+    const persist = (next: AlertPreference) =>
+        save.mutate(next, {
+            onSuccess: () => track('alert_subscribe'),
+            onError: (e) => (isAxiosError(e) && e.response?.status === 402 ? lock.paywall() : toast(t('notSaved'))),
+        })
+    const guarded = lock.guard(persist)
+    // Switching off the getting-started emails must work from the link of the email on any plan.
+    const set = (next: AlertPreference) => (next.kind === 'onboarding' ? persist(next) : guarded(next))
     return (
         <main className={main}>
             <div className="flex flex-col gap-1.5">
@@ -101,7 +106,9 @@ export default function AlertsScreen() {
                                 <Toggle on={p.email} label={t('byEmail', { alert: t(`kinds.${p.kind}.label`) })} onChange={(on) => set({ ...p, email: on })} />
                             </span>
                             <span role="cell" className={cell}>
-                                <Toggle on={p.in_app} label={t('byApp', { alert: t(`kinds.${p.kind}.label`) })} onChange={(on) => set({ ...p, in_app: on })} />
+                                {p.kind === 'onboarding' ? null : (
+                                    <Toggle on={p.in_app} label={t('byApp', { alert: t(`kinds.${p.kind}.label`) })} onChange={(on) => set({ ...p, in_app: on })} />
+                                )}
                             </span>
                         </div>
                     ))}

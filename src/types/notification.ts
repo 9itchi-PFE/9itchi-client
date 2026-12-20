@@ -25,6 +25,6 @@ export type Notification = {
 export type NotificationList = { items: Notification[]; total: number; page: number; page_size: number; unread_count: number }
 
 // AlertKind is one line of « Alertes »; email and in_app say where that kind of alert goes.
-export type AlertKind = 'applications' | 'matches' | 'closing' | 'tips'
+export type AlertKind = 'applications' | 'matches' | 'closing' | 'tips' | 'onboarding'
 export type AlertPreference = { kind: AlertKind; email: boolean; in_app: boolean }
 export type AlertPreferences = { items: AlertPreference[] }
