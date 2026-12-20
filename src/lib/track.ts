@@ -23,6 +23,7 @@ export const TRACK_EVENTS = [
     'book_open',
     'cv_import_start',
     'cv_import_done',
+    'cv_import_handoff',
     'cv_export',
     'template_change',
     'letter_generate',

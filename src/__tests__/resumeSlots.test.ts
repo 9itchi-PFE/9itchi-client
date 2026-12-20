@@ -22,6 +22,6 @@ describe('uploadFailure', () => {
         expect(uploadFailure(413, false)).toBe('size')
         expect(uploadFailure(400, false)).toBe('type')
         expect(uploadFailure(500, false)).toBe('other')
-        expect(uploadFailure(undefined, true)).toBe('other')
+        expect(uploadFailure(undefined, true)).toBe('network')
     })
 })
