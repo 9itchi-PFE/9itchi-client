@@ -321,7 +321,7 @@ export default function BookScreen({ id }: { id: string }) {
     }
     const topics = book?.jobs ?? []
     const counts = TOPICS.map((tp) => [tp, topics.filter((j) => j.topic === tp).length] as const).filter(([, n]) => n > 0)
-    const list = field === 'all' ? topics : topics.filter((j) => j.topic === field)
+    const list = bookLock.locked || field === 'all' ? topics : topics.filter((j) => j.topic === field)
     // Without the books, the first topics are clear and the rest sits blurred behind the lock, with its count.
     const split = topicSplit(list, bookLock.locked)
     const shown = bookLock.locked ? split.clear : all ? list : list.slice(0, SHOWN)
@@ -455,9 +455,9 @@ export default function BookScreen({ id }: { id: string }) {
                         ))}
                         {split.hidden > 0 ? (
                             <div className="relative">
-                                <div aria-hidden inert className="pointer-events-none flex select-none flex-col gap-3 opacity-80 blur-[5px]">
+                                <div aria-hidden className="pointer-events-none flex select-none flex-col gap-3">
                                     {split.blurred.map((j) => (
-                                        <TopicCard key={j.id} job={j} cvSkills={[]} selected={false} onSelect={() => {}} locked />
+                                        <div key={j.id} className="h-[104px] rounded-[18px] border border-line-soft bg-white opacity-80 blur-[5px]" />
                                     ))}
                                 </div>
                                 <div className="absolute inset-0 flex items-center justify-center p-3">

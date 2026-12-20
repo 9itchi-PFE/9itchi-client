@@ -387,6 +387,12 @@ function Back({ back, onRetry }: { back: Return; onRetry: () => void }) {
     const tries = useRef(0)
 
     useEffect(() => {
+        const restored = (e: PageTransitionEvent) => e.persisted && setLeaving(false)
+        window.addEventListener('pageshow', restored)
+        return () => window.removeEventListener('pageshow', restored)
+    }, [])
+
+    useEffect(() => {
         let timer: ReturnType<typeof setTimeout>
         let stopped = false
         const ask = () =>
