@@ -13,8 +13,10 @@ export const billingKeys = {
     offerBanner: ['offer-banner'] as const,
 }
 
+// usePlans reads the public price list. Most screens only decorate with it (the free count on the public pages, badges),
+// so a failure is not counted as ui_error and gives no data: callers read `data?.items` and fall back (no number).
 export function usePlans() {
-    return useQuery({ queryKey: billingKeys.plans, queryFn: async () => (await PaymentService.listPlans()).data })
+    return useQuery({ queryKey: billingKeys.plans, queryFn: async () => (await PaymentService.listPlans()).data, retry: 1 })
 }
 
 export function useMySubscription(enabled = true) {
