@@ -6,6 +6,7 @@ import Analytics from '@/components/Analytics'
 import AnalyticsIdentity from '@/components/AnalyticsIdentity'
 import AuthProvider from '@/components/auth/AuthProvider'
 import AxiosProvider from '@/components/axios/AxiosProvider'
+import FirstTouchCapture from '@/components/FirstTouchCapture'
 import QueryProvider from '@/components/QueryProvider'
 import { ToastProvider } from '@/components/ui/Toast'
 import { dirOf, type Locale } from '@/i18n/locales'
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         <html lang={locale} dir={dirOf(locale)}>
             <body>
                 <NextIntlClientProvider locale={locale} messages={messages}>
+                    <FirstTouchCapture />
                     <AuthProvider>
                         <QueryProvider>
                             <AxiosProvider>
