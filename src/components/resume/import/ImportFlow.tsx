@@ -15,13 +15,12 @@ import { track } from '@/lib/track'
 import ResumeService from '@/services/ResumeService'
 import { errorStatus } from '@/services/ApiService'
 import { uploadFailure } from '@/utils/resumeSlots'
+import { ACCEPT, cvFileProblem, failureKey, withExtension } from '@/utils/cvImport'
 import ImportError from './ImportError'
 import ImportResult from './ImportResult'
+import { DropHint, LaptopHandoff, PhotoButton } from './PhoneImport'
 
-export const MAX_UPLOAD = 10 * 1024 * 1024
-const ACCEPT = '.pdf,.docx,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png'
-
-type Failure = { file: string; reason: 'read' | 'size' | 'type' | 'quota' | 'full' | 'plan' | 'other' }
+type Failure = { file: string; reason: 'read' | 'size' | 'type' | 'empty' | 'network' | 'quota' | 'full' | 'plan' | 'other' }
 
 // ImportFlow drives choose -> reading -> done (or the error card). The resume id lives in ?cv= so a reload
 // keeps waiting for the same reading. mode 'add' is a student who already has a CV (no stepper); like the first
@@ -67,10 +66,11 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
         if (id && status === 'done') track('cv_import_done')
     }, [id, status])
 
-    const upload = async (file: File) => {
+    const upload = async (picked: File) => {
         setFailure(null)
-        if (file.size > MAX_UPLOAD) return setFailure({ file: file.name, reason: 'size' })
-        if (!/\.(pdf|docx|jpe?g|png)$/i.test(file.name)) return setFailure({ file: file.name, reason: 'type' })
+        const file = withExtension(picked)
+        const problem = cvFileProblem(file)
+        if (problem) return setFailure({ file: file.name, reason: problem })
         setUploading(true)
         track('cv_import_start')
         try {
@@ -118,7 +118,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     }
 
     let body
-    if (failure && (failure.reason === 'read' || failure.reason === 'size')) {
+    if (failure && failure.reason === 'read') {
         body = <ImportError fileName={failure.file} onRetry={reset} onBlank={canWrite ? blank : undefined} busy={failure.reason === 'read'} />
     } else if (id && (uploading || !resume.data || status === 'pending')) {
         body = <Reading fileName={fileName} onCancel={reset} />
@@ -138,15 +138,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
                     failure
                         ? failure.reason === 'full'
                             ? t('errFull', { limit: slots.limit ?? slots.used })
-                            : t(
-                                  failure.reason === 'type'
-                                      ? 'errType'
-                                      : failure.reason === 'quota'
-                                        ? 'errQuota'
-                                        : failure.reason === 'plan'
-                                          ? 'errPlan'
-                                          : 'errFile',
-                              )
+                            : t(failureKey(failure.reason))
                         : ''
                 }
             />
@@ -210,10 +202,9 @@ function Choose({
                     <Icon name="upload" size={24} />
                 </span>
                 <span className="text-lg font-semibold">{over ? t('dropActive') : t('dropTitle')}</span>
-                <span className="text-[15px] text-ink-3">
-                    {t.rich('dropText', { browse: (chunks) => <span className="font-semibold text-violet">{chunks}</span> })}
-                </span>
+                <DropHint />
             </button>
+            <PhotoButton onFile={onFile} busy={busy} />
             <input
                 ref={input}
                 type="file"
@@ -267,6 +258,7 @@ function Choose({
                     </span>
                 </div>
             </div>
+            <LaptopHandoff path={add ? '/resumes/import' : '/resumes/upload'} />
             <p className="m-0 text-center text-[13px] text-ink-3">{t('privacy')}</p>
         </div>
     )
