@@ -116,6 +116,18 @@ describe('query retry', () => {
         expect(mod.shouldRetryQuery(2, e(503))).toBe(false)
         expect(mod.shouldRetryQuery(0, e(404))).toBe(false)
     })
+
+    it('gives one more round only when axios already retried the call', () => {
+        const retried = new AxiosError('x', 'ERR_BAD_RESPONSE', { _netRetried: true } as unknown as InternalAxiosRequestConfig, null, {
+            status: 503,
+            statusText: '',
+            headers: {},
+            config: {} as InternalAxiosRequestConfig,
+            data: {},
+        })
+        expect(mod.shouldRetryQuery(0, retried)).toBe(true)
+        expect(mod.shouldRetryQuery(1, retried)).toBe(false)
+    })
 })
 
 describe('plans are optional', () => {

@@ -50,9 +50,12 @@ export function countsAsUiError(err: unknown): boolean {
 }
 
 // shouldRetryQuery is the default retry of the data hooks: twice at most, never for an answer that will not change (4xx).
+// A call axios already tried twice (_netRetried) gets one more round only, so a failing read never costs more than 4 requests.
 export function shouldRetryQuery(count: number, err: unknown): boolean {
     const status = errorStatus(err)
-    return count < 2 && !(status !== undefined && status >= 400 && status < 500)
+    if (status !== undefined && status >= 400 && status < 500) return false
+    const config = axios.isAxiosError(err) ? (err.config as CallConfig | undefined) : undefined
+    return count < (config?._netRetried ? 1 : 2)
 }
 
 // The service token (AES-GCM encrypted JWT from account-api), set by AxiosProvider from the session.
