@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import axios from 'axios'
 import AuthService, { type SignUpResponse } from '@/services/AuthService'
 import { useSchools } from '@/hooks/useSchools'
+import { getFirstTouch } from '@/lib/attribution'
 import { schoolChoices, schoolLabel } from '@/lib/schools'
 import { track, trackAuthStart } from '@/lib/track'
 import { AuthField, AuthHeading, AuthSelect, FormError, SsoButtons, submitClass } from '../shared/AuthForm'
@@ -54,7 +55,7 @@ const SignUp = () => {
         setBusy(true)
         trackAuthStart('signup', 'password')
         try {
-            const { data } = await AuthService.signUp({ name, email, password, school, language: locale })
+            const { data } = await AuthService.signUp({ name, email, password, school, language: locale, first_touch: getFirstTouch() })
             track('signup_done', { provider: 'password' })
             const next = await afterSignUp(data, email)
             if (data.verification_required === false) {

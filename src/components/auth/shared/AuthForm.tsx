@@ -4,6 +4,7 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Select, type SelectProps } from '@/components/ui/Select'
+import { withFirstTouch } from '@/lib/attribution'
 import { cn } from '@/lib/cn'
 import { trackAuthStart } from '@/lib/track'
 
@@ -80,19 +81,36 @@ function MicrosoftLogo() {
     )
 }
 
+// The touch is added to the link when it is clicked (it is read from the browser, so never at render time).
+function SsoLink({ provider, flow, className, children }: { provider: 'google' | 'microsoft'; flow: 'signin' | 'signup'; className: string; children: ReactNode }) {
+    const base = `${accountUrl()}/auth/${provider}`
+    return (
+        <a
+            href={base}
+            onClick={(e) => {
+                e.currentTarget.href = withFirstTouch(base)
+                trackAuthStart(flow, provider)
+            }}
+            className={className}
+        >
+            {children}
+        </a>
+    )
+}
+
 export function SsoButtons({ flow = 'signin' }: { flow?: 'signin' | 'signup' }) {
     const t = useTranslations('auth')
     return (
         <>
             <div className="flex flex-col gap-2.5">
-                <a href={`${accountUrl()}/auth/google`} onClick={() => trackAuthStart(flow, 'google')} className={ssoClass}>
+                <SsoLink provider="google" flow={flow} className={ssoClass}>
                     <img src="/img/google.png" alt="" width={20} height={20} />
                     {t('google')}
-                </a>
-                <a href={`${accountUrl()}/auth/microsoft`} onClick={() => trackAuthStart(flow, 'microsoft')} className={ssoClass}>
+                </SsoLink>
+                <SsoLink provider="microsoft" flow={flow} className={ssoClass}>
                     <MicrosoftLogo />
                     {t('microsoft')}
-                </a>
+                </SsoLink>
                 {/* LinkedIn sign-in is hidden; account-api still serves /auth/linkedin. */}
             </div>
             <div className="flex items-center gap-3 text-[13px] text-ink-3">
