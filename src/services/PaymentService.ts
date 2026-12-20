@@ -24,7 +24,7 @@ import type {
 import { api } from './ApiService'
 
 const PaymentService = {
-    listPlans: () => api('payments').get<{ items: Plan[] }>(`/plans`),
+    listPlans: () => api('payments').get<{ items: Plan[] }>(`/plans`, { optional: true }),
     createPlan: (data: PlanInput) => api('payments').post<Plan>(`/admin/plans`, data),
     // listAllPlans also returns the plans that are switched off (admin).
     listAllPlans: () => api('payments').get<{ items: Plan[] }>(`/admin/plans`),
