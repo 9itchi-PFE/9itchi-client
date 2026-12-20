@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import type { PublicFacet, PublicFilters, PublicOffers } from '@/types/job'
 import { FilterBar, Results } from './listParts'
+import { CtaNote, GoogleCta, StickyCta } from './GoogleCta'
 import type { ListKind } from './listPaths'
 import { TunisiaMap } from './maps/OfferMaps'
 import { GOVERNORATES } from './maps/points'
@@ -31,6 +32,7 @@ export function nearby(slug: string, cities: PublicFacet[], n = NEARBY): PublicF
 export default async function CityPage({ list, data, filters }: { list: ListKind; data: PublicOffers | null; filters: PublicFilters }) {
     const t = await getTranslations('public.city')
     const tl = await getTranslations('public.list')
+    const tc = await getTranslations('public.cta')
     const format = await getFormatter()
     if (list.kind !== 'city' || !data) {
         return <OfferList list={list} data={data} filters={filters} />
@@ -75,12 +77,16 @@ export default async function CityPage({ list, data, filters }: { list: ListKind
                             {onMap && rank ? <Stat value={t('rank', { rank })} label={t('statRank')} /> : null}
                             {onMap && share ? <Stat value={`${share} %`} label={t('statShare')} /> : null}
                         </dl>
+                        <p className="m-0 max-w-[620px] text-[15px] font-semibold leading-snug">
+                            {tc('hookCity', { count: city.count, city: city.name, place: placeOf(city.slug) })}
+                        </p>
                         <div className="flex flex-wrap gap-2.5">
-                            <ButtonLink href="/auth/signup">{t('alert', { city: city.name })}</ButtonLink>
+                            <GoogleCta source="city" className="sm:w-auto sm:min-w-[260px]" />
                             <ButtonLink href="/offres/villes" variant="secondary">
                                 {t('change')}
                             </ButtonLink>
                         </div>
+                        <CtaNote className="max-w-[620px]" />
                     </div>
                     {onMap ? (
                         <div className="hidden items-center justify-center border-s border-line-soft bg-[#F7F8FA] lg:flex">
@@ -141,9 +147,10 @@ export default async function CityPage({ list, data, filters }: { list: ListKind
                         <section className="flex flex-col gap-2.5 rounded-[18px] bg-ink p-5 text-white">
                             <b className="font-display text-[20px]">{t('scoreTitle')}</b>
                             <span className="text-[14px] leading-relaxed text-white/75">{t('scoreText', { count: city.count, city: city.name })}</span>
-                            <ButtonLink href="/auth/signup" className="mt-1 self-start bg-lime text-ink hover:bg-lime hover:text-ink">
-                                {tl('signUp')}
-                            </ButtonLink>
+                            <GoogleCta source="city_score" className="mt-1 bg-lime text-ink hover:bg-lime hover:text-ink" />
+                            <Link href="/auth/signup" className="hit text-[13.5px] font-semibold text-white/80 no-underline hover:text-white">
+                                {tc('orEmail')}
+                            </Link>
                         </section>
                     </aside>
                 </div>
@@ -185,6 +192,8 @@ export default async function CityPage({ list, data, filters }: { list: ListKind
                 ) : null}
             </main>
             <PublicFooter />
+            <div aria-hidden className="h-28 lg:hidden" />
+            <StickyCta hint={tc('barHintCity', { count: city.count, city: city.name, place: placeOf(city.slug) })} source="city_bar" />
         </div>
     )
 }

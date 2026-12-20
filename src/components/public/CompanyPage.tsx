@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/icons'
 import { cityOf, slug } from '@/lib/slug'
 import type { PublicFilters, PublicOffers } from '@/types/job'
 import { FilterBar, Results } from './listParts'
+import { CtaNote, GoogleCta, StickyCta } from './GoogleCta'
 import type { ListKind } from './listPaths'
 import { TunisiaMap } from './maps/OfferMaps'
 import { GOVERNORATES } from './maps/points'
@@ -21,6 +22,7 @@ export default async function CompanyPage({ list, data, filters }: { list: ListK
     if (list.kind !== 'company' || !data) return <OfferList list={list} data={data} filters={filters} />
     const t = await getTranslations('public.company')
     const tl = await getTranslations('public.list')
+    const tc = await getTranslations('public.cta')
     const format = await getFormatter()
     const company = list.facet
     // Where the company's offers are: the city most of the listed ones name.
@@ -73,11 +75,13 @@ export default async function CompanyPage({ list, data, filters }: { list: ListK
                             </span>
                         ) : null}
                     </div>
-                    <div className="flex flex-col gap-2 sm:min-w-[230px]">
-                        <ButtonLink href="/auth/signup">{t('apply')}</ButtonLink>
-                        <ButtonLink href="/auth/signup" variant="secondary">
-                            {t('follow', { company: company.name })}
-                        </ButtonLink>
+                    <div className="flex flex-col gap-2.5 sm:min-w-[260px] sm:max-w-[300px]">
+                        <p className="m-0 text-[14px] leading-snug text-ink-2">{tc('hookCompany', { count: company.count, company: company.name })}</p>
+                        <GoogleCta source="company" />
+                        <CtaNote className="text-[12.5px]" />
+                        <Link href="/auth/signup" className="hit text-[14px] font-semibold text-ink-2 no-underline">
+                            {tc('orEmail')}
+                        </Link>
                     </div>
                 </section>
 
@@ -209,6 +213,8 @@ export default async function CompanyPage({ list, data, filters }: { list: ListK
                 ) : null}
             </main>
             <PublicFooter />
+            <div aria-hidden className="h-28 lg:hidden" />
+            <StickyCta hint={tc('barHintCompany', { count: company.count, company: company.name })} source="company_bar" />
         </div>
     )
 }

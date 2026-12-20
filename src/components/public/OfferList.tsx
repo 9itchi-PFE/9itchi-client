@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { ButtonLink } from '@/components/ui/Button'
+import { CtaNote, GoogleCta, StickyCta } from './GoogleCta'
 import { cn } from '@/lib/cn'
 import type { PublicFacet, PublicFilters, PublicOffers } from '@/types/job'
 import { type ListKind, filtered } from './listPaths'
@@ -14,6 +14,13 @@ import { placeOf } from './listSeo'
 // the cities and companies with the most offers.
 export default async function OfferList({ list, data, filters = {} }: { list: ListKind; data: PublicOffers | null; filters?: PublicFilters }) {
     const t = await getTranslations('public.list')
+    const tc = await getTranslations('public.cta')
+    const hint =
+        list.kind === 'city' && data
+            ? tc('barHintCity', { count: data.total, city: list.facet.name, place: placeOf(list.facet.slug) })
+            : list.kind === 'company' && data
+              ? tc('barHintCompany', { count: data.total, company: list.facet.name })
+              : tc('barHint')
     const title =
         list.kind === 'all'
             ? t('allTitle')
@@ -78,9 +85,11 @@ export default async function OfferList({ list, data, filters = {} }: { list: Li
                         <span className="self-start rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold">{t('ctaTag')}</span>
                         <h2 className="m-0 text-[22px] font-extrabold leading-tight">{t('ctaTitle')}</h2>
                         <p className="m-0 text-[15px] leading-relaxed text-ink-2">{t('ctaText')}</p>
-                        <ButtonLink href="/auth/signup" data-track-label="offers_signup" size="lg">
-                            {t('signUp')}
-                        </ButtonLink>
+                        <GoogleCta source="offers" />
+                        <CtaNote />
+                        <Link href="/auth/signup" data-track-label="offers_signup_email" className="hit text-center text-sm font-semibold text-ink-2 no-underline">
+                            {tc('orEmail')}
+                        </Link>
                         <Link href="/auth/signin" className="hit text-center text-sm font-semibold no-underline">
                             {t('signIn')}
                         </Link>
@@ -106,7 +115,8 @@ export default async function OfferList({ list, data, filters = {} }: { list: Li
                 </aside>
             </main>
             <PublicFooter />
-        </div>
+            <div aria-hidden className="h-28 lg:hidden" />
+            <StickyCta hint={hint} source="offers_bar" />        </div>
     )
 }
 
