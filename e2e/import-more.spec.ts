@@ -26,7 +26,7 @@ test('a student with 1 CV and a quota of 3 imports a 2nd one from the drawer and
     await expect(page.getByText('1 / 3 CV')).toBeVisible()
     await page.getByRole('button', { name: 'Importer un CV' }).click()
     await expect(page).toHaveURL(/\/resumes\/import$/)
-    await page.locator('input[type=file]').setInputFiles(pdf)
+    await page.locator('input[type=file]:not([capture])').setInputFiles(pdf)
     // Like the first import, the result leads to the job preferences (the AI searches follow the new CV).
     await expect(page.getByRole('link', { name: 'Continuer' })).toHaveAttribute('href', '/preferences')
     expect(seen.some((r) => r.method === 'POST' && r.path === '/resume/resumes/upload')).toBe(true)
@@ -56,7 +56,7 @@ test('a 402 on upload shows the limit and the way to the subscription', async ({
     })
     await signIn(page, STUDENT)
     await page.goto('/resumes/import')
-    await page.locator('input[type=file]').setInputFiles(pdf)
+    await page.locator('input[type=file]:not([capture])').setInputFiles(pdf)
     await expect(page.getByRole('alert').filter({ hasText: 'limite de' })).toContainText('limite de')
     await expect(page.getByRole('alert').filter({ hasText: 'limite de' }).getByRole('link', { name: 'Voir l’abonnement →' })).toHaveAttribute(
         'href',
