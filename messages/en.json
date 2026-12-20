@@ -3036,6 +3036,18 @@
             "readBook": "Create your account to read it",
             "others": "Other subjects at {company}"
         },
+        "cta": {
+            "google": "Continue with Google",
+            "orEmail": "Use an email instead",
+            "noteAccount": "Free. Google only gives us your name and email: no password to create, no spam.",
+            "noteSend": "Nothing is sent without you: your applications go out from your own Gmail.",
+            "barLabel": "Create a free account",
+            "barHint": "Free account · your applications leave from your Gmail",
+            "barHintCompany": "{count, plural, one {# open topic at {company}} other {# open topics at {company}}} · free account",
+            "barHintCity": "{count, plural, one {# open offer} other {# open offers}} {place, select, remote {working remotely} abroad {abroad} other {in {city}}} · free account",
+            "hookCompany": "{count, plural, one {# open topic} other {# open topics}} at {company}. Create a free account and find them in your space.",
+            "hookCity": "{count, plural, one {# open offer} other {# open offers}} {place, select, remote {working remotely} abroad {abroad} other {in {city}}}. Create a free account and find them in your space."
+        },
         "footer": {
             "about": "Every PFE internship offer in Tunisia in one place, a CV that follows recruiters’ rules and a letter for each offer.",
             "productTitle": "9itchi",

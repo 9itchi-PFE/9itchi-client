@@ -3036,6 +3036,18 @@
             "readBook": "أنشئ حسابك لقراءتها",
             "others": "مواضيع أخرى لدى {company}"
         },
+        "cta": {
+            "google": "المتابعة باستعمال Google",
+            "orEmail": "أو بالبريد الإلكتروني",
+            "noteAccount": "مجاني. لا تعطينا Google سوى اسمك وبريدك الإلكتروني: دون كلمة مرور ودون رسائل مزعجة.",
+            "noteSend": "لا يُرسل شيء دون علمك: ترشّحاتك تخرج من Gmail الخاص بك.",
+            "barLabel": "أنشئ حسابًا مجانيًا",
+            "barHint": "حساب مجاني · ترشّحاتك تخرج من Gmail الخاص بك",
+            "barHintCompany": "{count, plural, one {موضوع مفتوح لدى {company}} other {# مواضيع مفتوحة لدى {company}}} · حساب مجاني",
+            "barHintCity": "{count, plural, one {عرض مفتوح} other {# عروض مفتوحة}} {place, select, remote {عن بُعد} abroad {في الخارج} other {في {city}}} · حساب مجاني",
+            "hookCompany": "{count, plural, one {موضوع مفتوح} other {# مواضيع مفتوحة}} لدى {company}. أنشئ حسابًا مجانيًا وستجدها في فضائك.",
+            "hookCity": "{count, plural, one {عرض مفتوح} other {# عروض مفتوحة}} {place, select, remote {عن بُعد} abroad {في الخارج} other {في {city}}}. أنشئ حسابًا مجانيًا وستجدها في فضائك."
+        },
         "footer": {
             "about": "كل عروض تربصات مشاريع ختم الدروس في تونس في مكان واحد، سيرة ذاتية تتبع قواعد المشغّلين ورسالة لكل عرض.",
             "productTitle": "9itchi",

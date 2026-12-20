@@ -7,6 +7,7 @@ import { Select, type SelectProps } from '@/components/ui/Select'
 import { withFirstTouch } from '@/lib/attribution'
 import { cn } from '@/lib/cn'
 import { trackAuthStart } from '@/lib/track'
+import { rememberReturn, returnFromAddress } from './authReturn'
 
 const control = 'box-border h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-[15px] font-normal text-ink placeholder:text-ink-4'
 
@@ -67,7 +68,7 @@ const ssoClass =
 
 // accountUrl is the public account-api address: Google, Microsoft and LinkedIn sign-in must reach it directly
 // (its state cookie and callback live there, never behind the proxy).
-const accountUrl = () => (process.env.NEXT_PUBLIC_ACCOUNT_API_BASE_URL ?? '').replace(/\/$/, '')
+export const accountUrl = () => (process.env.NEXT_PUBLIC_ACCOUNT_API_BASE_URL ?? '').replace(/\/$/, '')
 
 // MicrosoftLogo is the four-square Microsoft mark (brand colours, hence the raw hex).
 function MicrosoftLogo() {
@@ -90,6 +91,8 @@ function SsoLink({ provider, flow, className, children }: { provider: 'google' |
             onClick={(e) => {
                 e.currentTarget.href = withFirstTouch(base)
                 trackAuthStart(flow, provider)
+                // The page the student was going to (callbackUrl of this address) is opened after the round trip.
+                rememberReturn(returnFromAddress(window.location.search))
             }}
             className={className}
         >

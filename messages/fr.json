@@ -3036,6 +3036,18 @@
             "readBook": "Crée ton compte pour la lire",
             "others": "Autres sujets chez {company}"
         },
+        "cta": {
+            "google": "Continuer avec Google",
+            "orEmail": "Plutôt avec un email",
+            "noteAccount": "Gratuit. Google nous donne seulement ton nom et ton email : pas de mot de passe, pas de spam.",
+            "noteSend": "Rien ne part sans toi : tes candidatures sont envoyées depuis ton propre Gmail.",
+            "barLabel": "Créer un compte gratuit",
+            "barHint": "Compte gratuit · tes candidatures partent de ton Gmail",
+            "barHintCompany": "{count, plural, one {# sujet ouvert chez {company}} other {# sujets ouverts chez {company}}} · compte gratuit",
+            "barHintCity": "{count, plural, one {# offre ouverte} other {# offres ouvertes}} {place, select, remote {en télétravail} abroad {à l’étranger} other {à {city}}} · compte gratuit",
+            "hookCompany": "{count, plural, one {# sujet ouvert} other {# sujets ouverts}} chez {company}. Crée ton compte gratuit et retrouve-les dans ton espace.",
+            "hookCity": "{count, plural, one {# offre ouverte} other {# offres ouvertes}} {place, select, remote {en télétravail} abroad {à l’étranger} other {à {city}}}. Crée ton compte gratuit et retrouve-les dans ton espace."
+        },
         "footer": {
             "about": "Toutes les offres de stage PFE de Tunisie au même endroit, un CV qui suit les règles des recruteurs et une lettre pour chaque offre.",
             "productTitle": "9itchi",
