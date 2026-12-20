@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { accountUrl } from '@/components/auth/shared/AuthForm'
 import { rememberReturn } from '@/components/auth/shared/authReturn'
 import { cn } from '@/lib/cn'
+import { withFirstTouch } from '@/lib/attribution'
 import { trackAuthStart } from '@/lib/track'
 
 // GoogleCta is the one-tap way in on the public pages: it goes straight to Google (account-api /auth/google), counts
@@ -11,12 +12,15 @@ import { trackAuthStart } from '@/lib/track'
 // e.g. the offer being read) so the way back opens it. `source` names the button in the event (data-track-label).
 export function GoogleCta({ to, source, className }: { to?: string; source: string; className?: string }) {
     const t = useTranslations('public.cta')
+    const base = `${accountUrl()}/auth/google`
     return (
         <a
-            href={`${accountUrl()}/auth/google`}
+            href={base}
             data-track="signup_cta"
             data-track-label={source}
-            onClick={() => {
+            onClick={(e) => {
+                // The first touch is read from the browser, so it is added when the link is clicked.
+                e.currentTarget.href = withFirstTouch(base)
                 trackAuthStart('signup', 'google')
                 rememberReturn(to)
             }}

@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { rememberReturn, returnFromAddress, takeReturn } from '@/components/auth/shared/authReturn'
+import { safeCallback } from '@/components/auth/shared/landing'
 import PublicOffer from '@/components/public/PublicOffer'
 import { CtaNote, GoogleCta, StickyCta } from '@/components/public/GoogleCta'
 import fr from '../../messages/fr.json'
@@ -50,6 +51,17 @@ describe('the way back after Google or Microsoft', () => {
         rememberReturn('/jobs/1')
         rememberReturn(undefined)
         expect(takeReturn()).toBeNull()
+    })
+    it('only keeps same-site paths', () => {
+        for (const bad of ['/\\evil.com', '//evil.com', '/\\/evil.com', 'https://evil.com', '/\t/evil.com', '/a\nb', '']) {
+            rememberReturn(bad)
+            expect(takeReturn(), bad).toBeNull()
+        }
+        store.set('auth_return', JSON.stringify({ path: '/\\evil.com', at: Date.now() }))
+        expect(takeReturn()).toBeNull()
+        expect(safeCallback('/ok?x=1')).toBe('/ok?x=1')
+        rememberReturn('/ok?x=1')
+        expect(takeReturn()).toBe('/ok?x=1')
     })
     it('reads the callbackUrl of the sign-in address', () => {
         expect(returnFromAddress('?callbackUrl=%2Fjobs%2F42')).toBe('/jobs/42')

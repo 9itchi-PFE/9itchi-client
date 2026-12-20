@@ -116,7 +116,8 @@ export default async function OfferList({ list, data, filters = {} }: { list: Li
             </main>
             <PublicFooter />
             <div aria-hidden className="h-28 lg:hidden" />
-            <StickyCta hint={hint} source="offers_bar" />        </div>
+            <StickyCta hint={hint} source="offers_bar" />
+        </div>
     )
 }
 
