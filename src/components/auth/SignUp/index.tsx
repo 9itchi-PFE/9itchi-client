@@ -55,7 +55,7 @@ const SignUp = () => {
         trackAuthStart('signup', 'password')
         try {
             const { data } = await AuthService.signUp({ name, email, password, school, language: locale })
-            track('signup_done')
+            track('signup_done', { provider: 'password' })
             const next = await afterSignUp(data, email)
             if (data.verification_required === false) {
                 setOpening(true)

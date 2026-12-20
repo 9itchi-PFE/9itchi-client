@@ -29,6 +29,7 @@ import { useMyCv, useResume, useResumes } from '@/hooks/useResumes'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { cn } from '@/lib/cn'
 import { mailboxName } from '@/lib/mailbox'
+import { trackQuotaHit } from '@/lib/track'
 import { quotaReason } from '@/utils/quota'
 import EmailService from '@/services/EmailService'
 import ResumeService from '@/services/ResumeService'
@@ -551,8 +552,10 @@ export default function ApplyScreen({ id }: { id: string }) {
             saveBlob(blob, file.filename)
             setDid((d) => ({ ...d, cv: true }))
         } catch (e) {
-            if (errorOf(e).status === 402) setModal('download')
-            else toast(tc('error'))
+            if (errorOf(e).status === 402) {
+                trackQuotaHit('cv_export')
+                setModal('download')
+            } else toast(tc('error'))
         } finally {
             setBusy(false)
         }

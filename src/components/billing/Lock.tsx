@@ -7,16 +7,17 @@ import { Icon } from '@/components/ui/icons'
 import { Modal } from '@/components/ui/Modal'
 import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/cn'
-import { pagePath, track } from '@/lib/track'
+import { pagePath, quotaReasonOf, track, trackQuotaHit, type QuotaReason } from '@/lib/track'
 
 // A Free student sees every section; only its actions are locked. A locked action shows a LockMark and opens the
 // subscription Paywall in a modal (PaywallProvider, in SectionGate) instead of acting. A 402 of an action opens it too.
-const PaywallContext = createContext<() => void>(() => {})
+const PaywallContext = createContext<(reason?: QuotaReason) => void>(() => {})
 
 export function PaywallProvider({ children }: PropsWithChildren) {
     const [open, setOpen] = useState(false)
-    const show = useCallback(() => {
-        track('paywall_open', { page: pagePath(window.location.pathname) })
+    const show = useCallback((reason?: QuotaReason) => {
+        if (reason) trackQuotaHit(reason)
+        track('paywall_open', { page: pagePath(window.location.pathname), ...(reason ? { reason } : {}) })
         setOpen(true)
     }, [])
     const close = useCallback(() => setOpen(false), [])
@@ -42,7 +43,9 @@ export function PaywallModal({ open, onClose }: { open: boolean; onClose: () => 
 // not read yet (nothing is locked meanwhile).
 export function useLock(...keys: string[]) {
     const { loading, opens } = useSections()
-    const paywall = useContext(PaywallContext)
+    const show = useContext(PaywallContext)
+    const reason = quotaReasonOf(keys)
+    const paywall = useCallback(() => show(reason), [show, reason])
     const locked = keys.length > 0 && !keys.some(opens)
     const guard =
         <A extends unknown[]>(fn: (...args: A) => unknown) =>

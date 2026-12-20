@@ -1,3 +1,5 @@
+import { isAxiosError } from 'axios'
+
 // Events sent to Umami (no cookies, no personal data). The script is on the page only when the server has
 // UMAMI_WEBSITE_ID (root layout); without it track does nothing. Never put a name, an email, CV text or a search
 // in an event: ids, enums and the page path (ids folded) only. The two automatic click events carry a link's target
@@ -39,6 +41,9 @@ export const TRACK_EVENTS = [
     'signup_start',
     'scroll_depth',
     'support_open',
+    'quota_hit',
+    'checkout_failed',
+    'offer_search',
 ] as const
 export type TrackEvent = (typeof TRACK_EVENTS)[number]
 
@@ -102,10 +107,18 @@ export function flushIdentity() {
     }
 }
 
-// beforeSend is the Umami script's data-before-send hook: it drops everything for an admin and for /admin pages, and
-// folds ids out of the page path so every offer is one page.
+const BOT_UA =
+    /\bbots?\b|crawl|spider|slurp|headless|phantomjs|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|googlebot|bingbot|yandex|baiduspider|duckduckbot|applebot|ahrefs|semrush|mj12bot|petalbot|bytespider|gptbot|claudebot|facebookexternalhit|python-requests|go-http-client|curl\/|wget\//i
+
+// isBot is true for an automated browser (navigator.webdriver) and for the usual crawler and headless user agents.
+export function isBot(ua = globalThis.navigator?.userAgent ?? '', webdriver = globalThis.navigator?.webdriver ?? false) {
+    return webdriver === true || BOT_UA.test(ua)
+}
+
+// beforeSend is the Umami script's data-before-send hook: it drops everything for an admin, for a bot and for /admin
+// pages, and folds ids out of the page path so every offer is one page.
 export function beforeSend(_type: string, payload: { url?: string }) {
-    if (adminSession) return false
+    if (adminSession || isBot()) return false
     if (typeof payload?.url !== 'string') return payload
     let path = payload.url
     try {
@@ -178,15 +191,76 @@ export function trackAuthStart(flow: 'signin' | 'signup', provider: 'password' |
     }
 }
 
-export function trackSigninDone(provider?: string) {
+// firstTime: the way back of Google, Microsoft or LinkedIn has no flag for a new account (account-api only sends the
+// tokens), so the caller passes what it can know: the student has no CV yet. That also counts a returning student who
+// never imported one, but only once per browser, and `inferred` says so.
+export function trackSigninDone(provider?: string, firstTime = false) {
     let from = provider
+    let seen = false
     try {
         from ??= sessionStorage.getItem(PROVIDER_KEY) ?? undefined
         sessionStorage.removeItem(PROVIDER_KEY)
+        if (firstTime) {
+            seen = localStorage.getItem(SIGNUP_KEY) === '1'
+            localStorage.setItem(SIGNUP_KEY, '1')
+        }
     } catch {
         // See trackAuthStart.
     }
     track('signin_done', { provider: from ?? 'oauth' })
+    if (firstTime && !seen) track('signup_done', { provider: from ?? 'oauth', inferred: 1 })
+}
+
+const SIGNUP_KEY = 'signup_done_oauth'
+
+// The limit that stopped the student: the section of the plan (useLock key) or a 402 of that thing.
+export const QUOTA_REASONS = ['books', 'cv_export', 'apply', 'ai', 'outreach', 'alerts'] as const
+export type QuotaReason = (typeof QUOTA_REASONS)[number]
+
+const LOCK_REASON: Record<string, QuotaReason> = {
+    app_books: 'books',
+    app_resumes: 'cv_export',
+    app_applications: 'apply',
+    app_outreach: 'outreach',
+    app_alerts: 'alerts',
+}
+
+// quotaReasonOf names the reason of a lock from its keys (the first one that is known; ai_* limits are 'ai').
+export function quotaReasonOf(keys: readonly string[]): QuotaReason | undefined {
+    for (const k of keys) {
+        const r = LOCK_REASON[k] ?? (k.startsWith('ai_') ? 'ai' : undefined)
+        if (r) return r
+    }
+}
+
+// trackQuotaHit counts a student stopped by the plan: a locked action (lock guard) or a 402 of a service.
+export function trackQuotaHit(reason: QuotaReason, page = pagePath(globalThis.location?.pathname ?? '/')) {
+    track('quota_hit', { reason, page })
+}
+
+// checkoutFailReason says why starting a checkout failed, from the HTTP answer only (never its text).
+export function checkoutFailReason(e: unknown): 'network' | 'promo' | 'auth' | 'gateway' | 'server' | 'plan' | 'other' {
+    if (!isAxiosError(e)) return 'other'
+    const status = e.response?.status
+    if (!status) return 'network'
+    if (status === 400 && /promo/i.test(String((e.response?.data as { error?: string } | undefined)?.error ?? ''))) return 'promo'
+    if (status === 401 || status === 403) return 'auth'
+    if (status === 502 || status === 503 || status === 504) return 'gateway'
+    if (status >= 500) return 'server'
+    if (status >= 400) return 'plan'
+    return 'other'
+}
+
+export function trackCheckoutFailed(e: unknown) {
+    track('checkout_failed', { reason: checkoutFailReason(e) })
+}
+
+// searchBucket groups a count of results so a search is never identified: 0, 1-5 or 6+.
+export const searchBucket = (total: number) => (total <= 0 ? '0' : total <= 5 ? '1-5' : '6+')
+
+// trackOfferSearch counts the outcome of a typed search (the page, the bucket of results), never its text.
+export function trackOfferSearch(total: number, page = pagePath(globalThis.location?.pathname ?? '/')) {
+    track('offer_search', { page, results: searchBucket(total) })
 }
 
 export const isPublicPage = (page: string) => /^\/$|^\/(offres|comment-ca-marche)(\/|$)/.test(page)

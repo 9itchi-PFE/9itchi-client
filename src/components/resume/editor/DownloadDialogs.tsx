@@ -10,7 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { resumeKeys } from '@/hooks/useResumes'
 import { usePlans } from '@/hooks/usePlans'
 import { cn } from '@/lib/cn'
-import { track } from '@/lib/track'
+import { track, trackQuotaHit } from '@/lib/track'
 import { errorStatus } from '@/services/ApiService'
 import ResumeService from '@/services/ResumeService'
 import type { Downloads, Resume } from '@/types/resume'
@@ -76,8 +76,10 @@ export default function DownloadDialogs({
             toast(t('toastSub', { file: file.filename, template: templateName }))
             close()
         } catch (err) {
-            if (errorStatus(err) === 402) setMode(subscriber ? 'limit' : 'pay')
-            else toast(tc('error'))
+            if (errorStatus(err) === 402) {
+                trackQuotaHit('cv_export')
+                setMode(subscriber ? 'limit' : 'pay')
+            } else toast(tc('error'))
         } finally {
             setBusy(false)
             qc.invalidateQueries({ queryKey: resumeKeys.downloads })
