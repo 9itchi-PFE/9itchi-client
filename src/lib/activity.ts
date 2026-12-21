@@ -3,6 +3,9 @@ import { pagePath } from '@/lib/track'
 export const ACTIVITY_INTERVAL_MS = 60_000
 export const ACTIVITY_MAX = 200
 
+// canPing: only a signed-in student (candidate with a service token) is pinged, never an admin nor a signed-out visitor.
+export const canPing = (role: string | undefined, token: string | undefined) => role === 'candidate' && !!token
+
 type Timers = {
     send: (page: string, interactions: number, leaving: boolean) => void
     intervalMs?: number

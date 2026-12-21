@@ -242,6 +242,7 @@ export default function PreferencesFlow() {
                                         <button
                                             key={o.label}
                                             type="button"
+                                            data-track-label={q.key === 'skills' ? 'pref_skill' : q.key === 'places' ? 'pref_place' : `pref_${q.key}`}
                                             aria-pressed={o.on}
                                             disabled={o.off}
                                             onClick={o.pick}

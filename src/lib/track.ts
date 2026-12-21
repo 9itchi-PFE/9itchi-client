@@ -6,8 +6,10 @@ import { isAxiosError } from 'axios'
 // gives a student (keyed HMAC of the user id, 16 hex characters): it goes to identify as the session's distinct id,
 // never into an event, and never the raw id, an email or a name. The automatic click events (link_click, button_click,
 // ui_click for tabs, menus, switches, summaries) carry a link's target path (no query, no fragment; an external link
-// only its host) and an element's own label (at most 40 characters). On pages where people's text shows (see
-// pageMode) only an element that declares data-track-label is counted, and inside data-track-ignore nothing is.
+// only its host) and a label that is never a person's text: a data-track-label, or the element's own text only when
+// it is exactly one of the app's fixed interface strings (see labelOf), else 'unlabelled'. On pages where people's
+// text shows (see pageMode) only an element that declares data-track-label is counted, and inside data-track-ignore
+// nothing is.
 // Sessions are segmented by role, plan name and language (identify). Nothing is counted for an admin.
 // TRACK_EVENTS is the whole list: a data-track="<event>" attribute outside it fires nothing. Data is enums and the
 // page path only (see Analytics for data-track-* attributes).
@@ -93,6 +95,15 @@ let waiting: Identity | null = null
 
 const TRACKING_ID = /^[0-9a-f]{16}$/
 
+// identityFor decides what to tell Umami from the session: null = signed out; undefined = not yet (a student waits for
+// the plan and for /users/me to answer, or fail, so one is not identified without the tracking_id first).
+export function identityFor(s: { role?: string; plan?: string; lang: string; meSettled: boolean; trackingId?: string }): Identity | null | undefined {
+    if (!s.role) return null
+    if (s.role === 'admin') return { role: 'admin', plan: 'admin', lang: s.lang }
+    if (s.role !== 'candidate' || !s.plan || !s.meSettled) return undefined
+    return { role: 'candidate', plan: s.plan, lang: s.lang, ...(s.trackingId ? { trackingId: s.trackingId } : {}) }
+}
+
 // identify tells Umami who is looking: role, plan name and language, plus the pseudonymous tracking_id as the
 // session's distinct id (Umami v2.13+ identify(id, data)); never an email, a name or the raw id. null = signed out.
 // An admin is not identified: it is just not counted. Asked again with the same values it does nothing; asked
@@ -144,11 +155,11 @@ export function beforeSend(_type: string, payload: { url?: string }) {
 }
 
 // pageMode says how much of a page's clicks are counted: 'off' for the admin pages (nothing), 'labelled' where
-// people's own text shows (CV editor, email compose, support chat, profile settings: only an element that declares
-// data-track-label, a fixed string, is counted, never its text), 'free' elsewhere (label = data-track-label,
-// aria-label or the element's own text).
+// people's own text shows (CV editor and templates, preferences, apply, email compose, support chat, profile
+// settings: only an element that declares data-track-label, a fixed string, is counted, never its text), 'free'
+// elsewhere (see labelOf for what a label can be).
 export type PageMode = 'off' | 'labelled' | 'free'
-const LABELLED_PAGES = /^\/support(\/|$)|^\/resumes\/:id|^\/emails\/compose|^\/settings$/
+const LABELLED_PAGES = /^\/support(\/|$)|^\/resumes\/:id|^\/resumes\/templates|^\/preferences|^\/jobs\/:id\/apply|^\/emails\/compose|^\/settings$/
 export const pageMode = (page: string): PageMode => (isAdminPath(page) ? 'off' : LABELLED_PAGES.test(page) ? 'labelled' : 'free')
 export const isIgnoredPage = (page: string) => pageMode(page) !== 'free'
 
@@ -175,13 +186,48 @@ export function clickKind(el: Element): UiKind | 'link' | 'button' | null {
     return 'other'
 }
 
-// labelOf is the label of an element: its data-track-label, else (declaredOnly false) its aria-label, else its
-// visible text, at most 40 characters. declaredOnly gives '' without a data-track-label.
+export const UNLABELLED = 'unlabelled'
+const normalizeText = (s: string) => s.replace(/\s+/g, ' ').trim()
+
+// The app's own fixed texts in the current language (every message without a placeholder), set by Analytics. A text
+// that carries a name, a company, a place or a CV line is never one of them.
+let uiStrings: ReadonlySet<string> = new Set()
+export const setUiStrings = (set: ReadonlySet<string>) => {
+    uiStrings = set
+}
+
+// buildUiStrings flattens next-intl messages into the set of normalized strings that have no ICU placeholder ({...}).
+export function buildUiStrings(messages: unknown): Set<string> {
+    const out = new Set<string>()
+    const walk = (node: unknown) => {
+        if (typeof node === 'string') {
+            if (node.includes('{')) return
+            const s = normalizeText(node)
+            if (s) out.add(s)
+        } else if (node && typeof node === 'object') {
+            for (const v of Object.values(node)) walk(v)
+        }
+    }
+    walk(messages)
+    return out
+}
+
+const PRIVATE = '[data-track-ignore], [data-track-private]'
+
+// labelOf is the label of a clicked element, never anything a person wrote: its data-track-label (a fixed string
+// the code declares), else its aria-label or its visible text but only when it is EXACTLY one of the app's own texts
+// (uiStrings), else 'unlabelled'. An element that holds a data-track-ignore / data-track-private subtree (the chat,
+// a CV preview) never has its text read. At most 40 characters. declaredOnly gives '' without a data-track-label.
 export function labelOf(el: HTMLElement, declaredOnly = false) {
     const own = el.dataset.trackLabel
     if (own) return own.slice(0, 40)
     if (declaredOnly) return ''
-    return (el.getAttribute('aria-label') || (el.textContent ?? '').replace(/\s+/g, ' ').trim()).slice(0, 40)
+    if (el.querySelector(PRIVATE)) return UNLABELLED
+    for (const candidate of [el.getAttribute('aria-label'), el.textContent]) {
+        const s = normalizeText(candidate ?? '')
+        if (s && uiStrings.has(s)) return s.slice(0, 40)
+    }
+    return UNLABELLED
 }
 
 function linkTarget(a: Element, origin: string) {
@@ -223,7 +269,7 @@ export function resetAutoEvents() {
 // control (ui_click: kind tab, menu, toggle, summary or other, its label and, for a link, where it goes), unless an
 // element on the way up says data-track-ignore, the page is 'off' (pageMode), the click is on a field or an option of
 // a list, or the element has its own data-track (the declared event wins). On a 'labelled' page, and for a
-// dropdown list trigger, only an element with a data-track-label counts.
+// dropdown list trigger, only an element with a data-track-label counts; elsewhere the label comes from labelOf.
 export function autoClick(target: Element | null, page: string, origin = globalThis.location?.origin ?? '', now = Date.now()) {
     const mode = pageMode(page)
     if (!target || mode === 'off' || target.closest('[data-track]') || target.closest('[data-track-ignore]') || target.closest('input, textarea, select, [role="option"], [role="combobox"]')) return

@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { useSessionContext } from '@/components/auth/AuthProvider/SessionContext'
-import { activityBatcher } from '@/lib/activity'
+import { activityBatcher, canPing } from '@/lib/activity'
 import ActivityService from '@/services/ActivityService'
 
 // ActivityPing tells account-api (first party, no Umami) that a signed-in student is really using the site: every
@@ -13,7 +13,7 @@ import ActivityService from '@/services/ActivityService'
 export default function ActivityPing() {
     const { user, token } = useSessionContext()
     const pathname = usePathname()
-    const active = user?.role === 'candidate' && !!token
+    const active = canPing(user?.role, token)
     const batcher = useRef<ReturnType<typeof activityBatcher> | null>(null)
 
     useEffect(() => {

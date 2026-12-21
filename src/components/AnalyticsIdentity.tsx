@@ -5,7 +5,7 @@ import { useLocale } from 'next-intl'
 import { useSessionContext } from '@/components/auth/AuthProvider/SessionContext'
 import { useMe } from '@/hooks/useAccount'
 import { useMySubscription } from '@/hooks/usePlans'
-import { identify } from '@/lib/track'
+import { identify, identityFor } from '@/lib/track'
 
 // AnalyticsIdentity tells Umami who is looking: role, plan name, language and the pseudonymous tracking_id of the
 // account (never an email, a name or the raw id), so the board can be filtered and one student followed. Again when
@@ -21,9 +21,8 @@ export default function AnalyticsIdentity() {
     const meSettled = me.isSuccess || me.isError
     const trackingId = me.data?.tracking_id
     useEffect(() => {
-        if (!role) identify(null)
-        else if (role === 'admin') identify({ role, plan: 'admin', lang })
-        else if (plan && meSettled) identify({ role, plan, lang, ...(trackingId ? { trackingId } : {}) })
+        const who = identityFor({ role, plan, lang, meSettled, trackingId })
+        if (who !== undefined) identify(who)
     }, [role, plan, lang, meSettled, trackingId])
     return null
 }

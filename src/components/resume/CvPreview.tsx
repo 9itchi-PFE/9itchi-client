@@ -78,7 +78,7 @@ export default function CvPreview({ content, layout, language, photoUrl, highlig
 
     const Body = layout === 'compact' ? Compact : Classic
     return (
-        <div ref={box} className={cn('relative w-full', className)} style={{ height: height * scale }}>
+        <div ref={box} data-track-private className={cn('relative w-full', className)} style={{ height: height * scale }}>
             <article
                 ref={paper}
                 lang={language}

@@ -136,6 +136,7 @@ export default function OfferCard({
         >
             <button
                 type="button"
+                data-track-label="offer_select"
                 onClick={onSelect}
                 aria-pressed={selected}
                 className="flex min-w-0 flex-1 cursor-pointer gap-4 border-0 bg-transparent p-0 text-start"
@@ -182,6 +183,7 @@ export default function OfferCard({
             <button
                 type="button"
                 onClick={onToggleSave}
+                data-track-label="offer_save_btn"
                 aria-pressed={job.saved}
                 aria-label={t('save', { company: job.company })}
                 className="-me-1.5 -mt-1.5 flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ink hover:bg-fill"

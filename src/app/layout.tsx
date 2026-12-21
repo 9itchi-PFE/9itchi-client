@@ -53,8 +53,8 @@ export default async function RootLayout({ children }: PropsWithChildren) {
                             </AxiosProvider>
                         </QueryProvider>
                     </AuthProvider>
+                    {umami && <Analytics websiteId={umami} domain={new URL(siteUrl()).hostname} />}
                 </NextIntlClientProvider>
-                {umami && <Analytics websiteId={umami} domain={new URL(siteUrl()).hostname} />}
             </body>
         </html>
     )

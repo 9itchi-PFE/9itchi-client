@@ -1026,7 +1026,7 @@
         "forgot": "Forgot your password?",
         "login": "Sign in",
         "signup": "Create my account",
-        "legal": "By creating your account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>. We never share your CV without your action. Your activity on the site (pages visited, buttons clicked, time on page) is recorded per account to improve the service and to help you when needed, never the content of your CVs, your messages or anything you type; it is deleted or anonymised when your account is deleted.",
+        "legal": "By creating your account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>. We never share your CV without your action. Your activity on the site (pages visited, buttons used, time on page) is recorded per account to improve the service and to help you when needed, never the content of your CVs, your messages or what you type. Our own activity record is deleted with your account, and the identifier used in our analytics is a pseudonym that can no longer be linked to you once your account is deleted.",
         "errCredentials": "Wrong email or password.",
         "errSuspended": "This account is suspended. Write to us from the help page.",
         "errExists": "An account already exists with this email. Sign in.",

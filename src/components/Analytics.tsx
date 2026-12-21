@@ -2,8 +2,9 @@
 
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef } from 'react'
-import { autoClick, beforeSend, flushIdentity, isPublicPage, pagePath, pageTimer, track, trackDeclared, trackPageTime, trackUiError } from '@/lib/track'
+import { useEffect, useMemo, useRef } from 'react'
+import { useLocale, useMessages } from 'next-intl'
+import { autoClick, beforeSend, buildUiStrings, flushIdentity, isPublicPage, pagePath, pageTimer, setUiStrings, track, trackDeclared, trackPageTime, trackUiError } from '@/lib/track'
 
 // Analytics loads Umami (page views, no cookies) and counts clicks:
 //  - a click on a sign-up link is signup_cta, with the page it came from;
@@ -17,6 +18,11 @@ import { autoClick, beforeSend, flushIdentity, isPublicPage, pagePath, pageTimer
 // is dropped by beforeSend, which also drops bots (navigator.webdriver, crawler and headless user agents). domain: only that host is counted, so local and test runs add nothing.
 export default function Analytics({ websiteId, domain }: { websiteId: string; domain: string }) {
     const pathname = usePathname()
+    // The interface texts of the current language: the only texts a click label may repeat (see labelOf in lib/track).
+    const messages = useMessages()
+    const locale = useLocale()
+    const uiStrings = useMemo(() => buildUiStrings(messages), [messages, locale])
+    setUiStrings(uiStrings)
     // The Script reads the hook by its global name; set it before the script can load.
     if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).umamiBeforeSend = beforeSend
 

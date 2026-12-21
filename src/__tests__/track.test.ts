@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError } from 'axios'
-import { TRACK_EVENTS, autoClick, beforeSend, checkoutFailReason, identify, isBot, isPublicPage, pageMode, pagePath, pageTimer, quotaReasonOf, resetAutoEvents, resetUiErrors, searchBucket, timeBucket, track, trackAuthStart, trackCheckoutFailed, trackCheckoutReturn, trackDeclared, trackOfferSearch, trackPageTime, trackQuotaHit, trackSigninDone, trackUiError } from '@/lib/track'
+import { TRACK_EVENTS, autoClick, beforeSend, checkoutFailReason, identify, isBot, isPublicPage, pageMode, pagePath, pageTimer, quotaReasonOf, resetAutoEvents, resetUiErrors, searchBucket, setUiStrings, timeBucket, track, trackAuthStart, trackCheckoutFailed, trackCheckoutReturn, trackDeclared, trackOfferSearch, trackPageTime, trackQuotaHit, trackSigninDone, trackUiError } from '@/lib/track'
 
 describe('track', () => {
     afterEach(() => {
@@ -146,14 +146,14 @@ describe('identify', () => {
 })
 
 // A stand-in for a DOM element: closest answers from the selectors it is given (the control is what the click landed on).
-type Control = { tag?: string; role?: string; href?: string; label?: string; aria?: string; text?: string; popup?: string; input?: boolean }
+type Control = { tag?: string; role?: string; href?: string; label?: string; aria?: string; text?: string; popup?: string; input?: boolean; private?: boolean }
 const el = (o: { declared?: boolean; ignore?: boolean; field?: boolean; control?: Control }) => {
     const c = o.control
     const control = c && {
         tagName: (c.tag ?? 'div').toUpperCase(),
         dataset: { trackLabel: c.label },
         getAttribute: (n: string) => ({ href: c.href, role: c.role, 'aria-label': c.aria, 'aria-haspopup': c.popup })[n] ?? null,
-        querySelector: () => (c.input ? {} : null),
+        querySelector: (s: string) => ((s.includes('input') ? c.input : s.includes('data-track-private') ? c.private : false) ? {} : null),
         textContent: c.text ?? '',
     }
     const found: Record<string, unknown> = {
@@ -174,9 +174,11 @@ describe('autoClick', () => {
     beforeEach(() => {
         u = withUmami()
         resetAutoEvents()
+        setUiStrings(new Set(['Save', 'Save it', 'Close', 'Applied 12', 'Billing', 'Alerts', 'How much does it cost?', 'Remote', 'Account']))
     })
     afterEach(() => {
         delete (globalThis as unknown as { umami?: unknown }).umami
+        setUiStrings(new Set())
     })
     const O = 'https://9itchi-pfe.com'
 
@@ -190,11 +192,26 @@ describe('autoClick', () => {
         ])
     })
 
-    it('labels a button by data-track-label, then aria-label, then its text cut to 40 characters', () => {
+    it('labels a button by data-track-label, else by its aria-label or text when that is an interface string, else unlabelled', () => {
         click(el({ control: button({ label: 'save', aria: 'Save', text: 'Save it' }) }), '/jobs')
         click(el({ control: button({ aria: 'Close', text: 'x' }) }), '/jobs')
+        click(el({ control: button({ aria: 'Save Acme Corp', text: '  Save   it ' }) }), '/jobs')
         click(el({ control: button({ text: '  A very   long label that goes on and on and on forever  ' }) }), '/jobs')
-        expect(u.track.mock.calls.map((c) => c[1].label)).toEqual(['save', 'Close', 'A very long label that goes on and on an'])
+        click(el({ control: button({}) }), '/jobs')
+        expect(u.track.mock.calls.map((c) => c[1].label)).toEqual(['save', 'Close', 'Save it', 'unlabelled', 'unlabelled'])
+    })
+
+    it('never reads the text of an element that holds a private subtree', () => {
+        click(el({ control: button({ text: 'Save', private: true }) }), '/jobs')
+        expect(u.track.mock.calls.map((c) => c[1].label)).toEqual(['unlabelled'])
+    })
+
+    it('reports a text longer than 40 characters only when it is exactly an interface string, cut to 40', () => {
+        const long = 'This is one of the interface texts and it is rather long'
+        setUiStrings(new Set([long]))
+        click(el({ control: button({ text: long }) }), '/jobs')
+        click(el({ control: button({ text: `${long} for Jane` }) }), '/jobs')
+        expect(u.track.mock.calls.map((c) => c[1].label)).toEqual([long.slice(0, 40), 'unlabelled'])
     })
 
     it('stays silent for data-track-ignore, fields, declared events and admin pages', () => {
@@ -259,7 +276,7 @@ describe('autoClick', () => {
         expect(u.track).toHaveBeenCalledTimes(2)
         resetAutoEvents()
         u.track.mockClear()
-        for (let i = 0; i < 250; i++) autoClick(el({ control: button({ text: `b${i}` }) }), '/jobs', O, 5000 + i)
+        for (let i = 0; i < 250; i++) autoClick(el({ control: button({ label: `b${i}` }) }), '/jobs', O, 5000 + i)
         expect(u.track).toHaveBeenCalledTimes(200)
     })
 })
@@ -271,7 +288,10 @@ describe('pageMode', () => {
         expect(pageMode('/resumes/:id/check')).toBe('labelled')
         expect(pageMode('/resumes')).toBe('free')
         expect(pageMode('/settings/billing')).toBe('free')
-        expect(pageMode('/jobs/:id/apply')).toBe('free')
+        expect(pageMode('/jobs/:id/apply')).toBe('labelled')
+        expect(pageMode('/resumes/templates')).toBe('labelled')
+        expect(pageMode('/preferences')).toBe('labelled')
+        expect(pageMode('/jobs/:id')).toBe('free')
     })
 })
 

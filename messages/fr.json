@@ -1026,7 +1026,7 @@
         "forgot": "Mot de passe oublié ?",
         "login": "Se connecter",
         "signup": "Créer mon compte",
-        "legal": "En créant ton compte, tu acceptes les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>. On ne partage jamais ton CV sans ton action. Ton activité sur le site (pages vues, boutons cliqués, temps passé) est enregistrée par compte pour améliorer le service et t’aider en cas de besoin, jamais le contenu de tes CV, de tes messages ni ce que tu écris ; elle est supprimée ou anonymisée quand ton compte est supprimé.",
+        "legal": "En créant ton compte, tu acceptes les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>. On ne partage jamais ton CV sans ton action. Ton activité sur le site (pages vues, boutons utilisés, temps passé) est enregistrée par compte pour améliorer le service et t’aider en cas de besoin, jamais le contenu de tes CV, de tes messages ni ce que tu écris. Notre propre historique d’activité est supprimé avec ton compte, et l’identifiant de nos statistiques est un pseudonyme qui ne peut plus être relié à toi une fois ton compte supprimé.",
         "errCredentials": "Email ou mot de passe incorrect.",
         "errSuspended": "Ce compte est suspendu. Écris-nous depuis la page d’aide.",
         "errExists": "Un compte existe déjà avec cet email. Connecte-toi.",
