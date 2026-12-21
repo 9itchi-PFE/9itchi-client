@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { Segmented } from '@/components/ui/Segmented'
 import { useAdminUsers } from '@/hooks/useAdminUsers'
 import { cn } from '@/lib/cn'
 import type { UserStatus } from '@/types/user'
+import { ActivityBadge, useWhen } from './ActivityParts'
+import StudentsTabs from './StudentsTabs'
 import { pages, studentsQuery } from './students'
 
 export const statusPill = (status: string) => (status === 'active' ? 'bg-ok-bg text-ok-fg' : 'bg-[#FEF3F2] text-[#B42318]')
@@ -15,7 +17,7 @@ export const statusPill = (status: string) => (status === 'active' ? 'bg-ok-bg t
 // StudentsScreen is « Étudiants »: every student account, searched by name or email, with its state.
 export default function StudentsScreen() {
     const t = useTranslations('admin')
-    const format = useFormatter()
+    const when = useWhen()
     const [typed, setTyped] = useState('')
     const [search, setSearch] = useState('')
     const [status, setStatus] = useState<UserStatus>('')
@@ -31,13 +33,14 @@ export default function StudentsScreen() {
 
     const { data, isLoading, isError, isPlaceholderData } = useAdminUsers(studentsQuery(search, status, page))
     const last = pages(data?.total ?? 0)
-    const cols = 'grid grid-cols-[1.6fr_1.2fr_1.3fr_.8fr_100px] items-center gap-3 px-4'
+    const cols = 'grid grid-cols-[1.5fr_1fr_1.2fr_1.4fr_.8fr_100px] items-center gap-3 px-4'
     return (
         <div className="mx-auto flex max-w-[1376px] flex-col gap-6 px-8 pb-16 pt-6 md:px-[60px]">
             <div className="flex flex-col gap-2">
                 <h1 className="m-0 font-display text-[40px] font-extrabold leading-[1.05] tracking-tightish">{t('studentsTitle')}</h1>
                 <p className="m-0 max-w-[760px] text-base leading-[1.55] text-ink-3">{t('studentsSubtitle')}</p>
             </div>
+            <StudentsTabs current="list" />
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <Segmented
                     label={t('studentsFilter')}
@@ -74,10 +77,15 @@ export default function StudentsScreen() {
                     aria-busy={isPlaceholderData}
                     className={cn('overflow-x-auto', isPlaceholderData && 'opacity-60')}
                 >
-                    <div role="row" className={cn(cols, 'min-w-[820px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
+                    <div role="row" className={cn(cols, 'min-w-[960px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
                         <span role="columnheader">{t('colStudent')}</span>
                         <span role="columnheader">{t('colSchool')}</span>
-                        <span role="columnheader">{t('colLastLogin')}</span>
+                        <span role="columnheader" title={t('actTipDiff')}>
+                            {t('colLastLogin')}
+                        </span>
+                        <span role="columnheader" title={t('actTipDiff')}>
+                            {t('colLastActive')}
+                        </span>
                         <span role="columnheader">{t('colState')}</span>
                         <span role="columnheader" className="sr-only">
                             {t('studentOpen')}
@@ -89,7 +97,7 @@ export default function StudentsScreen() {
                         <p className="m-0 px-4 py-6 text-sm text-ink-3">{search || status ? t('studentsNoMatch') : t('studentsNone')}</p>
                     ) : null}
                     {data?.items.map((u) => (
-                        <div role="row" key={u.id} className={cn(cols, 'min-w-[820px] border-b border-line-soft py-3.5 text-[14.5px]')}>
+                        <div role="row" key={u.id} className={cn(cols, 'min-w-[960px] border-b border-line-soft py-3.5 text-[14.5px]')}>
                             <span role="cell" className="min-w-0">
                                 <bdi className="block truncate font-bold">{u.name || '–'}</bdi>
                                 <span dir="ltr" className="block truncate text-start text-xs text-ink-3">
@@ -99,16 +107,10 @@ export default function StudentsScreen() {
                             <span role="cell" className="min-w-0 truncate">
                                 {u.school || '–'}
                             </span>
-                            <span role="cell">
-                                {u.last_login_at
-                                    ? format.dateTime(new Date(u.last_login_at), {
-                                          day: 'numeric',
-                                          month: 'short',
-                                          year: 'numeric',
-                                          hour: '2-digit',
-                                          minute: '2-digit',
-                                      })
-                                    : '–'}
+                            <span role="cell">{when(u.last_login_at)}</span>
+                            <span role="cell" className="flex min-w-0 flex-col items-start gap-1">
+                                <span title={t('actTipDiff')}>{when(u.last_active_at)}</span>
+                                <ActivityBadge lastLogin={u.last_login_at} lastActive={u.last_active_at} />
                             </span>
                             <span role="cell">
                                 <span className={cn('inline-block rounded-full px-2.5 py-[3px] text-[13px] font-semibold', statusPill(u.status))}>

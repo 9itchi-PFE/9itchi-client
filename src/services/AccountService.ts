@@ -1,5 +1,5 @@
 import type { School, SchoolInput, SchoolNames } from '@/types/school'
-import type { AdminUser, Me, MeInput, UserList, UserNote, UserQuery, VerificationExemption } from '@/types/user'
+import type { ActivityOverview, AdminUser, Me, MeInput, UserActivity, UserList, UserNote, UserQuery, VerificationExemption } from '@/types/user'
 import { api } from './ApiService'
 
 const AccountService = {
@@ -33,6 +33,9 @@ const AccountService = {
     getUserNote: (id: string) => api('account').get<UserNote>(`/admin/users/${id}/note`),
     setUserNote: (id: string, note: string) => api('account').put<UserNote>(`/admin/users/${id}/note`, { note }),
     deleteUser: (id: string) => api('account').delete(`/admin/users/${id}`),
+    // What a student did over the last `days` days (admin), and every student with their activity, latest first.
+    userActivity: (id: string, days: number) => api('account').get<UserActivity>(`/admin/users/${id}/activity`, { params: { days } }),
+    activityOverview: (params: { days: number; page: number; limit: number }) => api('account').get<ActivityOverview>(`/admin/activity/overview`, { params }),
     // The schools students choose from: the list is public, the team adds, renames and removes them.
     listSchools: () => api('account').get<{ items: School[] }>(`/schools`),
     createSchool: (data: SchoolInput) => api('account').post<School>(`/admin/schools`, data),
