@@ -63,6 +63,7 @@ let authToken: string | undefined
 export const setAuthToken = (token: string | undefined) => {
     authToken = token
 }
+export const getAuthToken = () => authToken
 
 // Calls made while the session is still loading wait for it (at most a few seconds), so a page opened
 // directly does not send its first requests without a token.

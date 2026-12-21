@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react'
+import ActivityPing from '@/components/ActivityPing'
 import OfferBanner from '@/components/billing/OfferBanner'
 import RenewalBanner from '@/components/billing/RenewalBanner'
 import SectionGate from '@/components/billing/SectionGate'
@@ -20,6 +21,7 @@ export default function StudentLayout({ children }: PropsWithChildren) {
                     <SectionGate>{children}</SectionGate>
                 </main>
                 <SupportLauncher />
+                <ActivityPing />
             </div>
         </NotificationsProvider>
     )
