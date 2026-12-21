@@ -1582,7 +1582,7 @@
         "srcOther": "Other (beyond the first 50)",
         "funTitle": "Funnel by source",
         "funNote": "Cohort: the students who signed up during the period, followed up to today (a step reached after the period counts). Each % is the share of the previous step; in brackets, the share of those who signed up.",
-        "funOld": "Students with no known source (older account, or arrived with no recorded visit) are counted under “Unknown”. Students who signed up before sources were tracked are in no cohort.",
+        "funOld": "“Unknown” = students who signed up with no recorded first visit (older app version, or nothing stored). Accounts created before sources were tracked are in no cohort.",
         "funPaidNote": "A student can pay without having applied: the “Paid” step can pass 100% of the previous one.",
         "funError": "Could not read the funnel.",
         "funNone": "Nobody signed up over the period.",

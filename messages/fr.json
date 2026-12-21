@@ -1582,7 +1582,7 @@
         "srcOther": "Autres (hors des 50 premières)",
         "funTitle": "Entonnoir par source",
         "funNote": "Cohorte : les élèves inscrits sur la période, suivis jusqu’à aujourd’hui (une étape atteinte après la période compte). Chaque % est la part de l’étape précédente ; entre parenthèses, la part des inscrits.",
-        "funOld": "Les élèves sans source connue (compte ancien, ou arrivé sans visite enregistrée) sont comptés sous « Inconnue ». Les inscrits d’avant le suivi des sources ne sont dans aucune cohorte.",
+        "funOld": "« Inconnue » = les élèves inscrits sans première visite enregistrée (ancienne version de l’app ou rien en mémoire). Les comptes créés avant le suivi des sources ne sont dans aucune cohorte.",
         "funPaidNote": "Un élève peut payer sans avoir candidaté : l’étape « Payé » peut dépasser 100 % de la précédente.",
         "funError": "Impossible de lire l’entonnoir.",
         "funNone": "Aucun inscrit sur la période.",
