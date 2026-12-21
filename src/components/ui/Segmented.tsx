@@ -7,6 +7,7 @@ export function Segmented<T extends string>({
     onChange,
     label,
     role = 'tablist',
+    track,
     className,
     itemClassName,
 }: {
@@ -15,6 +16,9 @@ export function Segmented<T extends string>({
     onChange: (v: T) => void
     label: string
     role?: 'tablist' | 'radiogroup'
+    // track: prefix of the data-track-label of each option (`${track}_${value}`; values must be fixed strings), for
+    // pages where the visible text is not counted.
+    track?: string
     className?: string
     itemClassName?: string
 }) {
@@ -27,6 +31,7 @@ export function Segmented<T extends string>({
                         key={o.value}
                         type="button"
                         role={role === 'tablist' ? 'tab' : 'radio'}
+                        data-track-label={track ? `${track}_${o.value}` : undefined}
                         aria-selected={role === 'tablist' ? on : undefined}
                         aria-checked={role === 'radiogroup' ? on : undefined}
                         disabled={o.disabled}

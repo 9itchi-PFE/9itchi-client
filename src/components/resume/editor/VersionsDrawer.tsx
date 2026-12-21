@@ -119,6 +119,7 @@ export default function VersionsDrawer({
     return (
         <Drawer open={open} onClose={onClose} title={t('title')}>
             <Segmented
+                track="cv_versions"
                 label={t('tabsLabel')}
                 value={tab}
                 onChange={setTab}
@@ -210,6 +211,7 @@ export default function VersionsDrawer({
                                         <Button
                                             variant="secondary"
                                             size="sm"
+                                            data-track-label="cv_version_open"
                                             className="text-ink-2"
                                             onClick={() => {
                                                 onClose()
@@ -224,6 +226,7 @@ export default function VersionsDrawer({
                                         <Button
                                             variant="secondary"
                                             size="sm"
+                                            data-track-label="cv_version_duplicate"
                                             className="text-ink-2"
                                             onClick={() => copy(v.id, t('copyOf', { name: v.title }), t('toastCopy'))}
                                         >
@@ -234,6 +237,7 @@ export default function VersionsDrawer({
                                         <Button
                                             variant="secondary"
                                             size="sm"
+                                            data-track-label="cv_version_choose"
                                             className="text-ink-2"
                                             disabled={choose.isPending}
                                             onClick={() =>
@@ -249,6 +253,7 @@ export default function VersionsDrawer({
                                         <Button
                                             variant="secondary"
                                             size="sm"
+                                            data-track-label="cv_version_rename"
                                             className="text-ink-2"
                                             onClick={() => {
                                                 setName(v.title)
@@ -265,6 +270,7 @@ export default function VersionsDrawer({
                     {isSubscriber ? (
                         <Button
                             variant="dashed"
+                            data-track-label="cv_version_new"
                             className="h-[46px] text-[14.5px]"
                             onClick={async () => {
                                 const r = await copy(resume.id, t('newName', { n: resumes.length + 1 }), t('toastNew'))
@@ -299,7 +305,7 @@ export default function VersionsDrawer({
                                 <strong className="text-[14.5px] font-semibold">{t(`labels.${knownLabels.includes(h.label) ? h.label : 'other'}`)}</strong>
                                 <span className="text-[13px] text-ink-3">{stamp(h.created_at)}</span>
                             </span>
-                            <Button variant="secondary" size="sm" className="text-ink-2" onClick={() => restore(h.id, h.created_at)}>
+                            <Button variant="secondary" size="sm" data-track-label="cv_version_restore" className="text-ink-2" onClick={() => restore(h.id, h.created_at)}>
                                 {t('restore')}
                             </Button>
                         </div>

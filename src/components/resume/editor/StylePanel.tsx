@@ -49,6 +49,7 @@ export default function StylePanel({ style, layout, onChange }: Props) {
                         key={k}
                         type="button"
                         role="tab"
+                        data-track-label={`cv_style_${k}`}
                         aria-selected={cat === k}
                         onClick={() => setCat(k)}
                         className={`h-9 flex-auto cursor-pointer whitespace-nowrap rounded-[9px] border-0 px-2 text-[13px] font-semibold ${cat === k ? 'bg-white text-ink shadow-[0_1px_2px_rgba(16,24,40,.1)]' : 'bg-transparent text-ink-3 hover:text-ink'}`}
@@ -404,6 +405,7 @@ function FontPicker({ value, onChange }: { value: BodyFont; onChange: (v: BodyFo
                     key={k}
                     type="button"
                     role="radio"
+                    data-track-label="cv_style_option"
                     aria-checked={value === k}
                     onClick={() => onChange(k)}
                     style={{ fontFamily: BODY_FONTS[k].stack || '"Source Sans 3 Variable",sans-serif' }}
@@ -514,6 +516,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
                     <button
                         key={c}
                         type="button"
+                        data-track-label="cv_style_color"
                         aria-label={c}
                         onClick={() => onChange(c)}
                         style={{ background: c }}
@@ -552,6 +555,7 @@ const TextStyle = ({ label, value, onChange }: { label: string; value?: TextStyl
                 key={k}
                 type="button"
                 role="radio"
+                data-track-label="cv_style_swatch"
                 aria-checked={value === k}
                 aria-label={k}
                 onClick={() => onChange(value === k ? undefined : k)}

@@ -267,7 +267,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="secondary" onClick={() => setVersionsOpen(true)}>
+                    <Button variant="secondary" data-track-label="cv_versions" onClick={() => setVersionsOpen(true)}>
                         <Icon name="history" />
                         {t('versions', { count: resumes?.total ?? 1 })}
                     </Button>
@@ -275,6 +275,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                         <ButtonLink
                             variant="secondary"
                             href="/resumes/import"
+                            data-track-label="cv_import"
                             className="hover:text-ink"
                             onClick={(e) => {
                                 if (!sectionLock.locked) return
@@ -289,6 +290,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                     <ButtonLink
                         variant="secondary"
                         href={serverLocked ? '#' : `/resumes/templates?cv=${id}`}
+                        data-track-label="cv_template"
                         className={cn('hover:text-ink', serverLocked && 'pointer-events-none opacity-50')}
                         aria-label={t('template', { name: templateName })}
                         aria-disabled={serverLocked || undefined}
@@ -315,6 +317,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                     </ButtonLink>
                     <Segmented
                         role="radiogroup"
+                        track="cv_lang"
                         label={t('cvLanguage')}
                         value={cvLang}
                         onChange={() => toast(t('translateSoon'))}
@@ -323,7 +326,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                             { value: 'en', label: 'EN', disabled: cvLang !== 'en', title: cvLang !== 'en' ? t('translateSoon') : undefined },
                         ]}
                     />
-                    <Button onClick={openDownload}>
+                    <Button data-track-label="cv_download" onClick={openDownload}>
                         {sectionLock.locked ? <LockMark className="text-lime" /> : <Icon name="download" stroke="#D6F25E" />}
                         {t('download')}
                     </Button>
@@ -338,13 +341,14 @@ function Editor({ resume: initial }: { resume: Resume }) {
                     </span>
                     <span className="text-sm leading-normal text-ink-3">{byPlan ? tv('planText') : tv('lockedText')}</span>
                     <div className="flex flex-wrap items-center gap-3">
-                        <ButtonLink href="/settings/billing" size="sm">
+                        <ButtonLink href="/settings/billing" size="sm" data-track-label="cv_upgrade">
                             {tv('freeLink')}
                         </ButtonLink>
                         {byPlan ? null : (
                             <Button
                                 variant="secondary"
                                 size="sm"
+                                data-track-label="cv_choose"
                                 disabled={choose.isPending}
                                 onClick={() =>
                                     choose.mutate(id, {
@@ -369,6 +373,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                         key={k}
                         type="button"
                         role="tab"
+                        data-track-label={`cv_tab_${k}`}
                         aria-selected={tab === k}
                         onClick={() => setTab(k)}
                         className={cn(
@@ -432,6 +437,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                                                 <button
                                                     type="button"
                                                     aria-expanded={on}
+                                                    data-track-label="cv_section"
                                                     aria-keyshortcuts={pinned ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
                                                     onKeyDown={(e) => {
                                                         if (pinned || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
@@ -463,6 +469,7 @@ function Editor({ resume: initial }: { resume: Resume }) {
                                 })}
                                 <button
                                     type="button"
+                                    data-track-label="cv_add_section"
                                     onClick={() => setAdding(true)}
                                     className="flex h-12 w-full cursor-pointer items-center justify-center rounded-[14px] border border-dashed border-violet bg-transparent text-[14.5px] font-semibold text-violet hover:bg-violet-tint"
                                 >

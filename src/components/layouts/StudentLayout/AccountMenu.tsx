@@ -42,9 +42,10 @@ export default function AccountMenu() {
     }, [open])
     const item = 'block rounded-lg px-3 py-2 text-sm font-medium text-ink-2 no-underline hover:bg-fill hover:text-ink'
     return (
-        <div ref={ref} className="relative" data-track-ignore>
+        <div ref={ref} className="relative">
             <button
                 type="button"
+                data-track-label="account_menu"
                 aria-label={unread + chatUnread > 0 ? t('accountUnread') : t('account')}
                 aria-expanded={open}
                 aria-haspopup="menu"
@@ -65,19 +66,20 @@ export default function AccountMenu() {
                         <span className="truncate">{user?.name}</span>
                         <PremiumBadge />
                     </span>
-                    <Link role="menuitem" href="/settings" className={item} onClick={() => setOpen(false)}>
+                    <Link role="menuitem" href="/settings" data-track-label="menu_settings" className={item} onClick={() => setOpen(false)}>
                         {t('settings')}
                     </Link>
-                    <Link role="menuitem" href="/settings/billing" className={item} onClick={() => setOpen(false)}>
+                    <Link role="menuitem" href="/settings/billing" data-track-label="menu_billing" className={item} onClick={() => setOpen(false)}>
                         {t('billing')}
                     </Link>
-                    <Link role="menuitem" href="/support" className={`${item} flex items-center justify-between gap-2`} onClick={() => setOpen(false)}>
+                    <Link role="menuitem" href="/support" data-track-label="menu_support" className={`${item} flex items-center justify-between gap-2`} onClick={() => setOpen(false)}>
                         {t('support')}
                         <CountBadge count={chatUnread} label={t('messagesUnread', { count: chatUnread })} />
                     </Link>
                     <button
                         role="menuitem"
                         type="button"
+                        data-track-label="menu_signout"
                         className={`${item} cursor-pointer border-0 bg-transparent text-start`}
                         onClick={() => {
                             setOpen(false)

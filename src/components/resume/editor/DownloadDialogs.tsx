@@ -109,11 +109,12 @@ export default function DownloadDialogs({
                         <span className="text-sm text-ink-3">{t('payPer')}</span>
                     </div>
                 ) : null}
-                <ButtonLink href="/settings/billing" size="lg">
+                <ButtonLink href="/settings/billing" size="lg" data-track-label="cv_dl_pay">
                     {t('payButton')}
                 </ButtonLink>
                 <button
                     type="button"
+                    data-track-label="cv_dl_original"
                     onClick={original}
                     className="hit cursor-pointer self-center border-0 bg-transparent p-0 text-sm font-semibold text-violet hover:text-violet-hover"
                 >
@@ -123,11 +124,12 @@ export default function DownloadDialogs({
 
             <Modal open={mode === 'limit'} onClose={close} title={t('limitTitle', { count: downloads?.limit ?? 0 })}>
                 <p className="m-0 text-[15px] leading-[1.6] text-ink-3">{t('limitText')}</p>
-                <ButtonLink href="/settings/billing" size="lg">
+                <ButtonLink href="/settings/billing" size="lg" data-track-label="cv_dl_limit_upgrade">
                     {t('limitButton')}
                 </ButtonLink>
                 <button
                     type="button"
+                    data-track-label="cv_dl_original"
                     onClick={original}
                     className="hit cursor-pointer self-center border-0 bg-transparent p-0 text-sm font-semibold text-violet hover:text-violet-hover"
                 >
@@ -150,6 +152,7 @@ export default function DownloadDialogs({
                                 key={f}
                                 type="button"
                                 role="radio"
+                                data-track-label={`cv_dl_format_${f}`}
                                 aria-checked={format === f}
                                 onClick={() => setFormat(f)}
                                 className={cn(
@@ -178,11 +181,11 @@ export default function DownloadDialogs({
                 ) : null}
                 <div className="flex items-center justify-between rounded-xl border border-line-soft px-3.5 py-3 text-sm text-ink-2">
                     <span>{t.rich('summary', { b: (c) => <strong>{c}</strong>, template: templateName, version: resume.title, language })}</span>
-                    <Link href={`/resumes/templates?cv=${resume.id}`} className="font-semibold no-underline">
+                    <Link href={`/resumes/templates?cv=${resume.id}`} data-track-label="cv_dl_change_template" className="font-semibold no-underline">
                         {t('change')}
                     </Link>
                 </div>
-                <Button size="lg" disabled={busy} onClick={() => download(format)}>
+                <Button size="lg" data-track-label="cv_dl_confirm" disabled={busy} onClick={() => download(format)}>
                     {t('subButton', { file: `${base}.${format}` })}
                 </Button>
                 <span className="text-center text-[13px] text-ink-3">

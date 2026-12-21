@@ -150,7 +150,7 @@ export default function SettingsScreen() {
                             {error}
                         </p>
                     ) : null}
-                    <Button type="submit" className="self-start" disabled={save.isPending}>
+                    <Button type="submit" data-track-label="settings_save" className="self-start" disabled={save.isPending}>
                         {t('save')}
                     </Button>
                 </form>
@@ -162,7 +162,7 @@ export default function SettingsScreen() {
                 <ul className="m-0 flex list-none flex-col p-0">
                     {LINKS.map((l) => (
                         <li key={l.key} className="border-t border-fill first:border-t-0">
-                            <Link href={l.href} className="flex flex-col gap-0.5 py-3.5 text-ink no-underline hover:text-violet">
+                            <Link href={l.href} data-track-label={`settings_link_${l.key}`} className="flex flex-col gap-0.5 py-3.5 text-ink no-underline hover:text-violet">
                                 <strong className="flex items-center gap-1.5 text-[15px] font-semibold">
                                     {t(`links.${l.key}`)}
                                     {canOpen(l.href) ? null : <LockMark size={13} className="text-ink-3" />}
@@ -178,11 +178,12 @@ export default function SettingsScreen() {
                     {t('session')}
                 </h2>
                 <div className="flex flex-wrap items-center gap-3">
-                    <Button variant="secondary" onClick={() => setLeaving(true)}>
+                    <Button variant="secondary" data-track-label="settings_signout" onClick={() => setLeaving(true)}>
                         {t('signOut')}
                     </Button>
                     <Button
                         variant="link"
+                        data-track-label="settings_delete_open"
                         className="text-[#B42318] hover:text-[#912018]"
                         onClick={() => {
                             setTyped('')
@@ -229,11 +230,12 @@ export default function SettingsScreen() {
                         </p>
                     ) : null}
                     <div className="flex flex-wrap justify-end gap-3">
-                        <Button variant="secondary" onClick={() => setDeleting(false)}>
+                        <Button variant="secondary" data-track-label="settings_delete_cancel" onClick={() => setDeleting(false)}>
                             {t('deleteCancel')}
                         </Button>
                         <Button
                             type="submit"
+                            data-track-label="settings_delete_confirm"
                             disabled={!confirmed(typed, t('deleteWord')) || remove.isPending}
                             className="bg-[#B42318] hover:bg-[#912018] disabled:bg-line disabled:text-ink-3"
                         >

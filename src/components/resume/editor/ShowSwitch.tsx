@@ -11,6 +11,7 @@ export default function ShowSwitch({ shown, label, onChange }: { shown: boolean;
         <button
             type="button"
             role="switch"
+            data-track-label="cv_show_toggle"
             aria-checked={shown}
             aria-label={label}
             title={label}
