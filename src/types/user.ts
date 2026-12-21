@@ -75,6 +75,8 @@ export type Me = {
     school?: string
     language: string
     has_photo?: boolean
+    // The pseudonymous id of the account for analytics (account-api, 16 hex characters; absent from an old account-api).
+    tracking_id?: string
 } & Partial<ProfileMore>
 // MeInput is what the student changes: '' clears a value, a key left out keeps it.
 export type MeInput = { name: string; school: string } & Partial<ProfileMore>

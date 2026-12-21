@@ -1,12 +1,15 @@
 import { isAxiosError } from 'axios'
 
-// Events sent to Umami (no cookies, no personal data). The script is on the page only when the server has
-// UMAMI_WEBSITE_ID (root layout); without it track does nothing. Never put a name, an email, CV text or a search
-// in an event: ids, enums and the page path (ids folded) only. The two automatic click events carry a link's target
-// path (no query, no fragment; an external link only its host) and a button's own label (at most 40 characters);
-// they are off on pages where people's text shows (see IGNORED_PAGES) and inside data-track-ignore. Sessions are
-// segmented by role, plan name and language only (identify). Nothing is counted for an admin.
-// TRACK_EVENTS is the whole list: a data-track="<event>" attribute outside it fires nothing. Data is ids, enums and the
+// Events sent to Umami (no cookies). The script is on the page only when the server has UMAMI_WEBSITE_ID (root
+// layout); without it track does nothing. Never put a name, an email, CV text, a message or a search in an event:
+// enums and the page path (ids folded) only. The one identifier allowed is the pseudonymous tracking_id account-api
+// gives a student (keyed HMAC of the user id, 16 hex characters): it goes to identify as the session's distinct id,
+// never into an event, and never the raw id, an email or a name. The automatic click events (link_click, button_click,
+// ui_click for tabs, menus, switches, summaries) carry a link's target path (no query, no fragment; an external link
+// only its host) and an element's own label (at most 40 characters). On pages where people's text shows (see
+// pageMode) only an element that declares data-track-label is counted, and inside data-track-ignore nothing is.
+// Sessions are segmented by role, plan name and language (identify). Nothing is counted for an admin.
+// TRACK_EVENTS is the whole list: a data-track="<event>" attribute outside it fires nothing. Data is enums and the
 // page path only (see Analytics for data-track-* attributes).
 export const TRACK_EVENTS = [
     'signup_cta',
@@ -46,13 +49,15 @@ export const TRACK_EVENTS = [
     'quota_hit',
     'checkout_failed',
     'offer_search',
+    'ui_click',
+    'page_time',
 ] as const
 export type TrackEvent = (typeof TRACK_EVENTS)[number]
 
 export const isTrackEvent = (name: string): name is TrackEvent => (TRACK_EVENTS as readonly string[]).includes(name)
 
 type Data = Record<string, string | number>
-type Umami = { track: (event: string, data?: Data) => void; identify?: (data: Data) => void }
+type Umami = { track: (event: string, data?: Data) => void; identify?: (idOrData: string | Data, data?: Data) => void }
 
 // adminSession is true while an admin is signed in: nothing of an admin's browsing is counted.
 let adminSession = false
@@ -81,13 +86,17 @@ export function trackDeclared(target: Element | null, page: string) {
     track(event, { page, ...extra })
 }
 
-export type Identity = { role: 'candidate' | 'admin'; plan: string; lang: string }
+// trackingId is the pseudonymous id of the account (account-api, 16 hex characters); absent from an old account-api.
+export type Identity = { role: 'candidate' | 'admin'; plan: string; lang: string; trackingId?: string }
 let identified = ''
 let waiting: Identity | null = null
 
-// identify tells Umami what kind of visitor this is (role, plan name, language: never an email, a name or an id) so
-// the board can be filtered by it. null = signed out. An admin is not identified: it is just not counted. Asked again
-// with the same traits it does nothing; asked before the script has loaded it waits for flushIdentity.
+const TRACKING_ID = /^[0-9a-f]{16}$/
+
+// identify tells Umami who is looking: role, plan name and language, plus the pseudonymous tracking_id as the
+// session's distinct id (Umami v2.13+ identify(id, data)); never an email, a name or the raw id. null = signed out.
+// An admin is not identified: it is just not counted. Asked again with the same values it does nothing; asked
+// before the script has loaded it waits for flushIdentity.
 export function identify(who: Identity | null) {
     adminSession = who?.role === 'admin'
     waiting = who && !adminSession ? who : null
@@ -102,7 +111,9 @@ export function flushIdentity() {
     try {
         const umami = (globalThis as { umami?: Umami }).umami
         if (!umami?.identify) return
-        umami.identify({ ...waiting })
+        const { trackingId, ...traits } = waiting
+        if (trackingId && TRACKING_ID.test(trackingId)) umami.identify(trackingId, traits)
+        else umami.identify(traits)
         identified = key
     } catch {
         // Analytics never breaks a page.
@@ -132,33 +143,158 @@ export function beforeSend(_type: string, payload: { url?: string }) {
     return { ...payload, url: pagePath(payload.url) }
 }
 
-// Pages where people's own text shows (CVs, messages, profile): no automatic click event there.
-const IGNORED_PAGES = /^\/(admin|support)(\/|$)|^\/resumes\/:id|^\/emails\/compose|^\/settings$/
-export const isIgnoredPage = (page: string) => IGNORED_PAGES.test(page)
+// pageMode says how much of a page's clicks are counted: 'off' for the admin pages (nothing), 'labelled' where
+// people's own text shows (CV editor, email compose, support chat, profile settings: only an element that declares
+// data-track-label, a fixed string, is counted, never its text), 'free' elsewhere (label = data-track-label,
+// aria-label or the element's own text).
+export type PageMode = 'off' | 'labelled' | 'free'
+const LABELLED_PAGES = /^\/support(\/|$)|^\/resumes\/:id|^\/emails\/compose|^\/settings$/
+export const pageMode = (page: string): PageMode => (isAdminPath(page) ? 'off' : LABELLED_PAGES.test(page) ? 'labelled' : 'free')
+export const isIgnoredPage = (page: string) => pageMode(page) !== 'free'
 
-// autoClick counts every click on a link (link_click: where it goes) or a button (button_click: its label), unless an
-// element on the way up says data-track-ignore, the page is in IGNORED_PAGES, the click is on a field, or the element
-// has its own data-track (the declared event wins).
-export function autoClick(target: Element | null, page: string, origin = globalThis.location?.origin ?? '') {
-    if (!target || isIgnoredPage(page) || target.closest('[data-track]') || target.closest('[data-track-ignore]') || target.closest('input, textarea, select')) return
-    const a = target.closest<HTMLElement>('a[href]')
-    if (a) {
-        let url: URL
-        try {
-            url = new URL(a.getAttribute('href') ?? '', origin || 'http://x')
-        } catch {
-            return
-        }
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') return
-        const external = !!origin && url.origin !== origin
-        const label = a.dataset.trackLabel
-        track('link_click', { page, to: external ? url.hostname : pagePath(url.pathname), external: external ? 1 : 0, ...(label ? { label } : {}) })
+export type UiKind = 'tab' | 'menu' | 'toggle' | 'summary' | 'other'
+
+const CLICKABLE =
+    'a[href], button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="switch"], [role="checkbox"], summary, label, [data-track-label]'
+const MENU_ROLES = ['menuitem', 'menuitemcheckbox', 'menuitemradio']
+
+// clickKind names a clickable element: 'link' and 'button' are plain ones (link_click, button_click); the others are
+// ui_click kinds; null = not a control (a label without a checkbox or radio in it).
+export function clickKind(el: Element): UiKind | 'link' | 'button' | null {
+    const role = el.getAttribute('role') ?? ''
+    if (role === 'tab') return 'tab'
+    if (MENU_ROLES.includes(role)) return 'menu'
+    if (role === 'switch' || role === 'checkbox') return 'toggle'
+    const tag = el.tagName.toLowerCase()
+    if (tag === 'summary') return 'summary'
+    if (tag === 'label') return el.querySelector('input[type="checkbox"], input[type="radio"]') ? 'toggle' : null
+    const popup = el.getAttribute('aria-haspopup')
+    if (popup && popup !== 'false') return 'menu'
+    if (tag === 'a') return 'link'
+    if (tag === 'button' || role === 'button') return 'button'
+    return 'other'
+}
+
+// labelOf is the label of an element: its data-track-label, else (declaredOnly false) its aria-label, else its
+// visible text, at most 40 characters. declaredOnly gives '' without a data-track-label.
+export function labelOf(el: HTMLElement, declaredOnly = false) {
+    const own = el.dataset.trackLabel
+    if (own) return own.slice(0, 40)
+    if (declaredOnly) return ''
+    return (el.getAttribute('aria-label') || (el.textContent ?? '').replace(/\s+/g, ' ').trim()).slice(0, 40)
+}
+
+function linkTarget(a: Element, origin: string) {
+    let url: URL
+    try {
+        url = new URL(a.getAttribute('href') ?? '', origin || 'http://x')
+    } catch {
+        return null
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    const external = !!origin && url.origin !== origin
+    return { to: external ? url.hostname : pagePath(url.pathname), external }
+}
+
+const AUTO_CAP = 200
+const DEDUPE_MS = 300
+const recent = new Map<string, number>()
+let autoSent = 0
+
+// trackAuto sends an automatic event (click, page time) unless the same one went less than 300 ms ago (a label and
+// its checkbox, a double click) or 200 automatic events already went in this page load (Umami's plan has a monthly limit).
+export function trackAuto(event: TrackEvent, data: Data, now = Date.now()) {
+    if (autoSent >= AUTO_CAP) return
+    const key = `${event}|${JSON.stringify(data)}`
+    const last = recent.get(key)
+    if (last !== undefined && now - last < DEDUPE_MS) return
+    if (recent.size > 100) for (const [k, t] of recent) if (now - t >= DEDUPE_MS) recent.delete(k)
+    recent.set(key, now)
+    autoSent++
+    track(event, data)
+}
+
+export function resetAutoEvents() {
+    recent.clear()
+    autoSent = 0
+}
+
+// autoClick counts a click on a link (link_click: where it goes), a button (button_click: its label) or another
+// control (ui_click: kind tab, menu, toggle, summary or other, its label and, for a link, where it goes), unless an
+// element on the way up says data-track-ignore, the page is 'off' (pageMode), the click is on a field or an option of
+// a list, or the element has its own data-track (the declared event wins). On a 'labelled' page, and for a
+// dropdown list trigger, only an element with a data-track-label counts.
+export function autoClick(target: Element | null, page: string, origin = globalThis.location?.origin ?? '', now = Date.now()) {
+    const mode = pageMode(page)
+    if (!target || mode === 'off' || target.closest('[data-track]') || target.closest('[data-track-ignore]') || target.closest('input, textarea, select, [role="option"], [role="combobox"]')) return
+    const el = target.closest<HTMLElement>(CLICKABLE)
+    if (!el) return
+    const kind = clickKind(el)
+    if (!kind) return
+    const declaredOnly = mode === 'labelled' || el.getAttribute('aria-haspopup') === 'listbox'
+    const label = labelOf(el, declaredOnly)
+    const link = kind === 'link' || el.tagName.toLowerCase() === 'a' ? linkTarget(el, origin) : null
+    if (kind === 'link') {
+        if (!link || (declaredOnly && !label)) return
+        trackAuto('link_click', { page, to: link.to, external: link.external ? 1 : 0, ...(label && el.dataset.trackLabel ? { label } : {}) }, now)
         return
     }
-    const b = target.closest<HTMLElement>('button, [role="button"]')
-    if (!b) return
-    const label = (b.dataset.trackLabel || b.getAttribute('aria-label') || (b.textContent ?? '').replace(/\s+/g, ' ').trim()).slice(0, 40)
-    if (label) track('button_click', { page, label })
+    if (!label) return
+    if (kind === 'button') trackAuto('button_click', { page, label }, now)
+    else trackAuto('ui_click', { page, kind, label, ...(link ? { to: link.to } : {}) }, now)
+}
+
+// timeBucket groups a time on a page: 5, 15, 30, 60, 120 or 300+ seconds (the largest step reached); under 5 s nothing.
+export function timeBucket(seconds: number) {
+    if (!(seconds >= 5)) return undefined
+    for (const step of [120, 60, 30, 15, 5]) if (seconds >= step) return seconds >= 300 ? '300+' : String(step)
+    return undefined
+}
+
+export function trackPageTime(page: string, seconds: number, now = Date.now()) {
+    const bucket = timeBucket(seconds)
+    if (!bucket || pageMode(page) === 'off') return
+    trackAuto('page_time', { page, seconds_bucket: bucket }, now)
+}
+
+// pageTimer measures the time spent on a route while the tab is visible and reports it (report(page, seconds)) when
+// the route changes (enter), when the tab goes hidden (hide) and on pagehide (hide). Under 5 s is kept and added to
+// the next stretch of the same page instead of being reported.
+export function pageTimer(report: (page: string, seconds: number) => void, now: () => number = Date.now) {
+    let page: string | null = null
+    let since: number | null = null
+    let acc = 0
+    const settle = () => {
+        if (since !== null) {
+            const t = now()
+            acc += t - since
+            since = t
+        }
+    }
+    const flush = () => {
+        const seconds = Math.floor(acc / 1000)
+        if (page && seconds >= 5) {
+            report(page, seconds)
+            acc = 0
+        }
+    }
+    return {
+        enter(next: string, visible = true) {
+            settle()
+            flush()
+            page = next
+            acc = 0
+            since = visible ? now() : null
+        },
+        hide() {
+            settle()
+            since = null
+            flush()
+        },
+        show() {
+            if (page && since === null) since = now()
+        },
+    }
 }
 
 const errorsSeen = new Map<string, number>()

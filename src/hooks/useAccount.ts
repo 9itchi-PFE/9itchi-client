@@ -4,9 +4,9 @@ import type { Me, MeInput } from '@/types/user'
 
 export const accountKeys = { me: ['account', 'me'] as const, photo: ['account', 'photo'] as const }
 
-// useMe reads the student's own account (name, email, school).
-export function useMe() {
-    return useQuery({ queryKey: accountKeys.me, queryFn: async () => (await AccountService.getMe()).data })
+// useMe reads the student's own account (name, email, school). enabled false: no call.
+export function useMe(enabled = true) {
+    return useQuery({ queryKey: accountKeys.me, queryFn: async () => (await AccountService.getMe()).data, enabled })
 }
 
 export function useUpdateMe() {
