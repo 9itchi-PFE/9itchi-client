@@ -126,9 +126,17 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     }
 
     // Sending a file again (a new photo, or the same file after a temporary problem) first forgets the failed CV.
+    // A second click while that runs is ignored: it would upload the file twice and orphan a CV row.
+    const resending = useRef(false)
     const sendAfterReset = async (file: File) => {
-        await reset()
-        upload(file)
+        if (resending.current) return
+        resending.current = true
+        try {
+            await reset()
+            upload(file)
+        } finally {
+            resending.current = false
+        }
     }
 
     let body
