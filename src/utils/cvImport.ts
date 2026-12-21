@@ -52,6 +52,47 @@ export function failureKey(reason: string): string {
     }
 }
 
+export type FileFormat = 'pdf' | 'word' | 'image' | 'other'
+
+export function cvFileFormat(name: string): FileFormat {
+    const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase()
+    if (ext === 'pdf') return 'pdf'
+    if (ext === 'docx') return 'word'
+    if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') return 'image'
+    return 'other'
+}
+
+export type ImportFailureReason = 'unreadable_text' | 'temporary' | 'not_cv' | 'rejected' | 'unknown'
+
+// importFailure turns resume-api's parse_error (a code, or "<text reason>><pages reason>" when the page reading of a
+// PDF failed too) into the enum shown to the student and the key of its message in `import`. The raw code is never shown.
+// Word files have no page fallback and no photo advice: a reading problem there stays generic.
+export function importFailure(parseError: string | null | undefined, format: FileFormat): { reason: ImportFailureReason; key: string } {
+    const [text, pages] = (parseError ?? '').split('>')
+    const code = format === 'pdf' && pages ? pages : text
+    const reason = reasonOf(code, format)
+    return { reason, key: reason === 'unreadable_text' ? 'errNoText' : reason === 'temporary' ? 'errTemporary' : reason === 'not_cv' ? 'errNotCv' : 'errLead' }
+}
+
+function reasonOf(code: string, format: FileFormat): ImportFailureReason {
+    switch (code) {
+        case 'extract_no_text':
+        case 'extract_unreadable':
+        case 'text_garbled':
+            return format === 'pdf' ? 'unreadable_text' : 'unknown'
+        case 'ai_unavailable':
+        case 'store_failed':
+        case 'encode_failed':
+            return 'temporary'
+        case 'ai_no_cv_content':
+            return 'not_cv'
+        case 'ai_rejected':
+            return 'rejected'
+        default:
+            return 'unknown'
+    }
+}
+
 export const handoffUrl = (origin: string, path: string) => `${origin.replace(/\/+$/, '')}${path}`
 
 type Nav = {

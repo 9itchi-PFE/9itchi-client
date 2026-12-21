@@ -63,3 +63,18 @@ test('a 402 on upload shows the limit and the way to the subscription', async ({
         '/settings/billing',
     )
 })
+test('a PDF whose text cannot be read says so and never shows the code', async ({ page }) => {
+    const failed = { ...RESUME, id: NEW_ID, parse_status: 'failed', parse_error: 'extract_no_text>ai_no_cv_content' }
+    await mockServices(page, {
+        'GET /payments/subscriptions/me': paid(3),
+        'POST /resume/resumes/upload': { resume: failed, file: { id: 'f1' } },
+        [`GET /resume/resumes/${NEW_ID}`]: failed,
+    })
+    await signIn(page, STUDENT)
+    await page.goto('/resumes/import')
+    await page.locator('input[type=file]:not([capture])').setInputFiles(pdf)
+    const card = page.locator('main [role=alert]')
+    await expect(card).toContainText('ne ressemble pas à un CV')
+    await expect(card).not.toContainText('extract_no_text')
+    await expect(card.getByRole('button', { name: 'Partir d’un CV vierge' })).toBeVisible()
+})
