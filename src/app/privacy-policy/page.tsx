@@ -34,6 +34,7 @@ export default function Page() {
                                 'Payments: plan, subscription status, promo codes and payment references. Card details are handled by the payment provider and never reach us.',
                                 'Support chat: messages you send to our support team.',
                                 'Technical data: IP address, browser, device, timestamps and error logs, and session cookies needed to keep you signed in.',
+                                'Activity data: the pages you visit, the buttons, tabs and links you click and the time you spend on a page, recorded per account (under a pseudonymous identifier in our analytics) to improve the service and to support you. We never record the content of your resumes, your messages or anything you type. It is deleted or anonymized when your account is deleted.',
                             ]}
                         />
                     ),
