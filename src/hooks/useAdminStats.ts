@@ -20,6 +20,33 @@ export function usePaymentStats(range: { from: string; to: string }) {
     })
 }
 
+// useSourceStats reads the counters split by acquisition source between two days.
+export function useSourceStats(range: { from: string; to: string }) {
+    return useQuery({
+        queryKey: ['admin', 'stats', 'sources', range.from, range.to],
+        queryFn: async () => (await StatisticsService.sources(range)).data,
+        placeholderData: keepPreviousData,
+    })
+}
+
+// useFunnelStats reads the cohort funnel (registered, CV, first application, paid) per source.
+export function useFunnelStats(range: { from: string; to: string }) {
+    return useQuery({
+        queryKey: ['admin', 'stats', 'funnel', range.from, range.to],
+        queryFn: async () => (await StatisticsService.funnel(range)).data,
+        placeholderData: keepPreviousData,
+    })
+}
+
+// useActiveSubscriptions reads how many students have a paid subscription running, per day and now.
+export function useActiveSubscriptions(range: { from: string; to: string }) {
+    return useQuery({
+        queryKey: ['admin', 'stats', 'active-subscriptions', range.from, range.to],
+        queryFn: async () => (await StatisticsService.activeSubscriptions(range)).data,
+        placeholderData: keepPreviousData,
+    })
+}
+
 export type FailureKind = 'failed' | 'abandoned' | 'all'
 
 // usePaymentFailures lists the payments that failed or were abandoned between two days, newest first (limit rows).
