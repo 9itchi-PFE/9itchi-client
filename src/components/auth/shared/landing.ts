@@ -6,7 +6,8 @@ import { setAuthToken } from '@/services/ApiService'
 // offers or the page they were going to.
 export async function landingPath(callbackUrl: string | null): Promise<string> {
     const session = await getSession()
-    if (session?.user?.role === 'admin') return callbackUrl?.startsWith('/admin') ? callbackUrl : '/admin'
+    const safe = safeCallback(callbackUrl)
+    if (session?.user?.role === 'admin') return safe?.startsWith('/admin') ? safe : '/admin'
     setAuthToken(session?.accessToken)
     try {
         const { data } = await ResumeService.listResumes()
@@ -14,8 +15,10 @@ export async function landingPath(callbackUrl: string | null): Promise<string> {
     } catch {
         // The CV service may be down: the offers page still works.
     }
-    return safeCallback(callbackUrl) ?? '/jobs'
+    return safe ?? '/jobs'
 }
 
-// safeCallback keeps only same-site paths, never another origin.
-export const safeCallback = (url: string | null) => (url && url.startsWith('/') && !url.startsWith('//') ? url : null)
+// safeCallback keeps only same-site paths, never another origin: a browser reads '/\evil.com' like '//evil.com', and
+// drops tabs and line breaks inside an address, so those are refused too.
+export const safeCallback = (url: string | null | undefined) =>
+    url && /^\/(?![/\\])/.test(url) && !/[\u0000-\u0020\u007f-\u009f\u2028\u2029]/.test(url) ? url : null

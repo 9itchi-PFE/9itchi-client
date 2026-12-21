@@ -16,6 +16,7 @@ import { cityOf, slug } from '@/lib/slug'
 import { errorStatus } from '@/services/ApiService'
 import type { PublicJob } from '@/types/job'
 import { freeApplications } from './HomeScreen'
+import { CtaNote, GoogleCta, StickyCta } from './GoogleCta'
 import PublicHeader, { PublicFooter } from './PublicHeader'
 
 const main = 'mx-auto box-border flex w-full max-w-[1200px] flex-1 flex-col gap-8 px-4 pb-20 pt-7 sm:px-8 lg:flex-row lg:items-start'
@@ -29,18 +30,21 @@ export default function PublicOffer({ id }: { id: string }) {
     const t = useTranslations('public.offer')
     const tl = useTranslations('public.list')
     const tm = useTranslations('prefs.modes')
+    const tc = useTranslations('public.cta')
     const format = useFormatter()
     const toast = useToast()
     const offer = usePublicJob(id)
     const count = freeApplications(usePlans().data?.items)
     const [copied, setCopied] = useState(false)
     const inside = `/jobs/${id}`
+    const barred = !!offer.data && !offer.data.closed
 
     const shell = (body: React.ReactNode) => (
         <div className="flex min-h-screen min-h-dvh flex-col bg-page">
             <PublicHeader signInTo={inside} active="offers" />
             {body}
             <PublicFooter />
+            {barred ? <div aria-hidden className="h-28 lg:hidden" /> : null}
         </div>
     )
 
@@ -190,14 +194,20 @@ export default function PublicOffer({ id }: { id: string }) {
             </article>
             <aside className="flex w-full flex-none flex-col gap-3 lg:sticky lg:top-[88px] lg:w-[360px]">
                 <section className="flex flex-col gap-4 rounded-[20px] border-[1.5px] border-ink bg-white p-6 shadow-card">
-                    {o.closed ? null : <span className="self-start rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold">{t('ctaTag')}</span>}
-                    <h2 className="m-0 text-[22px] font-extrabold leading-tight">{o.closed ? t('ctaClosedTitle') : t('ctaTitle')}</h2>
+                    {o.closed ? null : (
+                        <span className="self-start rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold">{count > 0 ? t('ctaTag') : t('ctaTagFree')}</span>
+                    )}
+                    <h2 className="m-0 text-[22px] font-extrabold leading-tight">
+                        {o.closed ? t('ctaClosedTitle') : count > 0 ? t('ctaTitle') : t('ctaTitleFree')}
+                    </h2>
                     <p className="m-0 text-[15px] leading-relaxed text-ink-2">
                         {o.closed ? t('ctaClosedText') : count > 0 ? t('ctaText', { count }) : t('ctaTextNoFree')}
                     </p>
-                    <ButtonLink href="/auth/signup" data-track-label="offer_signup" size="lg">
-                        {t('signUp')}
-                    </ButtonLink>
+                    <GoogleCta to={o.closed ? undefined : inside} source="offer" />
+                    <CtaNote />
+                    <Link href="/auth/signup" data-track-label="offer_signup_email" className="hit text-center text-sm font-semibold text-ink-2 no-underline">
+                        {tc('orEmail')}
+                    </Link>
                     <Link href={`/auth/signin?callbackUrl=${encodeURIComponent(inside)}`} className="hit text-center text-sm font-semibold no-underline">
                         {t('signIn')}
                     </Link>
@@ -207,8 +217,18 @@ export default function PublicOffer({ id }: { id: string }) {
                     {copied ? t('copied') : t('copy')}
                 </Button>
             </aside>
+            {o.closed ? null : <OfferBar offer={o} />}
         </main>,
     )
+}
+
+// OfferBar is the phone's sticky sign-up bar: Google in one tap back to this offer, with the number of open topics of
+// its company as the hook (the generic line until the company list answers, or when this is its only topic).
+function OfferBar({ offer: o }: { offer: PublicJob }) {
+    const tc = useTranslations('public.cta')
+    const total = usePublicCompanyOffers(slug(o.company)).data?.total ?? 0
+    const hint = total > 1 ? tc('barHintCompany', { count: total, company: o.company }) : tc('barHint')
+    return <StickyCta to={`/jobs/${o.id}`} hint={hint} source="offer_bar" />
 }
 
 const Sep = () => (

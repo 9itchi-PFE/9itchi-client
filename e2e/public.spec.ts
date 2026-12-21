@@ -66,7 +66,10 @@ test('a shared offer opens without an account and leads back to it after signing
     await expect(page.getByRole('heading', { name: 'Portail web des marchands' })).toBeVisible()
     await expect(page.getByText('800 DT / mois')).toBeVisible()
     await expect(page.getByText('Offre publiée sur Tanitjobs. On cite toujours la source.')).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Crée ton compte pour postuler' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Postule à ce sujet depuis ton Gmail' })).toBeVisible()
+    await expect(page.getByText('4 candidatures offertes')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Continuer avec Google' }).first()).toHaveAttribute('href', /\/auth\/google/)
+    await expect(page.getByRole('link', { name: 'Plutôt avec un email' })).toHaveAttribute('href', '/auth/signup')
 
     await page.getByRole('link', { name: 'Déjà un compte ? Se connecter' }).click()
     await expect(page).toHaveURL(/\/auth\/signin\?callbackUrl=/)
