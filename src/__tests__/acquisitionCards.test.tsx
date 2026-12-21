@@ -37,8 +37,9 @@ describe('the acquisition cards of the stats page', () => {
         expect(html).toContain('(80%)')
         expect(html).toContain('20 · 50 % (50 %)')
         expect(html).toContain('2 · 20 % (5 %)')
-        // Only the 10-student cohort is flagged.
-        expect(html.match(/Trop peu pour conclure/g)).toHaveLength(2)
+        // Only the 10-student cohort is flagged, with the note under the table.
+        expect(html.match(/Trop peu pour conclure/g)).toHaveLength(1)
+        expect(html).toContain('Moins de 20 inscrits')
         expect(html).toContain('Les abonnements offerts ne sont pas comptés')
         expect(html).toContain('>12<')
         expect(html).toContain('>11<')
