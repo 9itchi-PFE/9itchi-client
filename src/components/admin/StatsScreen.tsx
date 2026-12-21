@@ -11,6 +11,7 @@ import PaymentFailures from './PaymentFailures'
 import PaymentsCard from './PaymentsCard'
 import { Kpi } from './SourcesScreen'
 import AcquisitionCards from './AcquisitionCards'
+import CvFailures from './CvFailures'
 import { rangeOf, rate, share, total, weekly, type Period } from './stats'
 
 const card = 'flex flex-col gap-4 rounded-[22px] border border-line bg-white p-5'
@@ -132,6 +133,7 @@ export default function StatsScreen({ trafficUrl }: { trafficUrl?: string }) {
             <PaymentsCard range={range} />
             <AcquisitionCards range={range} />
             <PaymentFailures range={range} />
+            <CvFailures range={range} />
             {trafficUrl ? (
                 <section aria-labelledby="traffic-h" className={card}>
                     <div className="flex flex-wrap items-start justify-between gap-3">

@@ -188,6 +188,16 @@ export type ResumeFile = {
     created_at: string
 }
 
+// CvFailure is an import whose reading failed (admin): reason is resume-api's parse_error ("" when none was kept).
+export type CvFailure = {
+    id: string
+    user_id: string
+    created_at: string
+    reason: string
+    file_id?: string
+    filename?: string
+}
+
 // locked: the student's plan does not show the rule's group; nothing is said of how the CV does on it.
 export type RuleStatus = 'ok' | 'fix' | 'tip' | 'locked'
 export type RuleGroup = 'contact' | 'summary' | 'experience' | 'education' | 'skills' | 'layout' | 'file'

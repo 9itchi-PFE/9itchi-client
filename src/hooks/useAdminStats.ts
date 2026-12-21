@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import PaymentService from '@/services/PaymentService'
+import ResumeService from '@/services/ResumeService'
 import StatisticsService from '@/services/StatisticsService'
 
 // useAdminStats reads every metric between two days; while another period loads, the figures already shown stay.
@@ -54,6 +55,14 @@ export function usePaymentFailures(range: { from: string; to: string }, kind: Fa
     return useQuery({
         queryKey: ['admin', 'stats', 'payment-failures', range.from, range.to, kind, limit],
         queryFn: async () => (await PaymentService.paymentFailures({ ...range, kind, limit })).data,
+        placeholderData: keepPreviousData,
+    })
+}
+// useCvFailures lists the CV imports whose reading failed between two days, newest first (limit rows).
+export function useCvFailures(range: { from: string; to: string }, limit: number) {
+    return useQuery({
+        queryKey: ['admin', 'stats', 'cv-failures', range.from, range.to, limit],
+        queryFn: async () => (await ResumeService.cvFailures({ ...range, limit })).data,
         placeholderData: keepPreviousData,
     })
 }
