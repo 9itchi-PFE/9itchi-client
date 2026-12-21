@@ -72,7 +72,7 @@ const STUDENT_PAGES = [
     '/support',
     '/tutos',
 ]
-const ADMIN_PAGES = ['/admin', '/admin/users', '/admin/books', '/admin/plans', '/admin/credits', '/admin/schools', '/admin/verification', '/admin/tutos']
+const ADMIN_PAGES = ['/admin', '/admin/users', '/admin/users/activity', '/admin/books', '/admin/plans', '/admin/credits', '/admin/schools', '/admin/verification', '/admin/tutos']
 
 // Runs in the page.
 function measure() {

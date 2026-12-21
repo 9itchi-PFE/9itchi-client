@@ -48,4 +48,15 @@ describe('the students list', () => {
         list.items = [student({ last_login_at: null })]
         expect(render()).toContain('<span role="cell">–</span>')
     })
+    it('shows the last activity next to the last connection, with a badge when the student signed in without using the app', () => {
+        list.items = [
+            student({ id: 'u1', last_login_at: '2026-03-02T10:30:00Z', last_active_at: '2026-03-02T10:00:00Z' }),
+            student({ id: 'u2', last_login_at: '2026-03-02T10:30:00Z', last_active_at: null }),
+        ]
+        const html = render()
+        expect(html).toContain('Dernière activité')
+        expect(html).toContain('title="Dernière connexion : dernière ouverture de session')
+        expect(html.match(/connecté sans activité<\/span>/g)).toHaveLength(1)
+        expect(html).toContain('href="/admin/users/activity"')
+    })
 })

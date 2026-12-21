@@ -37,6 +37,8 @@ import ResumeService from '@/services/ResumeService'
 import type { Application, ApplicationStatus } from '@/types/application'
 import type { ResumeFile } from '@/types/resume'
 import { apiError } from './SourcesScreen'
+import { ActivityBadge, useWhen } from './ActivityParts'
+import StudentActivity from './StudentActivity'
 import { statusPill } from './StudentsScreen'
 import { emailUsageRows, refund, resumeUsageRows, studentId, type Refund, type UsageLevel, type UsageRow } from './students'
 
@@ -350,6 +352,7 @@ function Uploads({ id, open, onClose }: { id: string; open: boolean; onClose: ()
 export default function StudentScreen({ id }: { id: string }) {
     const t = useTranslations('admin')
     const format = useFormatter()
+    const when = useWhen()
     const router = useRouter()
     const toast = useToast()
     const { data: user, isLoading, error } = useAdminUser(studentId(id))
@@ -444,6 +447,13 @@ export default function StudentScreen({ id }: { id: string }) {
                             </Row>
                             <Row label={t('colSchool')}>{user.school || '–'}</Row>
                             <Row label={t('colJoined')}>{day(user.created_at)}</Row>
+                            <Row label={t('colLastLogin')}>{when(user.last_login_at)}</Row>
+                            <Row label={t('colLastActive')}>
+                                <span title={t('actTipDiff')} className="flex flex-col items-end gap-1">
+                                    {when(user.last_active_at)}
+                                    <ActivityBadge lastLogin={user.last_login_at} lastActive={user.last_active_at} />
+                                </span>
+                            </Row>
                             <Row label={t('sLanguage')}>{t(`lang.${user.language === 'en' || user.language === 'ar' ? user.language : 'fr'}`)}</Row>
                             <Row label={t('sPlan')}>
                                 {sub.isLoading ? (
@@ -544,6 +554,7 @@ export default function StudentScreen({ id }: { id: string }) {
                         </div>
                     </section>
                     <div className="flex min-w-0 flex-col gap-5">
+                        <StudentActivity id={user.id} trackingId={user.tracking_id} />
                         <Usage id={user.id} />
                         <Applications id={user.id} />
                         <Payments id={user.id} />

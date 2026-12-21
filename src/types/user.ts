@@ -9,8 +9,12 @@ export type AdminUser = {
     language: string
     created_at: string
     updated_at: string
-    // last_login_at is the last sign-in or refresh; null if the student never signed in.
+    // last_login_at is the last sign-in or token renewal (silent, not a use of the product); null if never signed in.
     last_login_at?: string | null
+    // last_active_at is the last real interaction (a click reported by the client); null/absent if none was ever reported.
+    last_active_at?: string | null
+    // tracking_id is the pseudonymous id the client gives Umami for this student (16 hex characters).
+    tracking_id?: string
 }
 
 export type UserStatus = '' | 'active' | 'suspended'
@@ -77,3 +81,28 @@ export type MeInput = { name: string; school: string } & Partial<ProfileMore>
 
 // VerificationExemption is an email domain whose sign-ups skip the emailed code (account-api, admin).
 export type VerificationExemption = { domain: string; created_at: string }
+
+// ActivityDay is what a student did on one Tunis day (account-api): interactions = clicks, pages = pages visited,
+// last_page = the folded path of the last one.
+export type ActivityDay = { day: string; interactions: number; pages: number; last_page: string; last_at: string }
+
+// UserActivity is the active days of a student over the last `days` days, oldest first; days without activity are absent.
+export type UserActivity = { user_id: string; days: number; items: ActivityDay[] }
+
+// ActivityRow is one student of the activity overview: active_days and interactions count the last `days` days,
+// last_page is where the student was on their latest active day ('' = never active).
+export type ActivityRow = {
+    id: string
+    name: string
+    email: string
+    email_verified: boolean
+    tracking_id: string
+    created_at: string
+    last_login_at: string | null
+    last_active_at: string | null
+    active_days: number
+    interactions: number
+    last_page: string
+}
+
+export type ActivityOverview = { items: ActivityRow[]; total: number; page: number; limit: number; days: number }
