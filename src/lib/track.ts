@@ -192,27 +192,19 @@ export function trackAuthStart(flow: 'signin' | 'signup', provider: 'password' |
     }
 }
 
-// firstTime: the way back of Google, Microsoft or LinkedIn has no flag for a new account (account-api only sends the
-// tokens), so the caller passes what it can know: the student has no CV yet. That also counts a returning student who
-// never imported one, but only once per browser, and `inferred` says so.
-export function trackSigninDone(provider?: string, firstTime = false) {
+// isNew: account-api put `is_new=1` in the OAuth way back, i.e. this very login created the account; that adds
+// signup_done. Without the flag (existing account, or an account-api that does not send it) only signin_done fires.
+export function trackSigninDone(provider?: string, isNew = false) {
     let from = provider
-    let seen = false
     try {
         from ??= sessionStorage.getItem(PROVIDER_KEY) ?? undefined
         sessionStorage.removeItem(PROVIDER_KEY)
-        if (firstTime) {
-            seen = localStorage.getItem(SIGNUP_KEY) === '1'
-            localStorage.setItem(SIGNUP_KEY, '1')
-        }
     } catch {
         // See trackAuthStart.
     }
     track('signin_done', { provider: from ?? 'oauth' })
-    if (firstTime && !seen) track('signup_done', { provider: from ?? 'oauth', inferred: 1 })
+    if (isNew) track('signup_done', { provider: from ?? 'oauth' })
 }
-
-const SIGNUP_KEY = 'signup_done_oauth'
 
 // The limit that stopped the student: the section of the plan (useLock key) or a 402 of that thing.
 export const QUOTA_REASONS = ['books', 'cv_export', 'apply', 'ai', 'outreach', 'alerts'] as const
