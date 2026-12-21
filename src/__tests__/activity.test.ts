@@ -4,17 +4,22 @@ import type { ActivityRow } from '@/types/user'
 
 describe('loginWithoutActivity', () => {
     const login = '2026-12-20T10:00:00Z'
+    const since = '2026-12-01T00:00:00Z'
     it('flags a sign-in that is more than a day newer than the last interaction, or with none at all', () => {
-        expect(loginWithoutActivity(login, null)).toBe(true)
-        expect(loginWithoutActivity(login, undefined)).toBe(true)
-        expect(loginWithoutActivity(login, '2026-12-19T09:59:00Z')).toBe(true)
+        expect(loginWithoutActivity(login, null, since)).toBe(true)
+        expect(loginWithoutActivity(login, undefined, since)).toBe(true)
+        expect(loginWithoutActivity(login, '2026-12-19T09:59:00Z', since)).toBe(true)
     })
     it('does not flag a recent interaction, an exact day, or a student who never signed in', () => {
-        expect(loginWithoutActivity(login, '2026-12-19T10:00:00Z')).toBe(false)
-        expect(loginWithoutActivity(login, '2026-12-20T09:00:00Z')).toBe(false)
-        expect(loginWithoutActivity(login, '2026-12-21T09:00:00Z')).toBe(false)
-        expect(loginWithoutActivity(null, null)).toBe(false)
-        expect(loginWithoutActivity('not a date', null)).toBe(false)
+        expect(loginWithoutActivity(login, '2026-12-19T10:00:00Z', since)).toBe(false)
+        expect(loginWithoutActivity(login, '2026-12-20T09:00:00Z', since)).toBe(false)
+        expect(loginWithoutActivity(login, '2026-12-21T09:00:00Z', since)).toBe(false)
+        expect(loginWithoutActivity(null, null, since)).toBe(false)
+        expect(loginWithoutActivity('not a date', null, since)).toBe(false)
+    })
+    it('does not flag a last sign-in from before activity was recorded', () => {
+        expect(loginWithoutActivity('2026-11-30T10:00:00Z', null, since)).toBe(false)
+        expect(loginWithoutActivity(login, null, '2026-12-21T00:00:00Z')).toBe(false)
     })
 })
 
@@ -70,8 +75,10 @@ describe('sortActivity', () => {
         expect(sortActivity(rows, 'interactions').map((r) => r.id)).toEqual(['busy', 'recent', 'never'])
         expect(rows.map((r) => r.id)).toEqual(['never', 'busy', 'recent'])
     })
-    it('highlights only a student who signed in and never did anything', () => {
-        expect(rows.map(neverActive)).toEqual([true, false, false])
-        expect(neverActive(row('ghost', {}))).toBe(false)
+    it('highlights only a student who signed in (since recording began) and never did anything', () => {
+        const since = '2026-12-01T00:00:00Z'
+        expect(rows.map((r) => neverActive(r, since))).toEqual([true, false, false])
+        expect(neverActive(row('ghost', {}), since)).toBe(false)
+        expect(neverActive(row('old', { last_login_at: '2026-11-20T00:00:00Z' }), since)).toBe(false)
     })
 })

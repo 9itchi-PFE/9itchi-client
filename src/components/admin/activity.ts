@@ -2,20 +2,28 @@ import type { ActivityDay, ActivityRow } from '@/types/user'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+// ACTIVITY_TRACKING_SINCE is the day activity recording went live (set it to the deploy day of account-api's
+// POST /users/me/activity). A student whose last sign-in is older than that cannot have been recorded: nothing to flag.
+export const ACTIVITY_TRACKING_SINCE = '2026-12-22T00:00:00Z'
+
+const afterCutoff = (lastLogin: string, since: string) => Date.parse(lastLogin) >= Date.parse(since)
+
 // loginWithoutActivity says a student signed in but did not really use the product: the last sign-in is more than a
 // day newer than the last interaction, or there was never an interaction. A silent token renewal moves the sign-in
-// date alone, so this is the case the plain « last login » hides. No sign-in at all: nothing to flag.
-export function loginWithoutActivity(lastLogin?: string | null, lastActive?: string | null): boolean {
+// date alone, so this is the case the plain « last login » hides. No sign-in at all, or a last sign-in from before
+// activity was recorded: nothing to flag.
+export function loginWithoutActivity(lastLogin?: string | null, lastActive?: string | null, since = ACTIVITY_TRACKING_SINCE): boolean {
     if (!lastLogin) return false
     const login = Date.parse(lastLogin)
-    if (Number.isNaN(login)) return false
+    if (Number.isNaN(login) || !afterCutoff(lastLogin, since)) return false
     if (!lastActive) return true
     const active = Date.parse(lastActive)
     return Number.isNaN(active) ? true : login - active > DAY_MS
 }
 
-// neverActive: signed in at least once, no interaction ever reported (the rows the overview highlights).
-export const neverActive = (r: Pick<ActivityRow, 'last_login_at' | 'last_active_at'>) => !!r.last_login_at && !r.last_active_at
+// neverActive: signed in since activity is recorded, no interaction ever reported (the rows the overview highlights).
+export const neverActive = (r: Pick<ActivityRow, 'last_login_at' | 'last_active_at'>, since = ACTIVITY_TRACKING_SINCE) =>
+    !!r.last_login_at && !r.last_active_at && afterCutoff(r.last_login_at, since)
 
 // tunisDay is the Tunis calendar day (YYYY-MM-DD) of an instant: the day account-api counts activity on.
 export const tunisDay = (now: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
