@@ -24,6 +24,7 @@ export const TRACK_EVENTS = [
     'cv_import_start',
     'cv_import_done',
     'cv_import_handoff',
+    'cv_import_failed',
     'cv_export',
     'template_change',
     'letter_generate',

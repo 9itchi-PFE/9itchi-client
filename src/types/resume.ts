@@ -152,6 +152,8 @@ export type Resume = {
     template_id: string | null
     version: number
     parse_status: ParseStatus
+    // parse_error: why a reading failed (resume-api code, or "<text reason>><pages reason>"); never shown as is.
+    parse_error?: string
     language: 'fr' | 'en' | 'ar' | null
     parse_report: ParseReport | null
     has_photo: boolean

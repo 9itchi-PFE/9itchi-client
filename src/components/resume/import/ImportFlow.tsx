@@ -20,7 +20,11 @@ import ImportError from './ImportError'
 import ImportResult from './ImportResult'
 import { DropHint, LaptopHandoff, PhotoButton } from './PhoneImport'
 
-type Failure = { file: string; reason: 'read' | 'size' | 'type' | 'empty' | 'network' | 'quota' | 'full' | 'plan' | 'other' }
+type Failure = {
+    file: string
+    reason: 'read' | 'size' | 'type' | 'empty' | 'network' | 'quota' | 'full' | 'plan' | 'other'
+    parseError?: string
+}
 
 // ImportFlow drives choose -> reading -> done (or the error card). The resume id lives in ?cv= so a reload
 // keeps waiting for the same reading. mode 'add' is a student who already has a CV (no stepper); like the first
@@ -38,6 +42,9 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     const [failure, setFailure] = useState<Failure | null>(null)
     const resume = useResume(id)
     const status = resume.data?.parse_status
+    const parseError = resume.data?.parse_error
+    // lastFile is the file sent last, kept so a temporary failure can be sent again without picking it anew.
+    const lastFile = useRef<File | null>(null)
     const list = useResumes().data
     const sub = useMySubscription().data
     const slots = useResumeSlots()
@@ -54,8 +61,8 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
     )
 
     useEffect(() => {
-        if (status === 'failed') setFailure({ file: fileName, reason: 'read' })
-    }, [status, fileName])
+        if (status === 'failed') setFailure({ file: fileName, reason: 'read', parseError })
+    }, [status, fileName, parseError])
 
     // Every import ends on the result, which leads to the job preferences (the AI searches follow the new CV).
     useEffect(() => {
@@ -72,6 +79,7 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
         const problem = cvFileProblem(file)
         if (problem) return setFailure({ file: file.name, reason: problem })
         setUploading(true)
+        lastFile.current = file
         track('cv_import_start')
         try {
             const { data } = await ResumeService.uploadResume(file)
@@ -117,9 +125,25 @@ export default function ImportFlow({ mode = 'onboarding' }: { mode?: 'onboarding
         }
     }
 
+    // Sending a file again (a new photo, or the same file after a temporary problem) first forgets the failed CV.
+    const sendAfterReset = async (file: File) => {
+        await reset()
+        upload(file)
+    }
+
     let body
     if (failure && failure.reason === 'read') {
-        body = <ImportError fileName={failure.file} onRetry={reset} onBlank={canWrite ? blank : undefined} busy={failure.reason === 'read'} />
+        const kept = lastFile.current
+        body = (
+            <ImportError
+                fileName={failure.file}
+                parseError={failure.parseError}
+                onRetry={reset}
+                onAgain={kept ? () => sendAfterReset(kept) : undefined}
+                onPhoto={sendAfterReset}
+                onBlank={canWrite ? blank : undefined}
+            />
+        )
     } else if (id && (uploading || !resume.data || status === 'pending')) {
         body = <Reading fileName={fileName} onCancel={reset} />
     } else if (id && resume.data && (status === 'done' || status === 'none')) {
