@@ -251,31 +251,35 @@ describe('new events', () => {
         delete (globalThis as unknown as { umami?: unknown }).umami
     })
 
-    it('names the provider of a first OAuth sign-in once per browser, and signs in only afterwards', () => {
+    it('names the provider of an OAuth sign-in, with no signup_done unless the account is new', () => {
         vi.stubGlobal('sessionStorage', store())
-        vi.stubGlobal('localStorage', store())
         const u = withUmami()
         trackAuthStart('signin', 'google')
         u.track.mockClear()
-        trackSigninDone(undefined, true)
+        trackSigninDone()
         trackAuthStart('signin', 'google')
         u.track.mockClear()
-        trackSigninDone(undefined, true)
+        trackSigninDone()
         expect(u.track.mock.calls).toEqual([['signin_done', { provider: 'google' }]])
         trackSigninDone('password')
         expect(u.track).toHaveBeenLastCalledWith('signin_done', { provider: 'password' })
     })
 
-    it('a first OAuth sign-in sends signup_done with the provider', () => {
+    it('a new OAuth account sends signup_done with the provider and no inferred flag', () => {
         vi.stubGlobal('sessionStorage', store())
-        vi.stubGlobal('localStorage', store())
         const u = withUmami()
         trackAuthStart('signin', 'microsoft')
         u.track.mockClear()
         trackSigninDone(undefined, true)
         expect(u.track.mock.calls).toEqual([
             ['signin_done', { provider: 'microsoft' }],
-            ['signup_done', { provider: 'microsoft', inferred: 1 }],
+            ['signup_done', { provider: 'microsoft' }],
+        ])
+        u.track.mockClear()
+        trackSigninDone(undefined, true)
+        expect(u.track.mock.calls).toEqual([
+            ['signin_done', { provider: 'oauth' }],
+            ['signup_done', { provider: 'oauth' }],
         ])
     })
 
