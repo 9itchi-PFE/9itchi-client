@@ -47,9 +47,9 @@ describe('the activity overview', () => {
             limit: 200,
             days: 30,
             items: [
-                row('Amel', { last_login_at: '2026-12-21T08:00:00Z', last_active_at: '2026-12-21T07:00:00Z', active_days: 5, interactions: 120, last_page: '/jobs/:id' }),
-                row('Bilel', { last_login_at: '2026-12-21T08:00:00Z' }),
-                row('Chaima', { last_login_at: '2026-12-21T08:00:00Z', last_active_at: '2026-12-10T08:00:00Z', active_days: 1, interactions: 4, last_page: '/cv' }),
+                row('Amel', { last_login_at: '2027-01-10T08:00:00Z', last_active_at: '2027-01-10T07:00:00Z', active_days: 5, interactions: 120, last_page: '/jobs/:id' }),
+                row('Bilel', { last_login_at: '2027-01-10T08:00:00Z' }),
+                row('Chaima', { last_login_at: '2027-01-10T08:00:00Z', last_active_at: '2027-01-05T08:00:00Z', active_days: 1, interactions: 4, last_page: '/cv' }),
             ],
         }
         const html = render(<ActivityScreen />)
