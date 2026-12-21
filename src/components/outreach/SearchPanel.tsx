@@ -138,6 +138,7 @@ export default function SearchPanel({
                             key={g}
                             type="button"
                             dir="auto"
+                            data-track-label="outreach_goal_idea"
                             className={idea}
                             aria-label={t('addIdea', { idea: g })}
                             onClick={() => onGoal(addGoalIdea(goal, g))}
@@ -156,6 +157,7 @@ export default function SearchPanel({
                             key={c}
                             type="button"
                             aria-pressed={contract === c}
+                            data-track-label={`outreach_contract_${c}`}
                             onClick={() => setContract(contract === c ? '' : c)}
                             className={cn(chip, contract === c ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink-2')}
                         >
@@ -176,6 +178,7 @@ export default function SearchPanel({
                             <span className="truncate">{k}</span>
                             <button
                                 type="button"
+                                data-track-label="outreach_keyword_remove"
                                 aria-label={t('removeKeyword', { keyword: k })}
                                 onClick={() => setKeywords((all) => all.filter((x) => x !== k))}
                                 className="hit flex h-6 w-6 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-violet"
@@ -205,6 +208,7 @@ export default function SearchPanel({
                             <button
                                 key={k}
                                 type="button"
+                                data-track-label="outreach_keyword_idea"
                                 className={idea}
                                 aria-label={t('addIdea', { idea: k })}
                                 onClick={() => setKeywords((all) => addKeyword(all, k))}

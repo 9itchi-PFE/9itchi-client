@@ -68,9 +68,10 @@ export function Thread({ conversation, viewer, className }: { conversation: Conv
         }
     }
     return (
-        <div className={cn('flex min-h-0 flex-col', className)} data-track-ignore>
+        <div className={cn('flex min-h-0 flex-col', className)}>
             <div
                 role="log"
+                data-track-ignore
                 aria-live="polite"
                 aria-label={t('messages')}
                 className="flex min-h-[280px] flex-1 flex-col gap-4 overflow-y-auto bg-fill-3 px-5 py-5"
@@ -92,6 +93,7 @@ export function Thread({ conversation, viewer, className }: { conversation: Conv
                                     <button
                                         key={k}
                                         type="button"
+                                        data-track-label={`chat_starter_${k}`}
                                         onClick={() => setTyped(t(`starter.${k}`))}
                                         className="h-9 cursor-pointer rounded-full border border-line-strong bg-white px-3.5 text-[13.5px] font-semibold text-ink-2 hover:border-ink hover:text-ink"
                                     >
@@ -156,6 +158,7 @@ export function Thread({ conversation, viewer, className }: { conversation: Conv
                         <img src={preview} alt={image?.name ?? ''} className="h-16 w-16 rounded-xl border border-line object-cover" />
                         <button
                             type="button"
+                            data-track-label="chat_remove_image"
                             onClick={() => setImage(null)}
                             className="hit h-8 cursor-pointer rounded-full border border-line-strong bg-white px-3 text-[13px] font-semibold text-ink-2"
                         >
@@ -177,6 +180,7 @@ export function Thread({ conversation, viewer, className }: { conversation: Conv
                     />
                     <button
                         type="button"
+                        data-track-label="chat_attach"
                         aria-label={t('addImage')}
                         onClick={() => picker.current?.click()}
                         className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-white text-ink-2 hover:border-ink hover:text-ink"
@@ -195,7 +199,7 @@ export function Thread({ conversation, viewer, className }: { conversation: Conv
                             className="resize-none"
                         />
                     </label>
-                    <Button type="submit" disabled={(!draft(typed) && !image) || send.isPending}>
+                    <Button type="submit" data-track-label="chat_send" disabled={(!draft(typed) && !image) || send.isPending}>
                         {t('send')}
                     </Button>
                 </div>

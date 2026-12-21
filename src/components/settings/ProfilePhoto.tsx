@@ -38,13 +38,14 @@ export default function ProfilePhoto({ hasPhoto }: { hasPhoto: boolean }) {
                 ) : (
                     <span aria-hidden className="h-14 w-14 rounded-full border-[1.5px] border-dashed border-line-strong bg-fill-3" />
                 )}
-                <Button variant="secondary" size="sm" disabled={set.isPending} onClick={() => input.current?.click()}>
+                <Button variant="secondary" size="sm" data-track-label="settings_photo" disabled={set.isPending} onClick={() => input.current?.click()}>
                     {hasPhoto ? t('photoChange') : t('photoAdd')}
                 </Button>
                 {hasPhoto ? (
                     <Button
                         variant="link"
                         size="sm"
+                        data-track-label="settings_photo_remove"
                         disabled={set.isPending}
                         className="text-ink-3 hover:text-warn-fg"
                         onClick={() => set.mutate(null, { onSuccess: () => toast(t('photoRemoved')), onError: () => toast(tc('error')) })}

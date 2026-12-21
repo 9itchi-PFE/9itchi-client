@@ -124,7 +124,7 @@ function TopicCard({
                 selected ? 'border-violet shadow-[0_0_0_3px_rgba(75,50,224,.14)]' : 'border-line',
             )}
         >
-            <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-2 border-0 bg-transparent p-0 text-start">
+            <button type="button" data-track-label="book_topic" onClick={onSelect} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-2 border-0 bg-transparent p-0 text-start">
                 <span className="flex items-baseline gap-2.5">
                     {job.ref ? <span className="whitespace-nowrap font-mono text-xs font-semibold text-ink-3">{job.ref}</span> : null}
                     <span className="text-base font-semibold leading-[1.35]">{job.title}</span>

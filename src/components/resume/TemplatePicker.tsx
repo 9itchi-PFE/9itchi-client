@@ -93,6 +93,7 @@ export default function TemplatePicker() {
                         <button
                             key={tpl.id}
                             type="button"
+                            data-track-label="template_pick"
                             aria-pressed={on}
                             onClick={() => setPicked(tpl)}
                             className={cn(

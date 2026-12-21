@@ -817,13 +817,13 @@ export default function ApplyScreen({ id }: { id: string }) {
                             ) : null}
                             <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
                                 <li>
-                                    <button type="button" className={stepBtn} disabled={busy} onClick={downloadCv}>
+                                    <button type="button" data-track-label="apply_self_cv" className={stepBtn} disabled={busy} onClick={downloadCv}>
                                         <Icon name={did.cv ? 'check' : 'download'} />
                                         {t('selfCv')}
                                     </button>
                                 </li>
                                 <li>
-                                    <button type="button" className={stepBtn} onClick={copyLetter}>
+                                    <button type="button" data-track-label="apply_self_copy" className={stepBtn} onClick={copyLetter}>
                                         <Icon name={did.letter ? 'check' : 'file'} />
                                         {t('selfCopy')}
                                     </button>
@@ -985,6 +985,7 @@ export default function ApplyScreen({ id }: { id: string }) {
                             <button
                                 type="button"
                                 onClick={send}
+                                data-track-label="apply_send"
                                 aria-disabled={!ready || busy}
                                 className={cn(
                                     'flex h-[54px] items-center justify-center gap-2.5 rounded-[14px] border-0 text-base font-semibold',

@@ -60,7 +60,7 @@ export default function StudentHeader() {
                 )}
             >
                 <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:py-3.5">
-                    <Link href="/jobs" className="hit justify-self-start no-underline">
+                    <Link href="/jobs" data-track-label="logo" className="hit justify-self-start no-underline">
                         <Logo />
                     </Link>
                     {/* From a laptop up the sections sit in the header; on a phone they are the bar at the bottom. */}
@@ -71,6 +71,7 @@ export default function StudentHeader() {
                                 <Link
                                     key={n.key}
                                     href={n.href}
+                                    data-track-label={`nav_${n.key}`}
                                     aria-current={on ? 'page' : undefined}
                                     className={cn(
                                         'flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14.5px] no-underline xl:gap-2 xl:px-4',
@@ -90,6 +91,7 @@ export default function StudentHeader() {
                         <LanguageSelect />
                         <Link
                             href="/tutos"
+                            data-track-label="tutorials"
                             aria-label={left ? t('tutorialsLeft', { count: left }) : t('tutorials')}
                             aria-current={under('/tutos') ? 'page' : undefined}
                             className="relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-white text-ink-2 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-lime"
@@ -99,6 +101,7 @@ export default function StudentHeader() {
                         </Link>
                         <Link
                             href="/notifications"
+                            data-track-label="notifications"
                             aria-label={unread ? t('notificationsUnread', { count: unread }) : t('notifications')}
                             className="relative flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-white text-ink-2"
                         >
@@ -119,6 +122,7 @@ export default function StudentHeader() {
                         <Link
                             key={n.key}
                             href={n.href}
+                            data-track-label={`nav_${n.key}`}
                             aria-current={on ? 'page' : undefined}
                             className={cn(
                                 'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-1 pb-2 pt-2.5 text-[11.5px] leading-tight no-underline',

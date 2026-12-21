@@ -1,0 +1,56 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ACTIVITY_INTERVAL_MS, activityBatcher } from '@/lib/activity'
+
+describe('activityBatcher', () => {
+    beforeEach(() => {
+        vi.useFakeTimers()
+        vi.setSystemTime(1_000_000)
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('sends the first interaction at once, then batches everything into one ping per minute', () => {
+        const send = vi.fn()
+        const b = activityBatcher({ send })
+        b.note('/jobs')
+        expect(send).toHaveBeenLastCalledWith('/jobs', 1, false)
+        b.note('/jobs')
+        b.note('/resumes/381c50d7-1b2e-4c3d-9e8f-0a1b2c3d4e5f')
+        vi.advanceTimersByTime(ACTIVITY_INTERVAL_MS - 1)
+        expect(send).toHaveBeenCalledTimes(1)
+        vi.advanceTimersByTime(1)
+        expect(send).toHaveBeenCalledTimes(2)
+        expect(send).toHaveBeenLastCalledWith('/resumes/:id', 2, false)
+    })
+
+    it('sends nothing without interactions and caps a batch at 200', () => {
+        const send = vi.fn()
+        const b = activityBatcher({ send })
+        vi.advanceTimersByTime(5 * ACTIVITY_INTERVAL_MS)
+        expect(send).not.toHaveBeenCalled()
+        b.note('/jobs')
+        b.note('/jobs', 500)
+        vi.advanceTimersByTime(ACTIVITY_INTERVAL_MS)
+        expect(send).toHaveBeenLastCalledWith('/jobs', 200, false)
+    })
+
+    it('flushes what is pending on leave, flagged as leaving, and stop drops it', () => {
+        const send = vi.fn()
+        const b = activityBatcher({ send })
+        b.note('/jobs')
+        b.note('/applications')
+        b.flush()
+        expect(send).toHaveBeenLastCalledWith('/applications', 1, true)
+        b.flush()
+        expect(send).toHaveBeenCalledTimes(2)
+        b.note('/jobs')
+        b.stop()
+        vi.advanceTimersByTime(ACTIVITY_INTERVAL_MS)
+        expect(send).toHaveBeenCalledTimes(2)
+    })
+
+    it('cuts a page path to 120 characters', () => {
+        const send = vi.fn()
+        activityBatcher({ send }).note('/' + 'a'.repeat(300))
+        expect((send.mock.calls[0][0] as string).length).toBe(120)
+    })
+})

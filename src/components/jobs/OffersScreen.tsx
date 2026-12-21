@@ -257,6 +257,7 @@ export default function OffersScreen() {
                             key={m.label}
                             type="button"
                             aria-pressed
+                            data-track-label="jobs_filter_remove"
                             aria-label={t('removeFilter', { name: m.label })}
                             onClick={() => go({ ...filters, ...m.clear })}
                             className="qf"
@@ -293,6 +294,7 @@ export default function OffersScreen() {
                                             key={tab}
                                             type="button"
                                             role="tab"
+                                            data-track-label={`jobs_tab_${tab}`}
                                             aria-selected={on}
                                             onClick={() => go({ ...filters, tab })}
                                             className={cn(

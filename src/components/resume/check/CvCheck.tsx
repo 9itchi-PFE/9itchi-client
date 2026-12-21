@@ -107,7 +107,7 @@ export default function CvCheck({ id }: { id: string }) {
                             ))}
                         </div>
                         <p className="m-0 text-sm leading-[1.55] text-ink-2">{to_fix ? t('verdictFix', { count: to_fix }) : t('verdictDone')}</p>
-                        <ButtonLink href={`/resumes/${id}`} className="h-11 rounded-[10px]">
+                        <ButtonLink href={`/resumes/${id}`} data-track-label="cv_check_back" className="h-11 rounded-[10px]">
                             {t('back')}
                         </ButtonLink>
                     </div>
@@ -121,6 +121,7 @@ export default function CvCheck({ id }: { id: string }) {
                                     key={g}
                                     type="button"
                                     aria-pressed={on}
+                                    data-track-label={`cv_check_group_${g}`}
                                     onClick={() => setGroup(g)}
                                     className={cn(
                                         'flex h-10 cursor-pointer items-center justify-between rounded-lg border-0 px-3 text-start text-sm',
@@ -159,6 +160,7 @@ export default function CvCheck({ id }: { id: string }) {
                                     key={String(v)}
                                     type="button"
                                     aria-pressed={onlyFix === v}
+                                    data-track-label={v ? 'cv_check_filter_fix' : 'cv_check_filter_all'}
                                     onClick={() => setOnlyFix(v)}
                                     className={cn(
                                         'h-9 cursor-pointer border-0 px-3.5 text-sm font-medium',
@@ -383,6 +385,7 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                 {(todo.length && want) || running ? (
                                     <Button
                                         variant="secondary"
+                                        data-track-label="cv_check_suggest_all"
                                         className="h-9 rounded-lg px-3.5 text-[13.5px]"
                                         disabled={running || fetching || usage.isLoading || (limit !== 0 && !take)}
                                         onClick={lock.guard(suggestAll)}
@@ -394,7 +397,7 @@ function RuleCard({ rule, resumeId, content, language, title }: CardProps) {
                                     </Button>
                                 ) : null}
                                 {ready.length ? (
-                                    <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || running || fetching} onClick={applyAll}>
+                                    <Button data-track-label="cv_check_apply_all" className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || running || fetching} onClick={applyAll}>
                                         {t('applyAll', { count: ready.length })}
                                     </Button>
                                 ) : null}
@@ -603,18 +606,18 @@ function FindingBox({
                 : null}
             <div className="flex flex-wrap gap-2">
                 {(isBullet || isSummary) && !asked && !suggestion.isFetched && !pending ? (
-                    <Button variant="secondary" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
+                    <Button variant="secondary" data-track-label="cv_check_ask_rewrite" className="h-9 rounded-lg px-3.5 text-[13.5px]" onClick={lock.guard(() => setAsked(true))}>
                         {lock.locked ? <LockMark /> : null}
                         {t('askRewrite')}
                     </Button>
                 ) : null}
                 {/* A line the AI can fix is changed here, without leaving the check: only a proposal applies. */}
                 {found.now || !aiFix ? (
-                    <Button className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || pending} onClick={apply}>
+                    <Button data-track-label="cv_check_apply" className="h-9 rounded-lg px-3.5 text-[13.5px]" disabled={busy || pending} onClick={apply}>
                         {found.action}
                     </Button>
                 ) : null}
-                <Link href={editHref} className="inline-flex h-9 items-center px-3 text-[13.5px] font-medium no-underline">
+                <Link href={editHref} data-track-label="cv_check_fix_yourself" className="inline-flex h-9 items-center px-3 text-[13.5px] font-medium no-underline">
                     {t('fixYourself')}
                 </Link>
             </div>

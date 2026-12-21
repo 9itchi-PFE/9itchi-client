@@ -122,6 +122,7 @@ export default function RecruiterList({
                             >
                                 <button
                                     type="button"
+                                    data-track-label="recruiter_select"
                                     aria-current={on ? 'true' : undefined}
                                     onClick={() => onSelect(r.id)}
                                     className="flex w-full min-w-0 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-start"

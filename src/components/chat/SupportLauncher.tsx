@@ -53,6 +53,7 @@ function Launcher() {
                 aria-label={!open && chatUnread > 0 ? `${label} (${t('unread', { count: chatUnread })})` : label}
                 onClick={() => setOpen(!open)}
                 data-track={open ? undefined : 'support_open'}
+                data-track-label={open ? 'support_close' : undefined}
                 className="fixed bottom-[calc(88px+env(safe-area-inset-bottom))] end-4 z-30 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink bg-ink text-white shadow-card lg:bottom-6 lg:end-6"
             >
                 <Icon name={open ? 'chevron' : 'chat'} size={24} />
