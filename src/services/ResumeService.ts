@@ -1,6 +1,7 @@
 import type {
     AdminTemplate,
     ATSCheck,
+    CvFailure,
     Downloads,
     Resume,
     ResumeContent,
@@ -36,6 +37,8 @@ const ResumeService = {
     // rewriteUsage is the plan's monthly limit of AI rewrites (null: no limit) and how many the student made.
     rewriteUsage: () => r().get<{ limit: number | null; used: number }>('/me/rewrites'),
     userCV: (userId: string) => r().get<UserCV>(`/admin/users/${userId}/cv`),
+    // cvFailures lists the imports whose reading failed between two days (admin), newest first.
+    cvFailures: (params: { from: string; to: string; limit: number }) => r().get<{ items: CvFailure[]; total: number }>(`/admin/cv-failures`, { params }),
     // userUploads is the files a student imported; userUpload is one of them (admin).
     userUploads: (userId: string) => r().get<{ items: ResumeFile[] }>(`/admin/users/${userId}/uploads`),
     userUpload: (userId: string, fileId: string) => r().get<Blob>(`/admin/users/${userId}/uploads/${fileId}`, { responseType: 'blob' }),
