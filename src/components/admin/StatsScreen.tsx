@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn'
 import PaymentFailures from './PaymentFailures'
 import PaymentsCard from './PaymentsCard'
 import { Kpi } from './SourcesScreen'
+import AcquisitionCards from './AcquisitionCards'
 import { rangeOf, rate, share, total, weekly, type Period } from './stats'
 
 const card = 'flex flex-col gap-4 rounded-[22px] border border-line bg-white p-5'
@@ -129,6 +130,7 @@ export default function StatsScreen({ trafficUrl }: { trafficUrl?: string }) {
                 </div>
             </div>
             <PaymentsCard range={range} />
+            <AcquisitionCards range={range} />
             <PaymentFailures range={range} />
             {trafficUrl ? (
                 <section aria-labelledby="traffic-h" className={card}>

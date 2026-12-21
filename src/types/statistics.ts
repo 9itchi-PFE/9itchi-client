@@ -19,6 +19,25 @@ export type PaymentReport = {
 }
 export type Dashboard = { from: string; to: string; metrics: Record<string, MetricSummary> }
 
+// Attribution: where the students come from. source = utm_source, else the referrer host, else 'direct'; 'unknown' =
+// no first touch recorded (older account or client); 'other' = past the 50 sources kept apart. Aggregates only.
+export type SourceMetrics = { source: string; metrics: Record<string, MetricSummary> }
+export type SourcesReport = { from: string; to: string; sources: SourceMetrics[] }
+// FunnelStep: students of the cohort who reached the step (even after the period) and their share of the registered.
+export type FunnelStep = { count: number; rate: number | null }
+export type FunnelSource = {
+    source: string
+    registered: number
+    first_cv: FunnelStep
+    first_application: FunnelStep
+    paid: FunnelStep
+    revenue_millimes: number
+}
+// FunnelReport: the cohort registered in the period, per source and in total (source 'all').
+export type FunnelReport = { from: string; to: string; total: FunnelSource; sources: FunnelSource[] }
+// ActiveSubscriptions: students with a paid subscription running at the end of each UTC day, and now.
+export type ActiveSubscriptions = { from: string; to: string; current: number; series: MetricPoint[] }
+
 // Credit tracker: what an AI provider or a plugin consumed this month against the quota the admin set.
 // The token itself never comes back, only whether one is set and its last characters.
 export type Integration = {
