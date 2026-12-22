@@ -14,6 +14,9 @@ vi.mock('@/hooks/useAdminUsers', () => ({
         isPlaceholderData: false,
     }),
 }))
+vi.mock('@/hooks/useAdminActivity', () => ({
+    useActiveSubscribers: () => ({ data: undefined, isError: false }),
+}))
 
 const student = (over: Partial<AdminUser>): AdminUser => ({
     id: 'u1',

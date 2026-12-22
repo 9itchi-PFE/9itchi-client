@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useStudentActivity } from '@/hooks/useAdminActivity'
+import { useStudentSubscription } from '@/hooks/useAdminUsers'
 import { cn } from '@/lib/cn'
 import { timeline, tunisDay } from './activity'
 import ActivityEvents from './ActivityEvents'
+import { PlanPill } from './ActivityParts'
 
 export const ACTIVITY_DAYS = 30
 
@@ -56,6 +58,8 @@ export default function StudentActivity({ id, trackingId }: { id: string; tracki
     const t = useTranslations('admin')
     const format = useFormatter()
     const { data, isLoading, isError } = useStudentActivity(id, ACTIVITY_DAYS)
+    // Same query as the student file's plan row, so no extra call; nothing is shown while it is unknown or failed.
+    const sub = useStudentSubscription(id).data
     const [picked, setPicked] = useState<string | null>(null)
     const today = tunisDay(new Date())
     const days = timeline(data?.items ?? [], ACTIVITY_DAYS, today)
@@ -66,9 +70,12 @@ export default function StudentActivity({ id, trackingId }: { id: string; tracki
     return (
         <section aria-labelledby="activity-h" className="flex flex-col gap-4 rounded-[22px] border border-line bg-white p-5">
             <div className="flex flex-col gap-1">
-                <h2 id="activity-h" className="m-0 text-xl font-extrabold">
-                    {t('actDetailTitle', { days: ACTIVITY_DAYS })}
-                </h2>
+                <div className="flex flex-wrap items-center gap-3">
+                    <h2 id="activity-h" className="m-0 text-xl font-extrabold">
+                        {t('actDetailTitle', { days: ACTIVITY_DAYS })}
+                    </h2>
+                    {sub ? <PlanPill paid={!sub.is_free && !!sub.subscription} name={sub.plan.name} /> : null}
+                </div>
                 <p className="m-0 text-[13.5px] leading-[1.55] text-ink-3">{t('actDetailHint')}</p>
             </div>
             {isLoading ? <div className="sk h-32 rounded-lg" /> : null}

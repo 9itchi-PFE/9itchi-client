@@ -1,6 +1,44 @@
 import { describe, expect, it } from 'vitest'
-import { clock, eventLabel, groupVisits, kindPill, loginWithoutActivity, neverActive, sortActivity, timeline, tunisDay, tunisTime } from '@/components/admin/activity'
+import { clock, eventLabel, filterByPlan, groupVisits, isPaid, kindPill, loginWithoutActivity, neverActive, planCounts, sortActivity, subscribersById, timeline, tunisDay, tunisTime } from '@/components/admin/activity'
+import type { ActiveSubscriber } from '@/types/plan'
 import type { ActivityRow } from '@/types/user'
+
+describe('Free / paid helpers', () => {
+    const sub = (user_id: string, over: Partial<ActiveSubscriber> = {}): ActiveSubscriber => ({
+        user_id,
+        plan_id: 'p1',
+        plan_name: 'Mensuel',
+        ends_at: '2027-02-01T00:00:00Z',
+        granted: false,
+        ...over,
+    })
+    const student = (id: string, over: Partial<ActivityRow> = {}) => ({ id, last_login_at: null, last_active_at: null, ...over }) as ActivityRow
+    const rows = [student('a'), student('b'), student('c'), student('d', { last_login_at: '2027-01-10T08:00:00Z' })]
+    const subs = subscribersById([sub('a'), sub('c', { plan_name: 'Annuel' })])
+
+    it('matches a student to the running subscriptions by id: Free is anyone not listed', () => {
+        expect(isPaid('a', subs)).toBe(true)
+        expect(isPaid('b', subs)).toBe(false)
+        expect(isPaid('zzz', subs)).toBe(false)
+        expect(isPaid('a', subscribersById(undefined))).toBe(false)
+    })
+    it('keeps the subscription that ends last when a student is listed twice, and treats a granted row as Free', () => {
+        const map = subscribersById([sub('a', { ends_at: '2027-03-01T00:00:00Z', plan_name: 'Annuel' }), sub('a'), sub('g', { granted: true })])
+        expect(map.get('a')?.plan_name).toBe('Annuel')
+        expect(isPaid('g', map)).toBe(false)
+    })
+    it('filters one side, keeps the order and the rows as they are', () => {
+        expect(filterByPlan(rows, 'all', subs)).toBe(rows)
+        expect(filterByPlan(rows, 'free', subs).map((r) => r.id)).toEqual(['b', 'd'])
+        expect(filterByPlan(rows, 'paid', subs).map((r) => r.id)).toEqual(['a', 'c'])
+        expect(filterByPlan([], 'paid', subs)).toEqual([])
+    })
+    it('counts Free, paid and the students never active since recording', () => {
+        expect(planCounts(rows, subs)).toEqual({ free: 2, paid: 2, never: 1 })
+        expect(planCounts([], subs)).toEqual({ free: 0, paid: 0, never: 0 })
+        expect(planCounts(rows, subscribersById([]), '2027-02-01T00:00:00Z')).toEqual({ free: 4, paid: 0, never: 0 })
+    })
+})
 
 describe('loginWithoutActivity', () => {
     const login = '2026-12-20T10:00:00Z'

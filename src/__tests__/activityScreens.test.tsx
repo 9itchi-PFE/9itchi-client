@@ -18,14 +18,21 @@ const state = vi.hoisted(() => ({
     eventsLoading: false,
     eventsError: undefined as unknown,
     eventsArgs: undefined as unknown[] | undefined,
+    subscribers: undefined as unknown,
+    subscribersError: false,
+    sub: undefined as unknown,
 }))
 vi.mock('@/hooks/useAdminActivity', () => ({
+    useActiveSubscribers: () => ({ data: state.subscribers, isError: state.subscribersError }),
     useActivityOverview: () => ({ data: state.overview, isLoading: false, isError: state.error, isPlaceholderData: false }),
     useStudentActivity: () => ({ data: state.student, isLoading: false, isError: state.error }),
     useStudentActivityEvents: (...args: unknown[]) => {
         state.eventsArgs = args
         return { data: state.events, isLoading: state.eventsLoading, isError: !!state.eventsError, error: state.eventsError }
     },
+}))
+vi.mock('@/hooks/useAdminUsers', () => ({
+    useStudentSubscription: () => ({ data: state.sub }),
 }))
 
 const render = (node: ReactNode, locale: 'fr' | 'en' | 'ar' = 'fr') =>
@@ -83,6 +90,64 @@ describe('the activity overview', () => {
         state.overview = undefined
         state.error = true
         expect(render(<ActivityScreen />)).toContain('L’activité n’a pas pu être lue.')
+    })
+})
+
+describe('Free / paid in the activity views', () => {
+    const items = [
+        row('Amel', { last_login_at: '2027-01-10T08:00:00Z', last_active_at: '2027-01-10T07:00:00Z', active_days: 5, interactions: 120 }),
+        row('Bilel', { last_login_at: '2027-01-10T08:00:00Z' }),
+        row('Chaima', { last_login_at: '2027-01-10T08:00:00Z', last_active_at: '2027-01-05T08:00:00Z', active_days: 1, interactions: 4 }),
+    ]
+    beforeEach(() => {
+        state.error = false
+        state.overview = { total: 3, page: 1, limit: 200, days: 30, items }
+        state.subscribers = { total: 1, items: [{ user_id: 'Amel', plan_id: 'p1', plan_name: 'Mensuel', ends_at: '2027-02-01T00:00:00Z', granted: false }] }
+        state.subscribersError = false
+    })
+    afterEach(() => {
+        state.subscribers = undefined
+        state.subscribersError = false
+        state.sub = undefined
+    })
+
+    it('puts a pill on each student, shows the filter and the counts: Free is whoever is not in the list', () => {
+        const html = render(<ActivityScreen />)
+        expect(html.match(/data-plan="paid"/g)).toHaveLength(1)
+        expect(html.match(/data-plan="free"/g)).toHaveLength(2)
+        expect(html).toContain('Payant · Mensuel')
+        expect(html).toContain('Free seulement')
+        expect(html).toContain('Payants seulement')
+        expect(html).toContain('2 Free, 1 payant, 1 jamais actif depuis l’enregistrement')
+        expect(render(<ActivityScreen />, 'en')).toContain('2 Free, 1 paid, 1 never active since recording')
+        expect(render(<ActivityScreen />, 'ar')).toContain('مدفوع')
+    })
+    it('hides the filter, the pills and the counts, and says so, when the list cannot be read (no wrong Free)', () => {
+        state.subscribers = undefined
+        state.subscribersError = true
+        const html = render(<ActivityScreen />)
+        expect(html).not.toContain('data-plan=')
+        expect(html).not.toContain('Free seulement')
+        expect(html).not.toContain('plan-counts')
+        expect(html).toContain('Free ou payant : information indisponible')
+        expect(html).toContain('href="/admin/users/Amel"')
+    })
+    it('shows nothing about the plan while the list is still loading', () => {
+        state.subscribers = undefined
+        const html = render(<ActivityScreen />)
+        expect(html).not.toContain('data-plan=')
+        expect(html).not.toContain('information indisponible')
+    })
+    it('shows the plan in the header of a student file: the plan name when paid, Free otherwise, nothing when unknown', () => {
+        state.student = { user_id: 'u1', days: 30, items: [] }
+        state.sub = { is_free: false, subscription: { id: 's1' }, plan: { name: 'Annuel' } }
+        expect(render(<StudentActivity id="u1" />)).toContain('Payant · Annuel')
+        state.sub = { is_free: true, subscription: null, plan: { name: 'Free' } }
+        const free = render(<StudentActivity id="u1" />)
+        expect(free).toContain('data-plan="free"')
+        expect(free).not.toContain('Payant')
+        state.sub = undefined
+        expect(render(<StudentActivity id="u1" />)).not.toContain('data-plan=')
     })
 })
 

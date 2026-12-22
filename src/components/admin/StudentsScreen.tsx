@@ -6,9 +6,11 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { Segmented } from '@/components/ui/Segmented'
 import { useAdminUsers } from '@/hooks/useAdminUsers'
+import { useActiveSubscribers } from '@/hooks/useAdminActivity'
 import { cn } from '@/lib/cn'
 import type { UserStatus } from '@/types/user'
-import { ActivityBadge, useWhen } from './ActivityParts'
+import { isPaid, subscribersById } from './activity'
+import { ActivityBadge, PlanPill, useWhen } from './ActivityParts'
 import StudentsTabs from './StudentsTabs'
 import { pages, studentsQuery } from './students'
 
@@ -32,6 +34,8 @@ export default function StudentsScreen() {
     }, [typed])
 
     const { data, isLoading, isError, isPlaceholderData } = useAdminUsers(studentsQuery(search, status, page))
+    const subscribers = useActiveSubscribers()
+    const bySub = subscribersById(subscribers.data?.items)
     const last = pages(data?.total ?? 0)
     const cols = 'grid grid-cols-[1.5fr_1fr_1.2fr_1.4fr_.8fr_100px] items-center gap-3 px-4'
     return (
@@ -111,6 +115,7 @@ export default function StudentsScreen() {
                             <span role="cell" className="flex min-w-0 flex-col items-start gap-1">
                                 <span title={t('actTipDiff')}>{when(u.last_active_at)}</span>
                                 <ActivityBadge lastLogin={u.last_login_at} lastActive={u.last_active_at} />
+                                {subscribers.data ? <PlanPill paid={isPaid(u.id, bySub)} name={bySub.get(u.id)?.plan_name} /> : null}
                             </span>
                             <span role="cell">
                                 <span className={cn('inline-block rounded-full px-2.5 py-[3px] text-[13px] font-semibold', statusPill(u.status))}>

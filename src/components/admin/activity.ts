@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { ActiveSubscriber } from '@/types/plan'
 import type { ActivityDay, ActivityEventItem, ActivityRow } from '@/types/user'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -98,6 +99,43 @@ export function timeline(items: ActivityDay[], days: number, today: string): Tim
 }
 
 export type ActivitySort = 'last_active' | 'active_days' | 'interactions'
+
+export type PlanFilter = 'all' | 'free' | 'paid'
+
+// subscribersById keys the running subscriptions by student id; when a student is listed twice the one that ends last wins.
+export function subscribersById(items: ActiveSubscriber[] | undefined): Map<string, ActiveSubscriber> {
+    const out = new Map<string, ActiveSubscriber>()
+    for (const s of items ?? []) {
+        const known = out.get(s.user_id)
+        if (!known || Date.parse(s.ends_at) > Date.parse(known.ends_at)) out.set(s.user_id, s)
+    }
+    return out
+}
+
+// isPaid: the student has a running subscription. Free is everyone else (a free grant lays quotas over Free, it is not a plan).
+export const isPaid = (id: string, subscribers: Map<string, ActiveSubscriber>) => {
+    const s = subscribers.get(id)
+    return !!s && !s.granted
+}
+
+// filterByPlan keeps the rows of one side (Free = not in the active subscribers); the order is untouched.
+export function filterByPlan<T extends { id: string }>(rows: T[], filter: PlanFilter, subscribers: Map<string, ActiveSubscriber>): T[] {
+    return filter === 'all' ? rows : rows.filter((r) => isPaid(r.id, subscribers) === (filter === 'paid'))
+}
+
+export type PlanCounts = { free: number; paid: number; never: number }
+
+// planCounts counts the rows that are Free, the ones that are paid, and the ones that never did anything since
+// activity is recorded (neverActive), whatever their plan.
+export function planCounts(rows: ActivityRow[], subscribers: Map<string, ActiveSubscriber>, since = ACTIVITY_TRACKING_SINCE): PlanCounts {
+    let paid = 0
+    let never = 0
+    for (const r of rows) {
+        if (isPaid(r.id, subscribers)) paid++
+        if (neverActive(r, since)) never++
+    }
+    return { free: rows.length - paid, paid, never }
+}
 
 // sortActivity orders the rows by one column, biggest first (the most recent first for the last activity; a student
 // never active comes last). Ties keep the most recent activity first. Returns a new array.

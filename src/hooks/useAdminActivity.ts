@@ -1,11 +1,30 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { isMissingRoute } from '@/components/admin/activity'
+import { useSessionContext } from '@/components/auth/AuthProvider'
+import { ADMIN } from '@/constants/roles.constant'
 import AccountService from '@/services/AccountService'
+import { shouldRetryQuery } from '@/services/ApiService'
+import PaymentService from '@/services/PaymentService'
 
 export const adminActivityKeys = {
     student: (id: string, days: number) => ['admin', 'activity', 'student', id, days] as const,
     events: (id: string, day: string | null, limit: number) => ['admin', 'activity', 'events', id, day, limit] as const,
     overview: (days: number, page: number, limit: number) => ['admin', 'activity', 'overview', days, page, limit] as const,
+    subscribers: ['admin', 'subscriptions', 'active'] as const,
+}
+
+// useActiveSubscribers reads, in one call, the students whose subscription is running (payments-api), cached for a
+// minute; nothing is asked for a non-admin. A failure (404 on an older payments-api, 403, any error) is left to the
+// caller: it hides Free/Paid rather than call everyone Free.
+export function useActiveSubscribers() {
+    const admin = useSessionContext().user?.role === ADMIN
+    return useQuery({
+        queryKey: adminActivityKeys.subscribers,
+        queryFn: async () => (await PaymentService.activeSubscribers()).data,
+        enabled: admin,
+        staleTime: 60_000,
+        retry: shouldRetryQuery,
+    })
 }
 
 // useStudentActivity reads the active days of one student; its own query, so a failure leaves the rest of the file.
