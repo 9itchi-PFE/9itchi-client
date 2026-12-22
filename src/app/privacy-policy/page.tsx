@@ -34,7 +34,7 @@ export default function Page() {
                                 'Payments: plan, subscription status, promo codes and payment references. Card details are handled by the payment provider and never reach us.',
                                 'Support chat: messages you send to our support team.',
                                 'Technical data: IP address, browser, device, timestamps and error logs, and session cookies needed to keep you signed in.',
-                                'Activity data: the pages you visit, the buttons, tabs and links you use and the time you spend on a page are recorded per account to improve the service and to support you. We never record the content of your resumes, your messages or anything you type. Our own activity record is deleted with your account; the identifier used in our analytics is a pseudonym that can no longer be linked to you once your account is deleted.',
+                                'Activity data: the pages you visit, the buttons, tabs and links you use and the time you spend on a page are recorded per account to improve the service and to support you. We never record the content of your resumes, your messages or anything you type. The same activity record also computes your streak (the flame in the app header: the days in a row on which you really used the app). Our own activity record is deleted with your account; the identifier used in our analytics is a pseudonym that can no longer be linked to you once your account is deleted.',
                             ]}
                         />
                     ),
