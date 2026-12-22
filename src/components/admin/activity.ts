@@ -1,6 +1,58 @@
-import type { ActivityDay, ActivityRow } from '@/types/user'
+import axios from 'axios'
+import type { ActivityDay, ActivityEventItem, ActivityRow } from '@/types/user'
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+// isMissingRoute: account-api answered 404 or 501, so it does not have the route yet.
+export const isMissingRoute = (error: unknown) => axios.isAxiosError(error) && (error.response?.status === 404 || error.response?.status === 501)
+
+const CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+
+// tunisTime is the Tunis wall clock (HH:mm:ss, Latin digits whatever the language) of an RFC3339 instant; '–' when unreadable.
+export const tunisTime = (iso: string) => {
+    const at = new Date(iso)
+    return Number.isNaN(at.getTime()) ? '–' : CLOCK.format(at)
+}
+
+// clock gives a duration as m:ss, or h:mm:ss from an hour on.
+export function clock(seconds: number) {
+    const s = Math.max(0, Math.round(seconds))
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`
+}
+
+export type Visit = { page: string; items: ActivityEventItem[]; seconds: number }
+
+// groupVisits cuts a day's trail (oldest first) into page visits: a visit goes on while the events stay on the same
+// page, and a page view (a route change, even to the same page) opens a new one. seconds is the time between the
+// first and the last event of the visit (0 for a single event).
+export function groupVisits(items: ActivityEventItem[]): Visit[] {
+    const visits: Visit[] = []
+    for (const e of items) {
+        const last = visits[visits.length - 1]
+        if (last && last.page === e.page && e.kind !== 'page') last.items.push(e)
+        else visits.push({ page: e.page, items: [e], seconds: 0 })
+    }
+    for (const v of visits) {
+        const span = (Date.parse(v.items[v.items.length - 1].at) - Date.parse(v.items[0].at)) / 1000
+        v.seconds = Number.isFinite(span) ? Math.max(0, Math.round(span)) : 0
+    }
+    return visits
+}
+
+export type KindPill = 'page' | 'click' | 'link'
+export const kindPill = (kind: string): KindPill => (kind === 'page' ? 'page' : kind === 'link' ? 'link' : 'click')
+
+const KNOWN_LABEL = /^[a-z0-9_]{1,40}$/
+
+// eventLabel is what the admin reads for an event: nothing for a page view, « unnamed » for 'unlabelled', a link's
+// path as is, a fixed label as its readable text when `known` has one, else the label itself.
+export function eventLabel(kind: string, label: string, known: (label: string) => string | undefined, unnamed: string) {
+    if (kind === 'page' || !label) return ''
+    if (label === 'unlabelled') return unnamed
+    if (kind === 'link' || !KNOWN_LABEL.test(label)) return label
+    return known(label) ?? label
+}
 
 // ACTIVITY_TRACKING_SINCE is the day activity recording went live (set it to the deploy day of account-api's
 // POST /users/me/activity). A student whose last sign-in is older than that cannot have been recorded: nothing to flag.

@@ -7,16 +7,30 @@ import StudentActivity from '@/components/admin/StudentActivity'
 import type { ActivityRow } from '@/types/user'
 import fr from '../../messages/fr.json'
 import en from '../../messages/en.json'
+import ar from '../../messages/ar.json'
+import { AxiosError } from 'axios'
 
-const state = vi.hoisted(() => ({ overview: undefined as unknown, student: undefined as unknown, error: false }))
+const state = vi.hoisted(() => ({
+    overview: undefined as unknown,
+    student: undefined as unknown,
+    error: false,
+    events: undefined as unknown,
+    eventsLoading: false,
+    eventsError: undefined as unknown,
+    eventsArgs: undefined as unknown[] | undefined,
+}))
 vi.mock('@/hooks/useAdminActivity', () => ({
     useActivityOverview: () => ({ data: state.overview, isLoading: false, isError: state.error, isPlaceholderData: false }),
     useStudentActivity: () => ({ data: state.student, isLoading: false, isError: state.error }),
+    useStudentActivityEvents: (...args: unknown[]) => {
+        state.eventsArgs = args
+        return { data: state.events, isLoading: state.eventsLoading, isError: !!state.eventsError, error: state.eventsError }
+    },
 }))
 
-const render = (node: ReactNode, locale: 'fr' | 'en' = 'fr') =>
+const render = (node: ReactNode, locale: 'fr' | 'en' | 'ar' = 'fr') =>
     renderToStaticMarkup(
-        <NextIntlClientProvider locale={locale} messages={locale === 'fr' ? fr : en} timeZone="Africa/Tunis">
+        <NextIntlClientProvider locale={locale} messages={locale === 'fr' ? fr : locale === 'en' ? en : ar} timeZone="Africa/Tunis">
             {node}
         </NextIntlClientProvider>,
     )
@@ -91,7 +105,8 @@ describe('the activity of one student', () => {
         const html = render(<StudentActivity id="u1" trackingId="0123456789abcdef" />)
         expect(html).toContain('Activité des 30 derniers jours')
         expect(html).toContain('2 jours actifs · 14 interactions')
-        expect(html.match(/<li /g)).toHaveLength(30)
+        expect(html.match(/<li /g)).toHaveLength(32)
+        expect(html.match(/<button[^>]*aria-pressed="true"/g)).toHaveLength(2)
         expect(html).toContain('21 déc. : 12 interactions, 3 pages, dernière page /applications')
         expect(html).toContain('20 déc. : aucune activité')
         expect(html).toContain('0123456789abcdef')
@@ -106,5 +121,87 @@ describe('the activity of one student', () => {
         state.student = undefined
         state.error = true
         expect(render(<StudentActivity id="u1" />)).toContain('Cette partie n’a pas pu être lue.')
+    })
+})
+
+describe('the trail of the selected day', () => {
+    const at = (time: string) => `2026-12-21T${time}Z`
+    const student = {
+        user_id: 'u1',
+        days: 30,
+        items: [
+            { day: '2026-12-21', interactions: 12, pages: 3, last_page: '/applications', last_at: at('10:00:00') },
+            { day: '2026-12-18', interactions: 2, pages: 1, last_page: '/jobs', last_at: '2026-12-18T10:00:00Z' },
+        ],
+    }
+    const events = {
+        user_id: 'u1',
+        day: '2026-12-21',
+        total: 120,
+        items: [
+            { at: at('10:00:00'), page: '/jobs', kind: 'page', label: '' },
+            { at: at('10:00:20'), page: '/jobs', kind: 'button', label: 'offer_save_btn' },
+            { at: at('10:00:45'), page: '/jobs', kind: 'tab', label: 'unlabelled' },
+            { at: at('10:00:50'), page: '/jobs', kind: 'link', label: '/jobs/:id' },
+            { at: at('10:01:00'), page: '/applications', kind: 'page', label: '' },
+            { at: at('10:01:03'), page: '/applications', kind: 'button', label: 'brand_new_label' },
+        ],
+    }
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date('2026-12-21T12:00:00Z'))
+        state.student = student
+        state.events = undefined
+        state.eventsLoading = false
+        state.eventsError = undefined
+        state.eventsArgs = undefined
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('opens the latest active day by default and lists the pages and clicks in order, in Tunis time', () => {
+        state.events = events
+        const html = render(<StudentActivity id="u1" />)
+        expect(state.eventsArgs?.slice(0, 2)).toEqual(['u1', '2026-12-21'])
+        expect(html).toContain('Parcours du 21 décembre 2026')
+        expect(html).toContain('>11:00:00<')
+        expect(html).toContain('>11:01:03<')
+        expect(html).toContain('Page vue')
+        expect(html).toContain('Lien')
+        expect(html).toContain('Sauvegarde une offre')
+        expect(html).toContain('élément sans nom')
+        expect(html).toContain('brand_new_label')
+        expect(html).toContain('/jobs/:id')
+        expect(html).toContain('Durée sur la page : 0:50')
+        expect(html).toContain('Durée sur la page : 0:03')
+        expect(html).toContain('Seuls les 6 premiers événements sur 120 sont affichés.')
+        expect(html.indexOf('/jobs</code>')).toBeLessThan(html.indexOf('/applications</code>'))
+    })
+
+    it('asks for nothing when no day is active, and shows loading, empty, not-yet-available and error states', () => {
+        state.student = { user_id: 'u1', days: 30, items: [] }
+        render(<StudentActivity id="u1" />)
+        expect(state.eventsArgs).toBeUndefined()
+        state.student = student
+        state.eventsLoading = true
+        expect(render(<StudentActivity id="u1" />)).toContain('class="sk h-24')
+        state.eventsLoading = false
+        state.events = { user_id: 'u1', day: '2026-12-21', total: 0, items: [] }
+        expect(render(<StudentActivity id="u1" />)).toContain('Aucun parcours détaillé ce jour-là')
+        state.events = undefined
+        state.eventsError = new AxiosError('missing', 'ERR_BAD_REQUEST', undefined, undefined, { status: 404 } as never)
+        expect(render(<StudentActivity id="u1" />)).toContain('Le parcours détaillé n’est pas encore disponible.')
+        state.eventsError = new AxiosError('boom', 'ERR_BAD_RESPONSE', undefined, undefined, { status: 500 } as never)
+        const failed = render(<StudentActivity id="u1" />)
+        expect(failed).toContain('Le parcours n’a pas pu être lu.')
+        expect(failed).toContain('role="alert"')
+    })
+
+    it('speaks English and Arabic', () => {
+        state.events = events
+        const en = render(<StudentActivity id="u1" />, 'en')
+        expect(en).toContain('Trail of December 21, 2026')
+        expect(en).toContain('Saves an offer')
+        expect(en).toContain('unnamed element')
+        expect(render(<StudentActivity id="u1" />, 'ar')).toContain('عنصر بلا اسم')
     })
 })

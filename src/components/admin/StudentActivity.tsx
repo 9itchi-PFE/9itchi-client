@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { useStudentActivity } from '@/hooks/useAdminActivity'
 import { cn } from '@/lib/cn'
 import { timeline, tunisDay } from './activity'
+import ActivityEvents from './ActivityEvents'
 
 export const ACTIVITY_DAYS = 30
 
@@ -49,14 +50,17 @@ export function TrackingId({ value }: { value?: string }) {
 }
 
 // StudentActivity is the first-party timeline of a student: one bar per Tunis day over the last 30 days (the clicks of
-// the day; hover for the pages and the last page), the days listed under it, and the id to find them in Umami.
+// the day; hover for the pages and the last page), the days listed under it (each bar and row opens that day's trail
+// of pages and clicks, the latest active day by default), and the id to find them in Umami.
 export default function StudentActivity({ id, trackingId }: { id: string; trackingId?: string }) {
     const t = useTranslations('admin')
     const format = useFormatter()
     const { data, isLoading, isError } = useStudentActivity(id, ACTIVITY_DAYS)
+    const [picked, setPicked] = useState<string | null>(null)
     const today = tunisDay(new Date())
     const days = timeline(data?.items ?? [], ACTIVITY_DAYS, today)
     const active = days.filter((d) => d.interactions > 0)
+    const selected = picked ?? active[active.length - 1]?.day ?? null
     const interactions = active.reduce((n, d) => n + d.interactions, 0)
     const shown = (day: string) => format.dateTime(new Date(`${day}T12:00:00Z`), { day: 'numeric', month: 'short', timeZone: 'UTC' })
     return (
@@ -86,13 +90,24 @@ export default function StudentActivity({ id, trackingId }: { id: string; tracki
                                 ? t('actBar', { day: shown(d.day), interactions: d.interactions, pages: d.pages, page: d.lastPage || '–' })
                                 : t('actBarNone', { day: shown(d.day) })
                             return (
-                                <li key={d.day} title={label} className="flex h-full min-w-0 flex-1 items-end rounded-sm bg-fill-3">
-                                    <span className="sr-only">{label}</span>
-                                    <span
-                                        aria-hidden
-                                        className={cn('block w-full rounded-sm', d.day === today ? 'bg-ember' : 'bg-violet')}
-                                        style={{ height: `${d.height}%` }}
-                                    />
+                                <li key={d.day} className="h-full min-w-0 flex-1">
+                                    <button
+                                        type="button"
+                                        title={label}
+                                        aria-label={label}
+                                        aria-pressed={d.day === selected}
+                                        onClick={() => setPicked(d.day)}
+                                        className={cn(
+                                            'flex h-full w-full cursor-pointer items-end rounded-sm border-0 bg-fill-3 p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet',
+                                            d.day === selected && 'ring-2 ring-ink',
+                                        )}
+                                    >
+                                        <span
+                                            aria-hidden
+                                            className={cn('block w-full rounded-sm', d.day === today ? 'bg-ember' : 'bg-violet')}
+                                            style={{ height: `${d.height}%` }}
+                                        />
+                                    </button>
                                 </li>
                             )
                         })}
@@ -102,29 +117,39 @@ export default function StudentActivity({ id, trackingId }: { id: string; tracki
                         <span>{shown(today)}</span>
                     </div>
                     {active.length ? (
-                        <div role="table" aria-label={t('actDetailTitle', { days: ACTIVITY_DAYS })} className="overflow-x-auto">
-                            <div role="row" className="grid min-w-[480px] grid-cols-[110px_90px_70px_minmax(0,1fr)] gap-3 rounded-[10px] bg-fill-3 px-3 py-2 text-[13px] font-semibold text-ink-3">
-                                <span role="columnheader">{t('actColDay')}</span>
-                                <span role="columnheader">{t('colInteractions')}</span>
-                                <span role="columnheader">{t('actColPages')}</span>
-                                <span role="columnheader">{t('colLastPage')}</span>
+                        <div className="overflow-x-auto">
+                            <div aria-hidden className="grid min-w-[480px] grid-cols-[110px_90px_70px_minmax(0,1fr)] gap-3 rounded-[10px] bg-fill-3 px-3 py-2 text-[13px] font-semibold text-ink-3">
+                                <span>{t('actColDay')}</span>
+                                <span>{t('colInteractions')}</span>
+                                <span>{t('actColPages')}</span>
+                                <span>{t('colLastPage')}</span>
                             </div>
-                            {[...active].reverse().map((d) => (
-                                <div
-                                    role="row"
-                                    key={d.day}
-                                    className="grid min-w-[480px] grid-cols-[110px_90px_70px_minmax(0,1fr)] gap-3 border-b border-line-soft px-3 py-2.5 text-[14px] tabular-nums"
-                                >
-                                    <span role="cell">{shown(d.day)}</span>
-                                    <span role="cell">{d.interactions}</span>
-                                    <span role="cell">{d.pages}</span>
-                                    <span role="cell" dir="ltr" className="truncate text-start" title={d.lastPage}>
-                                        {d.lastPage || '–'}
-                                    </span>
-                                </div>
-                            ))}
+                            <ul aria-label={t('actDetailTitle', { days: ACTIVITY_DAYS })} className="m-0 list-none p-0">
+                                {[...active].reverse().map((d) => (
+                                    <li key={d.day} className="border-b border-line-soft">
+                                        <button
+                                            type="button"
+                                            aria-pressed={d.day === selected}
+                                            aria-label={t('actDayOpen', { day: shown(d.day), interactions: d.interactions, pages: d.pages })}
+                                            onClick={() => setPicked(d.day)}
+                                            className={cn(
+                                                'grid w-full min-w-[480px] cursor-pointer grid-cols-[110px_90px_70px_minmax(0,1fr)] gap-3 border-0 bg-transparent px-3 py-2.5 text-start text-[14px] tabular-nums focus-visible:outline-2 focus-visible:outline-violet',
+                                                d.day === selected && 'bg-fill-3 font-semibold',
+                                            )}
+                                        >
+                                            <span>{shown(d.day)}</span>
+                                            <span>{d.interactions}</span>
+                                            <span>{d.pages}</span>
+                                            <span dir="ltr" className="truncate text-start" title={d.lastPage}>
+                                                {d.lastPage || '–'}
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     ) : null}
+                    {selected ? <ActivityEvents id={id} day={selected} /> : null}
                 </>
             ) : null}
             <TrackingId value={trackingId} />

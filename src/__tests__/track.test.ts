@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError } from 'axios'
-import { TRACK_EVENTS, autoClick, beforeSend, checkoutFailReason, identify, isBot, isPublicPage, pageMode, pagePath, pageTimer, quotaReasonOf, resetAutoEvents, resetUiErrors, searchBucket, setUiStrings, timeBucket, track, trackAuthStart, trackCheckoutFailed, trackCheckoutReturn, trackDeclared, trackOfferSearch, trackPageTime, trackQuotaHit, trackSigninDone, trackUiError } from '@/lib/track'
+import { TRACK_EVENTS, autoClick, beforeSend, checkoutFailReason, identify, isBot, isPublicPage, pageMode, pagePath, pageTimer, quotaReasonOf, recordPageView, resetAutoEvents, resetUiErrors, searchBucket, setActivitySink, setUiStrings, timeBucket, track, trackAuthStart, trackCheckoutFailed, trackCheckoutReturn, trackDeclared, trackOfferSearch, trackPageTime, trackQuotaHit, trackSigninDone, trackUiError, type ActivityEvent } from '@/lib/track'
 
 describe('track', () => {
     afterEach(() => {
@@ -457,5 +457,68 @@ describe('new events', () => {
         const u = withUmami()
         trackOfferSearch(0, '/jobs')
         expect(u.track).toHaveBeenCalledWith('offer_search', { page: '/jobs', results: '0' })
+    })
+})
+
+describe('the click trail sent with the activity ping', () => {
+    const O = 'https://9itchi-pfe.com'
+    let u: Umami
+    let trail: ActivityEvent[]
+    let t = 0
+    const click = (target: Element, page: string) => autoClick(target, page, O, (t += 1000))
+    beforeEach(() => {
+        u = withUmami()
+        resetAutoEvents()
+        trail = []
+        setActivitySink((e) => trail.push(e))
+        setUiStrings(new Set(['Save', 'Billing']))
+    })
+    afterEach(() => {
+        delete (globalThis as unknown as { umami?: unknown }).umami
+        setActivitySink(null)
+        setUiStrings(new Set())
+    })
+
+    it('holds only what labelOf gave Umami: no CV text, skill, company or query ever appears', () => {
+        click(el({ control: button({ text: 'Développeur Java chez Acme Corp (2021-2024)' }) }), '/resumes/:id')
+        click(el({ control: button({ text: 'Spring Boot' }) }), '/resumes/:id')
+        click(el({ control: button({ text: 'Spring Boot' }) }), '/preferences')
+        click(el({ control: button({ text: 'Postuler chez Acme Corp', aria: 'Postuler chez Acme Corp' }) }), '/jobs')
+        click(el({ control: button({ text: 'Postuler chez Acme Corp' }) }), '/jobs/:id')
+        click(el({ control: link('/offres/ville/tunis?q=secret%20salary#cv') }), '/jobs')
+        click(el({ control: link('https://acme-corp.example/careers/private?x=1') }), '/jobs')
+        click(el({ control: button({ text: 'Save' }) }), '/jobs')
+        click(el({ control: button({ label: 'pref_skill', text: 'Spring Boot' }) }), '/preferences')
+        click(el({ control: { tag: 'div', role: 'tab', label: 'cv_tab_content', text: 'Parcours chez Acme' } }), '/resumes/:id')
+        const sent = JSON.stringify(trail)
+        for (const secret of ['Acme', 'Spring', 'Boot', 'Java', 'secret', 'salary', 'careers', '2021', 'x=1']) expect(sent).not.toContain(secret)
+        expect(trail.map((e) => [e.kind, e.label])).toEqual([
+            ['button', 'unlabelled'],
+            ['button', 'unlabelled'],
+            ['link', '/offres/ville/tunis'],
+            ['link', 'acme-corp.example'],
+            ['button', 'Save'],
+            ['button', 'pref_skill'],
+            ['tab', 'cv_tab_content'],
+        ])
+    })
+
+    it('records exactly the label Umami got, once per event (300 ms dedupe) and nothing on an admin page', () => {
+        const save = el({ control: button({ text: 'Save' }) })
+        autoClick(save, '/jobs', O, 1000)
+        autoClick(save, '/jobs', O, 1200)
+        autoClick(save, '/admin/users', O, 5000)
+        expect(u.track.mock.calls.map((c) => c[1].label)).toEqual(['Save'])
+        expect(trail).toEqual([{ at: 1000, page: '/jobs', kind: 'button', label: 'Save' }])
+    })
+
+    it('records a page view with the folded path only, never for an admin page, and nothing without a sink', () => {
+        recordPageView('/resumes/381c50d7-1b2e-4c3d-9e8f-0a1b2c3d4e5f', 7)
+        recordPageView('/admin/users', 8)
+        expect(trail).toEqual([{ at: 7, page: '/resumes/:id', kind: 'page' }])
+        setActivitySink(null)
+        autoClick(el({ control: button({ text: 'Save' }) }), '/jobs', O, 9000)
+        recordPageView('/jobs', 9)
+        expect(trail).toHaveLength(1)
     })
 })

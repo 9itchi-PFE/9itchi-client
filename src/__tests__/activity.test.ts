@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loginWithoutActivity, neverActive, sortActivity, timeline, tunisDay } from '@/components/admin/activity'
+import { clock, eventLabel, groupVisits, kindPill, loginWithoutActivity, neverActive, sortActivity, timeline, tunisDay, tunisTime } from '@/components/admin/activity'
 import type { ActivityRow } from '@/types/user'
 
 describe('loginWithoutActivity', () => {
@@ -80,5 +80,55 @@ describe('sortActivity', () => {
         expect(rows.map((r) => neverActive(r, since))).toEqual([true, false, false])
         expect(neverActive(row('ghost', {}), since)).toBe(false)
         expect(neverActive(row('old', { last_login_at: '2026-11-20T00:00:00Z' }), since)).toBe(false)
+    })
+})
+
+describe('the trail of a day', () => {
+    const ev = (at: string, page: string, kind: string, label = '') => ({ at, page, kind, label })
+
+    it('reads an instant as Tunis time, HH:mm:ss, with two digits', () => {
+        expect(tunisTime('2026-12-21T08:05:03Z')).toBe('09:05:03')
+        expect(tunisTime('2026-12-21T23:30:00Z')).toBe('00:30:00')
+        expect(tunisTime('nope')).toBe('–')
+    })
+
+    it('writes durations as m:ss, then h:mm:ss', () => {
+        expect([0, 7, 65, 3599, 3725, -4].map(clock)).toEqual(['0:00', '0:07', '1:05', '59:59', '1:02:05', '0:00'])
+    })
+
+    it('groups consecutive events of a page into a visit, a route change opens a new one, with the time between first and last', () => {
+        const visits = groupVisits([
+            ev('2026-12-21T10:00:00Z', '/jobs', 'page'),
+            ev('2026-12-21T10:00:20Z', '/jobs', 'button', 'offer_save_btn'),
+            ev('2026-12-21T10:01:05Z', '/jobs', 'tab', 'jobs_tab_saved'),
+            ev('2026-12-21T10:01:10Z', '/jobs/:id', 'page'),
+            ev('2026-12-21T10:01:12Z', '/jobs', 'link', '/jobs'),
+            ev('2026-12-21T10:03:00Z', '/jobs/:id', 'page'),
+            ev('2026-12-21T10:03:00Z', '/jobs/:id', 'page'),
+        ])
+        expect(visits.map((v) => [v.page, v.items.length, v.seconds])).toEqual([
+            ['/jobs', 3, 65],
+            ['/jobs/:id', 1, 0],
+            ['/jobs', 1, 0],
+            ['/jobs/:id', 1, 0],
+            ['/jobs/:id', 1, 0],
+        ])
+        expect(groupVisits([])).toEqual([])
+    })
+
+    it('sorts every kind into a page view, a click or a link pill', () => {
+        expect(['page', 'link', 'click', 'button', 'tab', 'menu', 'toggle', 'summary', 'other', 'weird'].map(kindPill)).toEqual(['page', 'link', 'click', 'click', 'click', 'click', 'click', 'click', 'click', 'click'])
+    })
+
+    it('maps known fixed labels to their text, names an unlabelled element, and keeps anything else as is', () => {
+        const known = (l: string) => ({ nav_jobs: 'Menu : Offres' })[l]
+        expect(eventLabel('button', 'nav_jobs', known, 'sans nom')).toBe('Menu : Offres')
+        expect(eventLabel('button', 'some_new_label', known, 'sans nom')).toBe('some_new_label')
+        expect(eventLabel('button', 'unlabelled', known, 'sans nom')).toBe('sans nom')
+        expect(eventLabel('link', '/jobs/:id', known, 'sans nom')).toBe('/jobs/:id')
+        expect(eventLabel('link', 'nav_jobs', known, 'sans nom')).toBe('nav_jobs')
+        expect(eventLabel('menu', 'Close', known, 'sans nom')).toBe('Close')
+        expect(eventLabel('page', 'x', known, 'sans nom')).toBe('')
+        expect(eventLabel('click', '', known, 'sans nom')).toBe('')
     })
 })

@@ -39,6 +39,22 @@ describe('ActivityService.pingOnLeave', () => {
         expect(JSON.parse(init.body)).toEqual({ page: '/jobs/:id', interactions: 3 })
     })
 
+    it('adds the events to the body only when there are some, an empty label left out', () => {
+        setAuthToken('tok')
+        ActivityService.pingOnLeave('/jobs', 2, [
+            { at: 5, page: '/jobs', kind: 'page' },
+            { at: 6, page: '/jobs', kind: 'button', label: 'offer_save_btn' },
+        ])
+        expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+            page: '/jobs',
+            interactions: 2,
+            events: [
+                { at: 5, page: '/jobs', kind: 'page' },
+                { at: 6, page: '/jobs', kind: 'button', label: 'offer_save_btn' },
+            ],
+        })
+    })
+
     it('stops asking once account-api answered 404, and a failure is silent', async () => {
         setAuthToken('tok')
         fetchMock.mockRejectedValueOnce(new Error('offline'))
