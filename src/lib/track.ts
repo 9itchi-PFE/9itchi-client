@@ -250,14 +250,43 @@ let autoSent = 0
 // trackAuto sends an automatic event (click, page time) unless the same one went less than 300 ms ago (a label and
 // its checkbox, a double click) or 200 automatic events already went in this page load (Umami's plan has a monthly limit).
 export function trackAuto(event: TrackEvent, data: Data, now = Date.now()) {
-    if (autoSent >= AUTO_CAP) return
     const key = `${event}|${JSON.stringify(data)}`
     const last = recent.get(key)
     if (last !== undefined && now - last < DEDUPE_MS) return
     if (recent.size > 100) for (const [k, t] of recent) if (now - t >= DEDUPE_MS) recent.delete(k)
     recent.set(key, now)
+    recordAuto(event, data, now)
+    if (autoSent >= AUTO_CAP) return
     autoSent++
     track(event, data)
+}
+
+// The student's own click trail (first party, sent with the activity ping): the same events, with the same
+// privacy-filtered label as Umami, recorded here and nowhere else so the two never diverge. Nothing is recorded
+// until ActivityPing sets a sink (signed-in student), nor for an ignored (admin) page.
+export type ActivityKind = 'page' | 'click' | 'tab' | 'menu' | 'toggle' | 'summary' | 'button' | 'link' | 'other'
+export type ActivityEvent = { at: number; page: string; kind: ActivityKind; label?: string }
+let activitySink: ((e: ActivityEvent) => void) | null = null
+export const setActivitySink = (sink: ((e: ActivityEvent) => void) | null) => {
+    activitySink = sink
+}
+
+const UI_KINDS: readonly string[] = ['tab', 'menu', 'toggle', 'summary', 'other']
+
+function recordAuto(event: TrackEvent, data: Data, at: number) {
+    if (!activitySink || typeof data.page !== 'string' || pageMode(data.page) === 'off') return
+    const page = data.page.slice(0, 120)
+    const label = String(event === 'link_click' ? (data.to ?? '') : (data.label ?? '')).slice(0, 40)
+    if (event === 'link_click') activitySink({ at, page, kind: 'link', label })
+    else if (event === 'button_click') activitySink({ at, page, kind: 'button', label })
+    else if (event === 'ui_click') activitySink({ at, page, kind: UI_KINDS.includes(String(data.kind)) ? (data.kind as ActivityKind) : 'other', label })
+}
+
+// recordPageView notes a route change in the click trail (the page only, never a label).
+export function recordPageView(page: string, at = Date.now()) {
+    const folded = pagePath(page).slice(0, 120)
+    if (!activitySink || pageMode(folded) === 'off') return
+    activitySink({ at, page: folded, kind: 'page' })
 }
 
 export function resetAutoEvents() {
