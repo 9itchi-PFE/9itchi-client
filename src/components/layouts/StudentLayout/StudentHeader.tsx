@@ -14,6 +14,7 @@ import { useTutorials } from '@/hooks/useTutorials'
 import { cn } from '@/lib/cn'
 import AccountMenu from './AccountMenu'
 import LanguageSelect from './LanguageSelect'
+import StreakFlame from './StreakFlame'
 
 // also lists other sections a nav item stays active on (PFE books belong to Offres); not lists sub-pages that are
 // items of their own (the email from a link under /outreach).
@@ -99,6 +100,7 @@ export default function StudentHeader() {
                             <Icon name="play" />
                             <CountBadge count={left} label={t('tutorialsLeft', { count: left })} className="absolute -end-1 -top-1" />
                         </Link>
+                        <StreakFlame />
                         <Link
                             href="/notifications"
                             data-track-label="notifications"

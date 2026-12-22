@@ -21,6 +21,26 @@ test('a free student sees every section', async ({ page }) => {
     await expect(page.getByText('Cette partie fait partie de l’abonnement')).toHaveCount(0)
 })
 
+test('the flame of the header opens the week and the rule, and a missing route hides it', async ({ page }) => {
+    await mockServices(page, free)
+    await signIn(page, STUDENT)
+    await page.goto('/jobs')
+    const flame = page.getByRole('button', { name: /^Flamme : 3 jours/ })
+    await expect(flame).toBeVisible()
+    await flame.click()
+    const dialog = page.getByRole('dialog', { name: 'Ta flamme' })
+    await expect(dialog).toContainText('4/4 jours cette semaine')
+    await expect(dialog).toContainText('Un jour compte quand tu ouvres 2 pages et que tu fais 5 actions.')
+    await expect(dialog.getByRole('listitem')).toHaveCount(7)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+
+    await mockServices(page, { ...free, 'GET /account/users/me/streak': [404, { error: 'not found' }] })
+    await page.goto('/jobs')
+    await expect(page.getByRole('link', { name: 'Offres' }).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Flamme/ })).toHaveCount(0)
+})
+
 test('a free student reads the first topics of a book, the rest is blurred behind the lock with its count', async ({ page }) => {
     const BOOK_ID = '0e2e0000-0000-4000-8000-0000000000b1'
     const jobs = Array.from({ length: 8 }, (_, i) => ({ ...JOBS[0], id: `0e2e0000-0000-4000-8000-00000000c0${i}`, title: `Sujet numéro ${i + 1}`, book_id: BOOK_ID }))

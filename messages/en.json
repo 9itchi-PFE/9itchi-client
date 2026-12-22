@@ -294,6 +294,24 @@
         "tutorials": "Tutorials",
         "tutorialsLeft": "Tutorials, {count, plural, one {# left to watch} other {# left to watch}}"
     },
+            "streak": {
+                "title": "Your flame",
+                "button": "Flame: {count, plural, one {# day} other {# days}} in a row",
+                "buttonNone": "Flame: not lit yet",
+                "current": "{count, plural, one {# day in a row} other {# days in a row}}",
+                "week": "The last 7 days",
+                "weekCount": "{count}/{goal} days this week",
+                "best": "Best streak: {count, plural, one {# day} other {# days}}",
+                "rule": "A day counts when you open {pages, plural, one {# page} other {# pages}} and do {actions, plural, one {# action} other {# actions}}.",
+                "hintLit": "Today counts, nice! See you tomorrow.",
+                "hintOpen": "Today is still open: a few pages and actions and your flame is lit.",
+                "hintStart": "Your flame lights up on any day you really use the app. Start whenever you like.",
+                "freeze": "A day off was forgiven, so your streak keeps going.",
+                "dotLit": "{day}: lit",
+                "dotUnlit": "{day}: not lit",
+                "dotLitToday": "{day}, today: lit",
+                "dotUnlitToday": "{day}, today: not lit yet"
+            },
     "import": {
         "title": "Let’s get your CV ready",
         "lead": "You do it once. Your CV is then attached to every application, and you can change it whenever you like.",
@@ -1026,7 +1044,7 @@
         "forgot": "Forgot your password?",
         "login": "Sign in",
         "signup": "Create my account",
-        "legal": "By creating your account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>. We never share your CV without your action. Your activity on the site (pages visited, buttons used, time on page) is recorded per account to improve the service and to help you when needed, never the content of your CVs, your messages or what you type. Our own activity record is deleted with your account, and the identifier used in our analytics is a pseudonym that can no longer be linked to you once your account is deleted.",
+        "legal": "By creating your account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>. We never share your CV without your action. Your activity on the site (pages visited, buttons used, time on page) is recorded per account to improve the service and to help you when needed, never the content of your CVs, your messages or what you type. The same activity record also computes your streak (the flame in the header: the days in a row on which you really used the app). Our own activity record is deleted with your account, and the identifier used in our analytics is a pseudonym that can no longer be linked to you once your account is deleted.",
         "errCredentials": "Wrong email or password.",
         "errSuspended": "This account is suspended. Write to us from the help page.",
         "errExists": "An account already exists with this email. Sign in.",

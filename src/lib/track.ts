@@ -39,6 +39,7 @@ export const TRACK_EVENTS = [
     'promo_apply',
     'language_change',
     'alert_subscribe',
+    'streak_open',
     'ui_error',
     'cta_click',
     'link_click',

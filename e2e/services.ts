@@ -112,6 +112,19 @@ export const defaults = (): Answers => ({
         school: 'ENIS',
         language: 'fr',
     },
+    'GET /account/users/me/streak': {
+        current: 3,
+        best: 5,
+        today_lit: false,
+        today_interactions: 2,
+        today_pages: 1,
+        lit_min_interactions: 5,
+        lit_min_pages: 2,
+        week: ['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22'].map((day, i) => ({ day, lit: [1, 2, 5, 6].includes(i) })),
+        week_count: 4,
+        week_goal: 4,
+        freeze_used: false,
+    },
     'GET /account/schools': {
         items: [
             { code: 'ENIS', name_fr: 'ENIS — École Nationale d’Ingénieurs de Sfax', name_en: 'ENIS — National Engineering School of Sfax', name_ar: 'ENIS — المدرسة الوطنية للمهندسين بصفاقس' },

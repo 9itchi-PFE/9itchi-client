@@ -294,6 +294,24 @@
         "tutorials": "Tutos",
         "tutorialsLeft": "Tutos, {count, plural, one {# à voir} other {# à voir}}"
     },
+            "streak": {
+                "title": "Ta flamme",
+                "button": "Flamme : {count, plural, one {# jour} other {# jours}} d’affilée",
+                "buttonNone": "Flamme : pas encore allumée",
+                "current": "{count, plural, one {# jour d’affilée} other {# jours d’affilée}}",
+                "week": "Les 7 derniers jours",
+                "weekCount": "{count}/{goal} jours cette semaine",
+                "best": "Meilleure série : {count, plural, one {# jour} other {# jours}}",
+                "rule": "Un jour compte quand tu ouvres {pages, plural, one {# page} other {# pages}} et que tu fais {actions, plural, one {# action} other {# actions}}.",
+                "hintLit": "Aujourd’hui compte, bravo ! À demain.",
+                "hintOpen": "Aujourd’hui est encore ouvert : quelques pages et actions, et ta flamme est allumée.",
+                "hintStart": "Ta flamme s’allume chaque jour où tu utilises vraiment l’appli. Commence quand tu veux.",
+                "freeze": "Un jour de pause a été toléré, ta série continue.",
+                "dotLit": "{day} : allumé",
+                "dotUnlit": "{day} : éteint",
+                "dotLitToday": "{day}, aujourd’hui : allumé",
+                "dotUnlitToday": "{day}, aujourd’hui : pas encore allumé"
+            },
     "import": {
         "title": "Préparons ton CV",
         "lead": "Tu le fais une fois. Ton CV est ensuite joint à chaque candidature, et tu peux le changer quand tu veux.",
@@ -1026,7 +1044,7 @@
         "forgot": "Mot de passe oublié ?",
         "login": "Se connecter",
         "signup": "Créer mon compte",
-        "legal": "En créant ton compte, tu acceptes les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>. On ne partage jamais ton CV sans ton action. Ton activité sur le site (pages vues, boutons utilisés, temps passé) est enregistrée par compte pour améliorer le service et t’aider en cas de besoin, jamais le contenu de tes CV, de tes messages ni ce que tu écris. Notre propre historique d’activité est supprimé avec ton compte, et l’identifiant de nos statistiques est un pseudonyme qui ne peut plus être relié à toi une fois ton compte supprimé.",
+        "legal": "En créant ton compte, tu acceptes les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>. On ne partage jamais ton CV sans ton action. Ton activité sur le site (pages vues, boutons utilisés, temps passé) est enregistrée par compte pour améliorer le service et t’aider en cas de besoin, jamais le contenu de tes CV, de tes messages ni ce que tu écris. Ce même historique d’activité sert aussi à calculer ta série (la flamme de l’en-tête : les jours d’affilée où tu as vraiment utilisé l’appli). Notre propre historique d’activité est supprimé avec ton compte, et l’identifiant de nos statistiques est un pseudonyme qui ne peut plus être relié à toi une fois ton compte supprimé.",
         "errCredentials": "Email ou mot de passe incorrect.",
         "errSuspended": "Ce compte est suspendu. Écris-nous depuis la page d’aide.",
         "errExists": "Un compte existe déjà avec cet email. Connecte-toi.",
