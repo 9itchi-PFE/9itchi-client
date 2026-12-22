@@ -74,7 +74,7 @@ export default function StudentActivity({ id, trackingId }: { id: string; tracki
                     <h2 id="activity-h" className="m-0 text-xl font-extrabold">
                         {t('actDetailTitle', { days: ACTIVITY_DAYS })}
                     </h2>
-                    {sub ? <PlanPill paid={!sub.is_free && !!sub.subscription} name={sub.plan.name} /> : null}
+                    {sub ? <PlanPill paid={!sub.is_free && !!sub.subscription} name={sub.plan?.name} /> : null}
                 </div>
                 <p className="m-0 text-[13.5px] leading-[1.55] text-ink-3">{t('actDetailHint')}</p>
             </div>
