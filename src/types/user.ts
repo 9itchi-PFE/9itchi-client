@@ -88,6 +88,14 @@ export type VerificationExemption = { domain: string; created_at: string }
 // last_page = the folded path of the last one.
 export type ActivityDay = { day: string; interactions: number; pages: number; last_page: string; last_at: string }
 
+// ActivityEventItem is one step of the trail of a student's day (account-api): at = RFC3339 UTC, page = folded path,
+// kind = page | click | tab | menu | toggle | summary | button | link | other, label = a fixed interface label, a
+// target path for a link, or 'unlabelled' (empty for a page view).
+export type ActivityEventItem = { at: string; page: string; kind: string; label: string }
+
+// DayEvents is the trail of one Tunis day, oldest first; total can be larger than items when the day was cut.
+export type DayEvents = { user_id: string; day: string; items: ActivityEventItem[]; total: number }
+
 // UserActivity is the active days of a student over the last `days` days, oldest first; days without activity are absent.
 export type UserActivity = { user_id: string; days: number; items: ActivityDay[] }
 
