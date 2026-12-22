@@ -5,10 +5,10 @@ import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
-import { useActivityOverview } from '@/hooks/useAdminActivity'
+import { useActiveSubscribers, useActivityOverview } from '@/hooks/useAdminActivity'
 import { cn } from '@/lib/cn'
-import { loginWithoutActivity, neverActive, sortActivity, type ActivitySort } from './activity'
-import { ActivityBadge, useWhen } from './ActivityParts'
+import { filterByPlan, isPaid, loginWithoutActivity, neverActive, planCounts, sortActivity, subscribersById, type ActivitySort, type PlanFilter } from './activity'
+import { ActivityBadge, PlanPill, useWhen } from './ActivityParts'
 import StudentsTabs from './StudentsTabs'
 
 const LIMIT = 200
@@ -17,7 +17,8 @@ const cols = 'grid grid-cols-[1.6fr_1.3fr_1.3fr_.7fr_.8fr_1.4fr] items-center ga
 
 // ActivityScreen is « Étudiants — activité »: every student with what they really did (account-api
 // GET /admin/activity/overview), the latest activity first, sortable, with the ones who signed in but never did anything
-// highlighted. The plan (Free / paid) is not shown: payments-api has no list to read it from in one call.
+// highlighted. Free / paid comes from payments-api's one list of running subscriptions (Free = not in it); when that
+// list cannot be read, the filter and the pills are hidden rather than labelling everyone Free.
 export default function ActivityScreen() {
     const t = useTranslations('admin')
     const format = useFormatter()
@@ -26,10 +27,17 @@ export default function ActivityScreen() {
     const [page, setPage] = useState(1)
     const [sort, setSort] = useState<ActivitySort>('last_active')
     const [onlyIdle, setOnlyIdle] = useState(false)
+    const [plan, setPlan] = useState<PlanFilter>('all')
     const { data, isLoading, isError, isPlaceholderData } = useActivityOverview(days, page, LIMIT)
+    const subscribers = useActiveSubscribers()
+    // Free is "not in the list": only trusted once the list is read.
+    const planKnown = !!subscribers.data
+    const bySub = subscribersById(subscribers.data?.items)
     const last = Math.max(1, Math.ceil((data?.total ?? 0) / LIMIT))
     const sorted = sortActivity(data?.items ?? [], sort)
-    const rows = onlyIdle ? sorted.filter((r) => loginWithoutActivity(r.last_login_at, r.last_active_at)) : sorted
+    const idle = onlyIdle ? sorted.filter((r) => loginWithoutActivity(r.last_login_at, r.last_active_at)) : sorted
+    const rows = planKnown ? filterByPlan(idle, plan, bySub) : idle
+    const counts = data && planKnown ? planCounts(data.items, bySub) : null
     return (
         <div className="mx-auto flex max-w-[1376px] flex-col gap-6 px-8 pb-16 pt-6 md:px-[60px]">
             <div className="flex flex-col gap-2">
@@ -61,6 +69,20 @@ export default function ActivityScreen() {
                             { value: 'idle', label: t('actLoginOnly'), title: t('actLoginOnlyTip') },
                         ]}
                     />
+                    {planKnown ? (
+                        <Segmented
+                            label={t('planFilter')}
+                            role="radiogroup"
+                            value={plan}
+                            onChange={setPlan}
+                            itemClassName="px-4 h-10 text-[15px]"
+                            options={[
+                                { value: 'all', label: t('planFilterAll'), title: t('planFilterTip') },
+                                { value: 'free', label: t('planFreeOnly'), title: t('planFilterTip') },
+                                { value: 'paid', label: t('planPaidOnly'), title: t('planFilterTip') },
+                            ]}
+                        />
+                    ) : null}
                 </div>
                 <Segmented
                     label={t('actSortBy')}
@@ -82,6 +104,16 @@ export default function ActivityScreen() {
                     </h2>
                     <p className="m-0 text-[13.5px] leading-[1.55] text-ink-3">{t('actTipDiff')}</p>
                     {data && data.total > LIMIT ? <p className="m-0 text-[13.5px] text-ink-3">{t('actSortNote', { count: LIMIT })}</p> : null}
+                    {counts ? (
+                        <p data-testid="plan-counts" className="m-0 text-[14px] font-semibold tabular-nums">
+                            {t('planCounts', counts)}
+                        </p>
+                    ) : null}
+                    {subscribers.isError ? (
+                        <p role="note" className="m-0 text-[13.5px] text-ink-3">
+                            {t('planUnavailable')}
+                        </p>
+                    ) : null}
                 </div>
                 <div role="table" aria-labelledby="activity-h" aria-busy={isPlaceholderData} className={cn('overflow-x-auto', isPlaceholderData && 'opacity-60')}>
                     <div role="row" className={cn(cols, 'min-w-[1000px] rounded-[10px] bg-fill-3 py-2.5 text-[13px] font-semibold text-ink-3')}>
@@ -98,7 +130,11 @@ export default function ActivityScreen() {
                     </div>
                     {isLoading ? <div className="sk m-4 h-12 rounded-lg" /> : null}
                     {isError ? <p className="m-0 px-4 py-6 text-sm text-[#B42318]">{t('actError')}</p> : null}
-                    {data && rows.length === 0 ? <p className="m-0 px-4 py-6 text-sm text-ink-3">{onlyIdle ? t('actNoMatch') : t('studentsNone')}</p> : null}
+                    {data && rows.length === 0 ? (
+                        <p className="m-0 px-4 py-6 text-sm text-ink-3">
+                            {planKnown && plan !== 'all' ? t('planNoMatch') : onlyIdle ? t('actNoMatch') : t('studentsNone')}
+                        </p>
+                    ) : null}
                     {rows.map((r) => (
                         <div
                             role="row"
@@ -113,6 +149,7 @@ export default function ActivityScreen() {
                                 <span dir="ltr" className="block truncate text-start text-xs text-ink-3">
                                     {r.email}
                                 </span>
+                                {planKnown ? <PlanPill paid={isPaid(r.id, bySub)} name={bySub.get(r.id)?.plan_name} className="mt-1" /> : null}
                             </span>
                             <span role="cell">{when(r.last_login_at)}</span>
                             <span role="cell" className="flex min-w-0 flex-col items-start gap-1">

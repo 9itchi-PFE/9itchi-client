@@ -11,6 +11,20 @@ export function useWhen() {
         iso ? format.dateTime(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–'
 }
 
+// PlanPill says Free or Paid (with the plan name when it is known) for a student.
+export function PlanPill({ paid, name, className }: { paid: boolean; name?: string; className?: string }) {
+    const t = useTranslations('admin')
+    return (
+        <span
+            data-plan={paid ? 'paid' : 'free'}
+            title={paid && name ? name : undefined}
+            className={cn('inline-block rounded-full px-2.5 py-[3px] text-[12.5px] font-semibold', paid ? 'bg-ok-bg text-ok-fg' : 'bg-fill-3 text-ink-2', className)}
+        >
+            {paid ? (name ? t('planPaidNamed', { name }) : t('planPaid')) : t('planFree')}
+        </span>
+    )
+}
+
 // ActivityBadge says « connecté sans activité »: signed in (or silently renewed) but no real interaction for over a day.
 export function ActivityBadge({ lastLogin, lastActive, className }: { lastLogin?: string | null; lastActive?: string | null; className?: string }) {
     const t = useTranslations('admin')

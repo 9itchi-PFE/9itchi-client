@@ -1,4 +1,5 @@
 import type {
+    ActiveSubscribers,
     Checkout,
     FreeGrant,
     FreeGrantInput,
@@ -51,6 +52,9 @@ const PaymentService = {
     listPayments: () => api('payments').get<{ items: Payment[] }>(`/payments`),
     // userSubscription and userPayments are the plan and the completed payments of one student (admin).
     userSubscription: (userId: string) => api('payments').get<MySubscription>(`/admin/users/${userId}/subscription`),
+    // activeSubscribers lists, in one call, every student whose subscription is running now (admin); a 404 or 403 is expected
+    // while payments-api is older or the session is not an admin, so it is not counted as a page error.
+    activeSubscribers: () => api('payments').get<ActiveSubscribers>(`/admin/subscriptions/active`, { optional: true }),
     // paymentFailures lists the payments that failed or were abandoned between two days (admin), newest first.
     paymentFailures: (params: { from: string; to: string; kind: string; limit: number }) =>
         api('payments').get<{ items: PaymentFailure[]; total: number }>(`/admin/payments/failures`, { params }),

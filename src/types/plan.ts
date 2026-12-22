@@ -111,6 +111,11 @@ export type PromoCheck = { valid: boolean; discount_amount: number; final_price:
 // Checkout: payment_url is empty when nothing is due (a 100 % code activates directly).
 export type Checkout = { payment_url: string; payment_id: string }
 
+// ActiveSubscriber is a student whose subscription period includes now (payments-api GET /admin/subscriptions/active,
+// one row per student). granted is always false today: free grants are not listed, such a student counts as Free.
+export type ActiveSubscriber = { user_id: string; plan_id: string; plan_name: string; ends_at: string; granted: boolean }
+export type ActiveSubscribers = { items: ActiveSubscriber[]; total: number }
+
 // PaymentFailure is a payment that failed or was abandoned (admin report); any text may be "".
 export type PaymentFailure = {
     id?: string
